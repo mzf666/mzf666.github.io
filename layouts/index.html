@@ -1,0 +1,92 @@
+{{ define "main" }}
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-photo">
+        {{ if .Params.photo }}
+        <img src="{{ .Params.photo }}" alt="{{ .Site.Title }}" class="profile-photo" />
+        {{ end }}
+      </div>
+      <div class="hero-text">
+        <h1>{{ .Site.Title }}</h1>
+        {{ with .Params.subtitle }}<p class="subtitle">{{ . }}</p>{{ end }}
+        {{ with .Params.institution }}<p class="institution">{{ . }}</p>{{ end }}
+        <div class="social-links">
+          {{ range .Params.social }}
+          <a href="{{ .url }}" target="_blank" rel="noopener" title="{{ .name }}">
+            {{ .icon | safeHTML }}
+            <span>{{ .name }}</span>
+          </a>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  {{ with .Params.about }}
+  <section class="home-section">
+    <h2>About</h2>
+    <p>{{ . | safeHTML }}</p>
+  </section>
+  {{ end }}
+
+  <!-- Research Interests -->
+  {{ with .Params.interests }}
+  <section class="home-section">
+    <h2>Research Interests</h2>
+    <div class="interests-list">
+      {{ range . }}
+      <span class="interest-pill">{{ . }}</span>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  <!-- Recent Publications -->
+  {{ with .Site.Data.publications }}
+  <section class="home-section">
+    <h2>Selected Publications</h2>
+    <div class="publications-list">
+      {{ range first 5 . }}
+      <div class="pub-entry">
+        <div class="pub-year">{{ .year }}</div>
+        <div class="pub-details">
+          <a href="{{ .url }}" target="_blank" class="pub-title">{{ .title }}</a>
+          <p class="pub-authors">{{ .authors | safeHTML }}</p>
+          <p class="pub-venue">{{ .venue }}{{ with .note }} — <strong>{{ . }}</strong>{{ end }}</p>
+        </div>
+      </div>
+      {{ end }}
+    </div>
+    <a href="/publications/" class="view-all">View all publications →</a>
+  </section>
+  {{ end }}
+
+  <!-- Recent Blog Posts -->
+  {{ $posts := where .Site.RegularPages "Section" "posts" }}
+  {{ if $posts }}
+  <section class="home-section">
+    <h2>Recent Posts</h2>
+    <div class="posts-list">
+      {{ range first 3 $posts }}
+      <a href="{{ .Permalink }}" class="post-entry">
+        <span class="post-title">{{ .Title }}</span>
+        <span class="post-date">{{ .Date.Format "Jan 2006" }}</span>
+      </a>
+      {{ end }}
+    </div>
+    <a href="/posts/" class="view-all">View all posts →</a>
+  </section>
+  {{ end }}
+
+  <!-- Visited Places Map -->
+  {{ if .Site.Data.visited_places }}
+  <section class="home-section">
+    <h2>Visited Places</h2>
+    {{ partial "visited-map.html" . }}
+  </section>
+  {{ end }}
+</div>
+{{ end }}
