@@ -49,7 +49,7 @@
   <section class="home-section">
     <h2>Selected Publications</h2>
     <div class="publications-list">
-      {{ range first 5 . }}
+      {{ range first 4 . }}
       <div class="pub-entry">
         <div class="pub-year">{{ .year }}</div>
         <div class="pub-details">
@@ -81,12 +81,10 @@
   </section>
   {{ end }}
 
-  <!-- Visited Places Map -->
-  {{ if .Site.Data.visited_places }}
+  <!-- Visitor Map -->
   <section class="home-section">
-    <h2>Visited Places</h2>
+    <h2>Visitors</h2>
     {{ partial "visited-map.html" . }}
   </section>
-  {{ end }}
 </div>
 {{ end }}

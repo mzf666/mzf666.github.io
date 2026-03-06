@@ -13,7 +13,7 @@
     {{ range $pubs }}
       {{ $years = $years | append .year }}
     {{ end }}
-    {{ $years = $years | uniq }}
+    {{ $years = sort ($years | uniq) "" "desc" }}
 
     {{ range $year := $years }}
     <div class="pub-year-group">
