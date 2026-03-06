@@ -1,0 +1,55 @@
+baseURL: "https://mzf666.github.io/"
+languageCode: en-us
+title: Zhanfeng Mo
+theme: PaperMod
+
+params:
+  author: Zhanfeng Mo
+  env: production
+  defaultTheme: auto
+  showBreadCrumbs: false
+  showReadingTime: true
+  showShareButtons: false
+  showPostNavLinks: true
+  showCodeCopyButtons: true
+  showToc: true
+  homeInfoParams:
+    enabled: false
+  socialIcons:
+    - name: github
+      url: "https://github.com/mzf666"
+    - name: googlescholar
+      url: "https://scholar.google.com/citations?user=DhN2kNoAAAAJ"
+    - name: email
+      url: "mailto:ZHANFENG001@ntu.edu.sg"
+  assets:
+    favicon: "/favicon.ico"
+    disableFingerprinting: true
+  label:
+    text: "Zhanfeng Mo"
+
+menu:
+  main:
+    - identifier: home
+      name: Home
+      url: /
+      weight: 1
+    - identifier: publications
+      name: Publications
+      url: /publications/
+      weight: 2
+    - identifier: blog
+      name: Blog
+      url: /posts/
+      weight: 3
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON
