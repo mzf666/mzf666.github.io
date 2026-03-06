@@ -1,0 +1,98 @@
+[
+  {
+    "title": "Multi-Agent Tool-Integrated Policy Optimization",
+    "authors": "<strong>Zhanfeng Mo</strong>, Xingxuan Li, Lidong Bing",
+    "venue": "Arxiv Preprint",
+    "year": "2025",
+    "url": "https://arxiv.org/abs/2510.04678",
+    "note": ""
+  },
+  {
+    "title": "Probabilistic Neural Pruning via Sparsity Evolutionary Fokker-Planck-Kolmogorov Equation",
+    "authors": "<strong>Zhanfeng Mo</strong>, Haosen Shi, Sinno Jialin Pan",
+    "venue": "ICLR 2025",
+    "year": "2025",
+    "url": "https://openreview.net/forum?id=hJ1BaJ5ELp",
+    "note": "Spotlight top 1.4%"
+  },
+  {
+    "title": "Parameter and Memory Efficient Pretraining via Low-rank Riemannian Optimization",
+    "authors": "<strong>Zhanfeng Mo</strong>, Long-Kai Huang, Sinno Jialin Pan",
+    "venue": "ICLR 2025",
+    "year": "2025",
+    "url": "https://openreview.net/forum?id=i0zzO7Hslk",
+    "note": ""
+  },
+  {
+    "title": "Generalization Error Bound for an SGD Family via a Gaussian Approximation Method",
+    "authors": "Hao Chen, <strong>Zhanfeng Mo</strong>, Zhouwang Yang",
+    "venue": "Int. J. Appl. Math. Comput. Sci.",
+    "year": "2025",
+    "url": "https://doi.org/10.61822/amcs-2025-0018",
+    "note": ""
+  },
+  {
+    "title": "First Try Matters: Revisiting the Role of Reflection in Reasoning Models",
+    "authors": "Liwei Kang, Yue Deng, Yao Xiao, <strong>Zhanfeng Mo</strong>, Wee Sun Lee, Lidong Bing",
+    "venue": "Arxiv Preprint",
+    "year": "2025",
+    "url": "https://arxiv.org/abs/2510.08308",
+    "note": ""
+  },
+  {
+    "title": "Causality-driven candidate identification for reliable DNA methylation biomarker discovery",
+    "authors": "Xinlu Tang, Rui Guo, <strong>Zhanfeng Mo</strong>, Wenli Fu, Xiaohua Qian",
+    "venue": "Nature Communications",
+    "year": "2025",
+    "url": "https://www.nature.com/articles/s41467-025-56054-y",
+    "note": ""
+  },
+  {
+    "title": "Graph Principal Flow Network for Conditional Graph Generation",
+    "authors": "<strong>Zhanfeng Mo</strong>, Tianze Luo, Sinno Jialin Pan",
+    "venue": "WWW 2024",
+    "year": "2024",
+    "url": "https://doi.org/10.1145/3589334.3645570",
+    "note": ""
+  },
+  {
+    "title": "Fast Graph Generation via Spectral Diffusion",
+    "authors": "Tianze Luo, <strong>Zhanfeng Mo</strong>, Sinno Jialin Pan",
+    "venue": "IEEE T-PAMI",
+    "year": "2024",
+    "url": "https://arxiv.org/abs/2211.08892",
+    "note": ""
+  },
+  {
+    "title": "Learning Adaptive Graph Transforms: Meta-Framelet-based Graph Convolutional Network",
+    "authors": "Tianze Luo, <strong>Zhanfeng Mo</strong>, Sinno Jialin Pan",
+    "venue": "ICLR 2024",
+    "year": "2024",
+    "url": "https://openreview.net/pdf?id=5RielfrDkP",
+    "note": ""
+  },
+  {
+    "title": "Pruning via Sparsity-indexed ODE: a Continuous Sparsity Viewpoint",
+    "authors": "<strong>Zhanfeng Mo</strong>, Haosen Shi, Sinno Jialin Pan",
+    "venue": "ICML 2023",
+    "year": "2023",
+    "url": "https://openreview.net/forum?id=xN4eYXdY64",
+    "note": ""
+  },
+  {
+    "title": "Group-shrinkage feature selection with a spatial network for mining DNA methylation data",
+    "authors": "Xinlu Tang, <strong>Zhanfeng Mo</strong>, Cheng Chang, Xiaohua Qian",
+    "venue": "Computers in Biology and Medicine",
+    "year": "2023",
+    "url": "https://doi.org/10.1016/j.compbiomed.2023.106573",
+    "note": ""
+  },
+  {
+    "title": "Theoretical Investigation of Generalization Bound for Residual Networks",
+    "authors": "Hao Chen, <strong>Zhanfeng Mo</strong>, Zhouwang Yang, Xiao Wang",
+    "venue": "IJCAI 2019",
+    "year": "2019",
+    "url": "https://www.ijcai.org/proceedings/2019/288",
+    "note": "Oral"
+  }
+]

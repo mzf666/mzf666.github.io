@@ -1,0 +1,36 @@
+{{ define "main" }}
+<div class="home-container">
+  <section class="publications-page">
+    <h1>Publications</h1>
+    <p class="scholar-link">
+      <a href="https://scholar.google.com/citations?user=DhN2kNoAAAAJ" target="_blank" rel="noopener">
+        View full profile on Google Scholar →
+      </a>
+    </p>
+
+    {{ $pubs := .Site.Data.publications }}
+    {{ $years := slice }}
+    {{ range $pubs }}
+      {{ $years = $years | append .year }}
+    {{ end }}
+    {{ $years = $years | uniq }}
+
+    {{ range $year := $years }}
+    <div class="pub-year-group">
+      <h2 class="pub-year-heading">{{ $year }}</h2>
+      {{ range $pubs }}
+        {{ if eq .year $year }}
+        <div class="pub-entry">
+          <div class="pub-details">
+            <a href="{{ .url }}" target="_blank" class="pub-title">{{ .title }}</a>
+            <p class="pub-authors">{{ .authors | safeHTML }}</p>
+            <p class="pub-venue">{{ .venue }}{{ with .note }} — <strong>{{ . }}</strong>{{ end }}</p>
+          </div>
+        </div>
+        {{ end }}
+      {{ end }}
+    </div>
+    {{ end }}
+  </section>
+</div>
+{{ end }}
