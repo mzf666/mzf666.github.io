@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Nanyang Technological University",
+    "lat": 1.3483,
+    "lng": 103.6831,
+    "type": "home",
+    "note": "Ph.D. studies"
+  },
+  {
+    "name": "University of Science and Technology of China",
+    "lat": 31.8227,
+    "lng": 117.2776,
+    "type": "education",
+    "note": "B.S. in Statistics"
+  },
+  {
+    "name": "Shanghai",
+    "lat": 31.2304,
+    "lng": 121.4737,
+    "type": "work",
+    "note": "Research internship"
+  }
+]

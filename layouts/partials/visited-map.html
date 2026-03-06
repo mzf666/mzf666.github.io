@@ -1,0 +1,60 @@
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<div id="visited-map"></div>
+
+<script>
+(function() {
+  const places = {{ .Site.Data.visited_places | jsonify }};
+
+  const lightTiles = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  const darkTiles = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+  const isDark = document.body.classList.contains('dark');
+  const tileUrl = isDark ? darkTiles : lightTiles;
+
+  const map = L.map('visited-map', {
+    scrollWheelZoom: false,
+    zoomControl: true
+  }).setView([20, 80], 3);
+
+  let tileLayer = L.tileLayer(tileUrl, {
+    attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+    maxZoom: 18
+  }).addTo(map);
+
+  const pinColors = {
+    home: '#e63946',
+    education: '#457b9d',
+    conference: '#2a9d8f',
+    work: '#e9c46a',
+    travel: '#264653'
+  };
+
+  places.forEach(function(place) {
+    const color = pinColors[place.type] || '#0071e3';
+    const marker = L.circleMarker([place.lat, place.lng], {
+      radius: 7,
+      fillColor: color,
+      color: '#fff',
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.85
+    }).addTo(map);
+
+    marker.bindPopup('<strong>' + place.name + '</strong>' + (place.note ? '<br>' + place.note : ''));
+  });
+
+  // Watch for dark mode toggle
+  const observer = new MutationObserver(function() {
+    const nowDark = document.body.classList.contains('dark');
+    map.removeLayer(tileLayer);
+    tileLayer = L.tileLayer(nowDark ? darkTiles : lightTiles, {
+      attribution: '&copy; <a href="https://carto.com/">CARTO</a>',
+      maxZoom: 18
+    }).addTo(map);
+  });
+
+  observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
