@@ -233,9 +233,11 @@ body {
   border-bottom: 1px solid var(--border-color);
 }
 
-/* Blog list - reduce PaperMod default sizes */
-.post-entry .entry-header h2 {
-  font-size: 1.1rem;
+/* Blog single page title */
+.post-header .post-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 /* Responsive */
