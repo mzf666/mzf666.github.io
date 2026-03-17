@@ -42,6 +42,10 @@ menu:
       name: Blog
       url: /posts/
       weight: 3
+    - identifier: llm-infra
+      name: LLM Infra
+      url: https://mzf666.github.io/llm-infra/
+      weight: 4
 
 markup:
   goldmark:
