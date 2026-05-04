@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: https://mzf666.github.io/vla/sitemap.xml
