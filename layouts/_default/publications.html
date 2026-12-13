@@ -8,7 +8,7 @@
       </a>
     </p>
 
-    {{ $pubs := .Site.Data.publications }}
+    {{ $pubs := hugo.Data.publications }}
     {{ $years := slice }}
     {{ range $pubs }}
       {{ $years = $years | append .year }}
