@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>主动式物理上下文学习：顶层愿景、技术路线与 6 个月执行报告</title>
+<style>
+  :root {
+    /* Anthropic / Claude Editorial Palette */
+    --bg: #FAF9F5;
+    --sidebar-bg: #F3F1EA;
+    --surface: #FFFFFF;
+    --surface-warm: #F7F5EE;
+    --border: #E6E2D8;
+    --border-strong: #D4CEC0;
+    --ink: #1A1918;
+    --ink-2: #3D3A36;
+    --ink-muted: #706B63;
+
+    /* Terracotta & Muted Editorial Accents */
+    --accent: #D97757;
+    --accent-dark: #BA5B3B;
+    --accent-soft: #FCF2EE;
+    --accent-border: #EFCDC0;
+
+    --sage: #3F6655;
+    --sage-soft: #F1F6F3;
+    --sage-border: #C5DDD1;
+
+    --slate: #465C73;
+    --slate-soft: #F2F5F8;
+    --slate-border: #CBD6E2;
+
+    --ochre: #9A6728;
+    --ochre-soft: #FBF6EC;
+    --ochre-border: #E8D5B0;
+
+    --burgundy: #993D47;
+    --burgundy-soft: #FAF1F2;
+    --burgundy-border: #E8C5C9;
+
+    --radius: 12px;
+    --radius-sm: 8px;
+    --sidebar-w: 272px;
+    --shadow-sm: 0 1px 2px rgba(26, 25, 24, 0.04);
+    --shadow-lg: 0 12px 32px rgba(26, 25, 24, 0.12);
+    --font-serif: Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 40;
+    transition: transform 0.22s ease;
+  }
+  .sb-head { padding: 22px 18px 16px; border-bottom: 1px solid var(--border); }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--accent-dark); background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 3px 9px; border-radius: 999px; margin-bottom: 11px;
+  }
+  .sb-title {
+    font-family: var(--font-serif);
+    font-size: 16.5px; font-weight: 700; line-height: 1.42; color: var(--ink);
+  }
+  .sb-sub { margin-top: 6px; font-size: 12px; color: var(--ink-muted); }
+
+  /* Search */
+  .sb-search { padding: 12px 14px; border-bottom: 1px solid var(--border); position: relative; }
+  .search-box { position: relative; display: flex; align-items: center; }
+  .search-box svg { position: absolute; left: 10px; width: 14px; height: 14px; color: var(--ink-muted); pointer-events: none; }
+  #searchInput {
+    width: 100%; padding: 8px 26px 8px 30px; font-size: 13px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); outline: none;
+  }
+  #searchInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.14); }
+  .search-clr {
+    position: absolute; right: 7px; border: none; background: none;
+    color: var(--ink-muted); cursor: pointer; font-size: 15px; display: none;
+  }
+  .search-drop {
+    position: absolute; left: 14px; right: 14px; top: 52px;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+    max-height: 340px; overflow-y: auto; z-index: 60; display: none;
+  }
+  .sr-row { padding: 9px 11px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .sr-row:last-child { border-bottom: none; }
+  .sr-row:hover { background: var(--accent-soft); }
+  .sr-ch { font-size: 11px; font-weight: 700; color: var(--accent-dark); margin-bottom: 2px; }
+  .sr-txt { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+  .sr-txt mark { background: #FDE6B8; color: var(--ink); padding: 0 2px; border-radius: 3px; }
+
+  /* Nav */
+  .sb-nav { flex: 1; overflow-y: auto; padding: 12px 10px 16px; }
+  .nav-sec { font-size: 11px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.06em; padding: 6px 10px 7px; }
+  .nav-btn {
+    width: 100%; text-align: left; border: none; background: transparent;
+    padding: 10px 11px; border-radius: var(--radius-sm); cursor: pointer;
+    display: flex; align-items: flex-start; gap: 10px;
+    color: var(--ink-2); font-size: 13.5px; line-height: 1.4; margin-bottom: 4px;
+    transition: background 0.14s, color 0.14s;
+  }
+  .nav-btn:hover { background: #EAE6DC; color: var(--ink); }
+  .nav-btn.active { background: var(--surface); color: var(--accent-dark); font-weight: 700; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+  .nav-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; margin-top: 2px; opacity: 0.7; flex-shrink: 0; }
+  .nav-btn.active .nav-tag { opacity: 1; color: var(--accent); }
+
+  .sb-foot { padding: 12px 14px; border-top: 1px solid var(--border); background: #ECE9E0; display: flex; flex-direction: column; gap: 8px; }
+  .mode-bar { display: flex; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 3px; gap: 3px; }
+  .mode-btn {
+    flex: 1; border: none; background: transparent; padding: 6px; font-size: 12px;
+    font-weight: 600; border-radius: 6px; cursor: pointer; color: var(--ink-2);
+  }
+  .mode-btn.active { background: var(--ink); color: #FAF9F5; }
+  .nb-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--surface); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink);
+  }
+  .nb-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .nb-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; font-family: var(--font-mono); }
+
+  /* Main */
+  .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 249, 245, 0.93); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border); padding: 11px 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .topbar-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mob-btn { display: none; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 6px; padding: 5px 9px; cursor: pointer; font-size: 14px; }
+  .crumb { font-size: 13px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb strong { color: var(--ink); font-weight: 600; }
+  .pill-act {
+    font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2); cursor: pointer;
+  }
+  .pill-act:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+
+  .wrap { max-width: 940px; width: 100%; margin: 0 auto; padding: 30px 28px 84px; }
+  .chap { display: none; animation: fadeIn 0.18s ease; }
+  .chap.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero { margin-bottom: 24px; }
+  .hero-eyebrow { font-family: var(--font-mono); font-size: 11.8px; font-weight: 700; color: var(--accent-dark); letter-spacing: 0.06em; margin-bottom: 7px; }
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: 29px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; color: var(--ink); margin-bottom: 11px;
+  }
+  .hero-sub { font-size: 15.2px; color: var(--ink-2); line-height: 1.72; }
+
+  /* 30s Quick Card */
+  .quick-card {
+    background: var(--surface-warm);
+    border: 1px solid var(--border-strong);
+    border-left: 3.5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 24px;
+  }
+  .qc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
+  .qc-label { font-size: 12.2px; font-weight: 700; color: var(--accent-dark); letter-spacing: 0.02em; }
+  .quick-card ul { padding-left: 18px; }
+  .quick-card li { margin-bottom: 6px; font-size: 14.2px; color: var(--ink); }
+  .quick-card li:last-child { margin-bottom: 0; }
+
+  /* Section Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .card-head h2 {
+    font-family: var(--font-serif);
+    font-size: 19.5px; font-weight: 700; color: var(--ink); line-height: 1.35;
+  }
+  .q-btn {
+    flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--ink-muted);
+    background: var(--surface-warm); border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 9px; cursor: pointer;
+  }
+  .q-btn:hover { color: var(--accent-dark); border-color: var(--accent-border); background: var(--accent-soft); }
+
+  p { margin-bottom: 12px; color: var(--ink-2); }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--ink); font-weight: 650; }
+  .rlist { padding-left: 20px; margin: 8px 0 12px; }
+  .rlist li { margin-bottom: 7px; color: var(--ink-2); }
+
+  /* Interactive Terminology Pill */
+  .term {
+    border-bottom: 1.5px dotted var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    padding-bottom: 0.5px;
+    transition: background 0.12s;
+  }
+  .term:hover { background: var(--accent-soft); color: var(--accent-dark); }
+
+  /* Direct Hyperlink Style */
+  a.src {
+    color: var(--accent-dark);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 2.5px;
+    font-weight: 500;
+  }
+  a.src:hover { color: var(--ink); text-decoration-color: var(--accent); }
+
+  .ext {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+    color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--accent-border);
+    border-radius: 6px; padding: 3px 9px; text-decoration: none; transition: all 0.14s;
+  }
+  .ext:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .ext.sage { color: var(--sage); background: var(--sage-soft); border-color: var(--sage-border); }
+  .ext.sage:hover { background: var(--sage); color: #fff; border-color: var(--sage); }
+  .lrow { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+
+  /* KPI Grid */
+  .kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin: 16px 0 22px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow-sm); }
+  .kpi-l { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 5px; }
+  .kpi-v { font-family: var(--font-serif); font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 5px; color: var(--ink); }
+  .kpi-v.accent { color: var(--accent-dark); }
+  .kpi-v.sage { color: var(--sage); }
+  .kpi-v.slate { color: var(--slate); }
+  .kpi-s { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+
+  .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 14px 0; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0; }
+  .sub { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+  .sub h4 { font-size: 14.6px; font-weight: 700; color: var(--ink); margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .tag.accent { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid var(--accent-border); }
+  .tag.sage { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+  .tag.slate { background: var(--slate-soft); color: var(--slate); border: 1px solid var(--slate-border); }
+  .tag.ochre { background: var(--ochre-soft); color: var(--ochre); border: 1px solid var(--ochre-border); }
+  .tag.burgundy { background: var(--burgundy-soft); color: var(--burgundy); border: 1px solid var(--burgundy-border); }
+  .tag.gray { background: var(--surface-warm); color: var(--ink-2); border: 1px solid var(--border-strong); }
+
+  /* Assumption / Evidence Block */
+  .hypo {
+    background: var(--ochre-soft);
+    border: 1px solid var(--ochre-border);
+    border-left: 3.5px solid var(--ochre);
+    border-radius: var(--radius-sm);
+    padding: 13px 16px;
+    margin: 12px 0;
+    font-size: 13.8px;
+  }
+  .hypo-h { font-weight: 700; color: var(--ochre); margin-bottom: 5px; display: flex; align-items: center; gap: 7px; }
+  .hypo p { margin-bottom: 5px; color: #543B16; font-size: 13.5px; }
+  .hypo p:last-child { margin-bottom: 0; }
+
+  .callout { border-radius: var(--radius-sm); padding: 14px 16px; margin: 14px 0; font-size: 14px; border: 1px solid; }
+  .callout-t { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .callout.sage { background: var(--sage-soft); border-color: var(--sage-border); color: #243F34; }
+  .callout.sage .callout-t { color: var(--sage); }
+  .callout.accent { background: var(--accent-soft); border-color: var(--accent-border); color: #6B311E; }
+  .callout.accent .callout-t { color: var(--accent-dark); }
+  .callout.slate { background: var(--slate-soft); border-color: var(--slate-border); color: #2A3947; }
+  .callout.slate .callout-t { color: var(--slate); }
+
+  /* Collapsible deep-dives */
+  .dd { border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 14px 0; overflow: hidden; background: var(--bg); }
+  .dd-btn {
+    width: 100%; text-align: left; background: var(--surface-warm); border: none;
+    padding: 10px 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13.5px; font-weight: 700; color: var(--ink);
+  }
+  .dd-btn:hover { background: #EDEAE0; }
+  .dd-b { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--ink-2); margin-right: 8px; }
+  .dd-arr { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); transition: transform 0.16s; }
+  .dd.open .dd-arr { transform: rotate(90deg); }
+  .dd-body { display: none; padding: 14px 16px; border-top: 1px solid var(--border); font-size: 13.8px; color: var(--ink-2); background: var(--surface); }
+  .dd.open .dd-body { display: block; }
+
+  /* Code block */
+  .code {
+    background: #22201E; color: #EFECE6; font-family: var(--font-mono); font-size: 12.3px;
+    line-height: 1.62; padding: 14px 16px; border-radius: var(--radius-sm); overflow-x: auto; margin: 10px 0;
+  }
+  .code .cm { color: #9E978B; }
+  .code .kw { color: #E89B7E; }
+  .code .st { color: #A6CBB7; }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.2px; background: var(--surface); }
+  th { background: var(--surface-warm); color: var(--ink); font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--ink-2); vertical-align: top; line-height: 1.55; }
+  tr:last-child td { border-bottom: none; }
+
+  /* SVG Box */
+  .svg-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin: 14px 0; overflow-x: auto; }
+  svg.diag { width: 100%; height: auto; display: block; min-width: 680px; }
+  .svg-cap { font-size: 12.2px; color: var(--ink-muted); text-align: center; margin-top: 9px; }
+
+  /* Interactive Calculator */
+  .calc-box {
+    background: var(--surface-warm);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 14px 0;
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .calc-grid label { display: block; font-size: 12.2px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+  .calc-grid select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); font-size: 13.2px; background: var(--surface); color: var(--ink);
+  }
+  .calc-out {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+    border-radius: var(--radius-sm); padding: 15px 17px;
+  }
+
+  /* Popover (Terminology & Citation) */
+  .pop {
+    position: fixed; z-index: 100; width: 350px; max-width: calc(100vw - 24px);
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg); padding: 14px 16px; display: none; font-size: 13px;
+  }
+  .pop.vis { display: block; }
+  .pop-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .pop-x { border: none; background: none; color: var(--ink-muted); cursor: pointer; font-size: 16px; }
+
+  /* Footer Nav */
+  .cfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border); gap: 10px; }
+  .fbtn { padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .fbtn:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+  .fbtn.pri { background: var(--ink); border-color: var(--ink); color: #FAF9F5; }
+  .fbtn.pri:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+  /* Notebook Drawer */
+  .mask { position: fixed; inset: 0; background: rgba(26,25,24,0.35); z-index: 80; display: none; }
+  .mask.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100vw;
+    background: var(--surface); box-shadow: var(--shadow-lg); z-index: 90;
+    display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.22s ease;
+  }
+  .drawer.open { transform: translateX(0); }
+  .dr-h { padding: 17px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--surface-warm); }
+  .dr-b { flex: 1; overflow-y: auto; padding: 16px 20px; }
+  .dr-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .dr-form input, .dr-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-family: var(--font-sans); font-size: 13.2px; background: var(--bg); }
+  .dr-form textarea { min-height: 68px; resize: vertical; }
+  .nb-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 13px; margin-bottom: 9px; }
+  .dr-f { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: var(--surface-warm); }
+  .b-pri { flex: 1; background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .b-pri:hover { background: var(--accent-dark); }
+  .b-gh { background: var(--surface); color: var(--ink-2); border: 1px solid var(--border-strong); padding: 9px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(18px);
+    background: var(--ink); color: #FAF9F5; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 120;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 960px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.mob-open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+    .main { margin-left: 0; }
+    .mob-btn { display: inline-block; }
+    .kpi-4 { grid-template-columns: repeat(2, 1fr); }
+    .g2, .g3, .calc-grid { grid-template-columns: 1fr; }
+    .wrap { padding: 20px 16px 70px; }
+    .topbar { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="brand-pill">● 战略与执行报告 · 2026.12</div>
+      <div class="sb-title">主动式物理上下文学习：愿景、路线与 6 个月执行计划</div>
+      <div class="sb-sub">点击正文虚线术语查看定义 · 所有依据附超链接</div>
+    </div>
+
+    <div class="sb-search">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索术语、模型、算力、假设..." autocomplete="off" />
+        <button class="search-clr" id="searchClr">×</button>
+      </div>
+      <div class="search-drop" id="searchDrop"></div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="nav-sec">报告结构（自顶向下）</div>
+      <button class="nav-btn active" data-ch="p1">
+        <span class="nav-tag">01</span>
+        <span>终极愿景、核心架构与行业差距</span>
+      </button>
+      <button class="nav-btn" data-ch="p2">
+        <span class="nav-tag">02</span>
+        <span>宏观技术路线与算法训练框架</span>
+      </button>
+      <button class="nav-btn" data-ch="p3">
+        <span class="nav-tag">03</span>
+        <span>场景选择与 6 个月可执行计划</span>
+      </button>
+      <button class="nav-btn" data-ch="p4">
+        <span class="nav-tag">04</span>
+        <span>完整术语词典与参考文献链接</span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <div style="font-size:11px;font-weight:700;color:var(--ink-muted);letter-spacing:.04em;">阅读深度</div>
+      <div class="mode-bar">
+        <button class="mode-btn active" id="mConcise">主线精读</button>
+        <button class="mode-btn" id="mFull">展开技术规格</button>
+      </div>
+      <button class="nb-btn" id="openNb">
+        <span>📝 疑问本（复制 MD）</span>
+        <span class="nb-badge" id="nbCount">0</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-l">
+        <button class="mob-btn" id="mobBtn">☰ 目录</button>
+        <div class="crumb">执行报告 / <strong id="curLabel">01 终极愿景、核心架构与行业差距</strong></div>
+      </div>
+      <button class="pill-act" id="topAddQ">+ 记录当前章节疑问</button>
+    </header>
+
+    <main class="wrap">
+
+      <!-- ==================== PART 01: VISION & GAP ==================== -->
+      <section class="chap active" id="p1" data-label="01 终极愿景、核心架构与行业差距">
+        <div class="hero">
+          <div class="hero-eyebrow">PART I · VISION, CORE DESIGN &amp; INDUSTRY GAP</div>
+          <h1 class="hero-title">终极愿景：具备主动感知、免重训扩展的物理上下文学习系统</h1>
+          <p class="hero-sub">机器人难以大规模普及的根本原因，是<strong>每适应一个新任务都需要重新采集数据并重新训练模型</strong>。我们的长期目标，是建立一套以<span class="term" data-term="icl">物理上下文学习（Physical ICL）</span>为核心的系统：机器人能主动感知环境状态，看懂人的自然示范，并将新技能打包为免训练的轻量文件，由一个通用模型直接执行。</p>
+        </div>
+
+        <div class="quick-card">
+          <div class="qc-head">
+            <span class="qc-label">⚡ 本章核心结论（30 秒速览）</span>
+            <button class="q-btn" data-ctx="Part I：终极愿景与行业差距">+ 疑问</button>
+          </div>
+          <ul>
+            <li><strong>终极目标由三项能力构成</strong>：① 主动感知环境（结合外部传感器判断何时需要行动）并高精度执行；② 支持多步骤长程任务；③ 拥有一套<span class="term" data-term="harness">技能封装框架（Skill Harness）</span>，自动将人的语言规则与示范视频打包为免训练的<span class="term" data-term="skillpkg">技能包（Skill Package）</span>，交由通用模型直接消化。</li>
+            <li><strong>与现有头部公司的关键差距</strong>：以 <a class="src" href="https://www.skild.ai/blogs/s1" target="_blank" rel="noopener noreferrer">Skild AI S1</a> 与 <a class="src" href="https://generalistai.com/blog/gen-1.5" target="_blank" rel="noopener noreferrer">Generalist GEN-1.5</a> 为代表的纯上下文模型目前偏向被动模仿，且单次示范成功率在 59%–66%；而 <a class="src" href="https://research.nvidia.com/labs/gear/gr00t-2/" target="_blank" rel="noopener noreferrer">NVIDIA GR00T 2</a>（5 条示范 95%）与 <a class="src" href="https://www.limxdynamics.com" target="_blank" rel="noopener noreferrer">逐际动力 Skill Factory</a> 底层仍需回流重训权重，难以在现场秒级扩展。</li>
+            <li><strong>分阶段验证策略</strong>：方向直指终局，但工程实施严控风险。前 3 个月在纯云端 3D 仿真世界中完成算法验证、跨异构本体演示与 600 次自动化评测考核，通过量化关卡后再立项启动后 3 个月真机迁移与开源交付。</li>
+          </ul>
+        </div>
+
+        <div class="kpi-4">
+          <div class="kpi">
+            <div class="kpi-l">核心学习范式</div>
+            <div class="kpi-v accent">零重训</div>
+            <div class="kpi-s">部署后冻结模型权重，通过上下文记忆扩展新技能与异常处理</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">技能存储与分发</div>
+            <div class="kpi-v sage">~2 MB</div>
+            <div class="kpi-s">单技能打包为结构化特征与规则文件，无需分发 GB 级模型权重</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">第一阶段（仿真）</div>
+            <div class="kpi-v slate">M1 – M3</div>
+            <div class="kpi-s">纯云端 3D 仿真验证闭环，阶段一零物理硬件采购风险</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">第二阶段（真机）</div>
+            <div class="kpi-v">M4 – M6</div>
+            <div class="kpi-s">过 M3 关卡后购置轻量双臂真机，验证仿真到现实迁移</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>一、终极愿景的三个明确定义</h2>
+            <button class="q-btn" data-ctx="终极愿景的三个定义">+ 疑问</button>
+          </div>
+          <div class="g3">
+            <div class="sub">
+              <h4>1. 主动感知与高精度执行 <span class="tag accent">主动智能</span></h4>
+              <p style="font-size:13.3px;"><strong>定义：</strong>机器人不再被动等待精确文字指令，而是接入环境传感器（如家庭物联网传感器、机柜告警日志）判断何时需要行动；同时通过理解人示范的物理含义（对象、顺序与目标状态），结合局部视觉与力控完成高精度操作。</p>
+            </div>
+            <div class="sub">
+              <h4>2. 长程多步骤执行 <span class="tag sage">时间跨度</span></h4>
+              <p style="font-size:13.3px;"><strong>定义：</strong>能够连续完成持续数分钟至十余分钟的多阶段任务（如完整清理并分类一张凌乱书桌）。系统同时维护短期连续画面记忆与长期任务进度清单，在操作中途受外部干扰时能定位当前进度并自动恢复。</p>
+            </div>
+            <div class="sub">
+              <h4>3. 免训练技能封装与泛化消化 <span class="tag slate">可扩展性</span></h4>
+              <p style="font-size:13.3px;"><strong>定义：</strong>通过一套 <span class="term" data-term="harness">Skill Harness</span>，把人混合提供的口头规则、操作示范与传感器条件，自动整理成免训练的 <span class="term" data-term="skillpkg">Skill Package</span>。底层通用模型在权重冻结状态下直接读取该文件即可执行，避免反复回流训练。</p>
+            </div>
+          </div>
+
+          <div class="callout sage">
+            <div class="callout-t">核心运行机制：推理时零重训的“异常分支进化”</div>
+            <p>人在旁边演示一遍（支持第三视角空手示范，或佩戴第一视角手部相机示范），并口头下令持续执行。该技能以固定上下文持久化运行；旁路以 1–2 Hz 运行的<span class="term" data-term="vlm">视觉语言模型（VLM）</span>结合外部传感器与力矩信号持续监督。一旦遇到进度停滞或未见异常，机器人主动停下询问人类；人现场口头解释或补示范 10 秒，系统不修改模型权重，直接将该解法追加为<span class="term" data-term="excbranch">情景异常分支（Episodic Exception Branch）</span>。下次再遇同类异常时，系统自动检索该分支并独立处理。</p>
+          </div>
+
+          <div class="hypo">
+            <div class="hypo-h">📌 核心假设 H1（推理时异常分支可弥补纯上下文学习的成功率缺口）</div>
+            <p><strong>假设陈述：</strong>纯零梯度单次示范的成功率通常在 59%–66%，但现场绝大多数失败集中在少数可重复出现的边界异常；通过“主动停下问人 + 追加 10 秒情景异常分支”，可在不重新训练模型权重的前提下，将连续运行自主率提升至 90% 以上。</p>
+            <p><strong>现有证据支撑：</strong><a class="src" href="https://generalistai.com/blog/gen-1.5" target="_blank" rel="noopener noreferrer">Generalist AI GEN-1.5</a> 测得零梯度单示范成功率为 59%，<a class="src" href="https://www.skild.ai/blogs/s1" target="_blank" rel="noopener noreferrer">Skild AI S1</a> 为 66%，<a class="src" href="https://arxiv.org/abs/2607.20033" target="_blank" rel="noopener noreferrer">HOST (arXiv:2607.20033)</a> 在 50 项真机任务上测得 62% 且冻结权重使旧技能保留率达 99%；<a class="src" href="https://www.pi.website/blog" target="_blank" rel="noopener noreferrer">Physical Intelligence RECAP</a> 已证实针对失败状态的定向人类纠偏能大幅消除误差累积。</p>
+            <p><strong>验证计划：</strong>在 Month 3 仿真关卡中人为注入 3 类未见异常，实测“主动求助 + 10 秒补示范”后二次同类异常自主解决率是否 ≥90%。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>二、与现有头部公司的事实对比与差距分析</h2>
+            <button class="q-btn" data-ctx="与头部公司的对比与差距">+ 疑问</button>
+          </div>
+          <p>下表严格区分<strong>权重冻结的纯上下文学习</strong>与<strong>需要修改权重的微调/重训流水线</strong>，所有公开指标均附原始发布链接：</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:18%;">代表机构与模型</th>
+                  <th style="width:15%;">是否修改权重</th>
+                  <th style="width:33%;">已证实的能力与公开数据（附来源）</th>
+                  <th style="width:34%;">距我们终极愿景的差距</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Skild AI · S1</strong><br/><a class="src" href="https://www.skild.ai/blogs/s1" target="_blank" rel="noopener noreferrer">官方博客 ↗</a></td>
+                  <td><span class="tag sage">否（纯 ICL）</span></td>
+                  <td>单段人类视频作为输入，权重冻结执行最长 10 分钟未见任务，步成功率 <strong>66%</strong>（纯语言仅 9%），单视频效用约等于 380 条遥操作。</td>
+                  <td>属于被动任务执行，缺少外部传感器触发的主动感知；单次示范仍有约 34% 步骤失败，缺乏在线向人提问并沉淀异常分支的机制；底座闭源。</td>
+                </tr>
+                <tr>
+                  <td><strong>Generalist AI · GEN-1.5</strong><br/><a class="src" href="https://generalistai.com/blog/gen-1.5" target="_blank" rel="noopener noreferrer">官方博客 ↗</a></td>
+                  <td><span class="tag sage">否（单次）</span><br/><span class="tag ochre">是（多步）</span></td>
+                  <td>3–12 秒示范放入 30 秒滚动窗口，零梯度更新 10 项短程精细任务平均成功率 <strong>59%</strong>；补充 5 分钟数据并做 1–10 步梯度更新升至 <strong>83%</strong>。</td>
+                  <td>依赖长达 8 个月的海量纯真机闭源预训练；纯零梯度版本尚未解决长程（数分钟级）任务和主动环境触发。</td>
+                </tr>
+                <tr>
+                  <td><strong>NVIDIA · GR00T 2</strong><br/><a class="src" href="https://research.nvidia.com/labs/gear/gr00t-2/" target="_blank" rel="noopener noreferrer">研究主页 ↗</a></td>
+                  <td><span class="tag ochre">是（LoRA 微调）</span></td>
+                  <td>基于 2B <span class="term" data-term="wam">世界-动作模型（WAM）</span>，50 项未练任务零样本 <strong>40%</strong>；给 1 条和 5 条示范后，在单张 RTX 5090 上经约 30 分钟 <span class="term" data-term="lora">LoRA 微调</span> 分别达 <strong>71%</strong> 与 <strong>95%</strong>（可学子集）。</td>
+                  <td>1-demo 与 5-demo 的高成功率依赖修改权重的离线微调（约 30 分钟），无法实现现场秒级无重训扩展。</td>
+                </tr>
+                <tr>
+                  <td><strong>逐际动力 · Skill Factory</strong><br/><a class="src" href="https://www.limxdynamics.com" target="_blank" rel="noopener noreferrer">官网 ↗</a> · <a class="src" href="https://github.com/FluxVLA/FluxVLA" target="_blank" rel="noopener noreferrer">FluxVLA ↗</a></td>
+                  <td><span class="tag ochre">是（后台重训）</span></td>
+                  <td>三层架构（~1Hz VLM + 可组合 VLA + 全身运控）；十几秒视频经后台数字产线数分钟训练打包为静态技能权重包，通过商店分发并布局数据中心场景。</td>
+                  <td>本质是自动化训练流水线与静态权重包热插拔，并非纯上下文学习；遇到长尾变异仍需回流重训并重新分发权重包。</td>
+                </tr>
+                <tr>
+                  <td><strong>Physical Intelligence</strong><br/><a class="src" href="https://www.pi.website/blog" target="_blank" rel="noopener noreferrer">博客 ↗</a> · <a class="src" href="https://github.com/Physical-Intelligence/openpi" target="_blank" rel="noopener noreferrer">openpi ↗</a></td>
+                  <td><span class="tag ochre">混合（微调/RL）</span></td>
+                  <td>π<sub>0.7</sub> 展示组合泛化（已知 82.1% / 未知 47.3%）；MEM 双尺度记忆支持 15 分钟清理；RECAP 与 RLT 利用人类纠偏与在线强化学习提效。</td>
+                  <td>偏重基础模型自身的参数迭代与在线权重调整，尚未将用户示范与外部传感器封装为免训练、跨机器迁移的轻量技能包。</td>
+                </tr>
+                <tr>
+                  <td><strong>自变量等 · HOST</strong><br/><a class="src" href="https://github.com/CGuangyan-BIT/HOST" target="_blank" rel="noopener noreferrer">GitHub ↗</a> · <a class="src" href="https://arxiv.org/abs/2607.20033" target="_blank" rel="noopener noreferrer">论文 ↗</a></td>
+                  <td><span class="tag sage">否（纯 ICL）</span></td>
+                  <td>开源完整训推代码与 15.9GB 权重：看一段约 29 秒人类视频，经 <span class="term" data-term="dtw">平滑动态时间规整（Smooth-DTW）</span> 对齐与双专家预测，50 项新任务平均 <strong>62%</strong>，旧技能保留率 <strong>99%</strong>。</td>
+                  <td>目前为底层算法原型，尚未集成语言规则与示范混合的 Skill Harness、外部传感器主动触发，以及遇异常自动向人求助的记忆树。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cfoot">
+          <span></span>
+          <button class="fbtn pri" data-goto="p2">下一部分：02 宏观技术路线与算法训练框架 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== PART 02: TECHNICAL PHILOSOPHY ==================== -->
+      <section class="chap" id="p2" data-label="02 宏观技术路线与算法训练框架">
+        <div class="hero">
+          <div class="hero-eyebrow">PART II · TECHNICAL ROUTE &amp; ALGORITHMIC FRAMEWORK</div>
+          <h1 class="hero-title">宏观技术路线：架构选择、数据构造与四阶段训练方法</h1>
+          <p class="hero-sub">在有限算力下，不从零预训练基础模型，而是复用现有开源检查点（Checkpoint），通过<strong>特定的上下文数据格式、有监督后训练与仿真强化学习</strong>，将其改造为能够直接消化免训练技能包的通用执行器。</p>
+        </div>
+
+        <div class="quick-card">
+          <div class="qc-head">
+            <span class="qc-label">⚡ 本章核心结论（30 秒速览）</span>
+            <button class="q-btn" data-ctx="Part II：ICL 来源哲学、多模态 Harness 与训练框架">+ 疑问</button>
+          </div>
+          <ul>
+            <li><strong>ICL 能力从何而来？绝不只靠 Phase 1 SFT</strong>：本质上，Transformer 通过自注意力在前向计算中执行<span class="term" data-term="bayes">隐式贝叶斯推断</span>与<span class="term" data-term="induction">归纳头检索</span>。要获得高可靠物理 ICL，需组合四种机制：<strong><span class="term" data-term="icil">上下文有监督学习（In-Context SFT）</span></strong>学会模仿专家示范；<strong><span class="term" data-term="icrl">上下文强化学习（In-Context RL）</span></strong>学会从历史失败中自我改进；<strong>WAM/DTW</strong> 跨越人机形态差；<strong>ICL-Aware Harness</strong> 管理多模态上下文与情景记忆。</li>
+            <li><strong>ICL-Aware 多模态 Harness 的历史定位</strong>：等价于软件工程中 Coding Agent（如 Claude Code）兴起前的运行时封装层——把裸运动模型与<strong>视觉、语音、<span class="term" data-term="tactile">触觉/力觉</span>及环境传感器</strong>统一打包为免训练技能包，并在异常时熔断提问。</li>
+            <li><strong>模型选型与四阶段改造</strong>：采用<strong>双频分工架构</strong>（1–2 Hz VLM 管认知与监控 + 10–50 Hz <span class="term" data-term="fastwam">Fast-WAM</span> / <a class="src" href="https://github.com/ricl-vla/ricl" target="_blank" rel="noopener noreferrer">RICL</a> 管动作）；经 Phase 0 复用权重 → Phase 1 上下文 SFT → Phase 2 仿真 RL 与算法蒸馏 → Phase 3 冻结权重免重训运行。</li>
+          </ul>
+        </div>
+
+        <!-- NEW SECTION 1: Philosophy & Origin of ICL -->
+        <div class="card">
+          <div class="card-head">
+            <h2>一、本质与哲学：In-Context Learning 究竟从何而来？有哪些主流获得方法？</h2>
+            <button class="q-btn" data-ctx="ICL 能力来源哲学与 In-Context RL vs SFT">+ 疑问</button>
+          </div>
+          <p><strong>为什么神经网络在不修改参数（零梯度更新）的情况下，看几眼示范就能切换出全新的行为策略？</strong> 这不是魔法，其底层由两条已被理论与实验证实的机理支撑：</p>
+          <div class="g2">
+            <div class="sub">
+              <h4>机理 1 · 前向传播中的“隐式参数适配” <span class="tag accent">数学本质</span></h4>
+              <p style="font-size:13.2px;">传统微调用反向传播修改权重；而在上下文学习中，Transformer 的自注意力层在一次前向推理内，利用上下文里的示范对执行<span class="term" data-term="bayes">隐式贝叶斯推断</span>（推断当前隐藏的任务目标）与<span class="term" data-term="induction">归纳头（Induction Heads）</span>模式匹配（见 <a class="src" href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html" target="_blank" rel="noopener noreferrer">Anthropic Transformer Circuits</a>）。换言之，<strong>上下文激活值（KV Cache）在功能上临时充当了任务专属权重</strong>。</p>
+            </div>
+            <div class="sub">
+              <h4>机理 2 · 能力诞生的必要条件：任务歧义 <span class="tag slate">数据哲学</span></h4>
+              <p style="font-size:13.2px;">模型之所以“被迫”长出 ICL 能力，唯一原因是训练数据中存在<strong>单帧任务歧义</strong>——同一个桌面画面可能对应多种不同目标，仅看当前帧无法降低预测误差，模型<strong>必须回头检索前文示范或历史试错</strong>才能答对。如果每条训练轨迹都是独立切碎、看图就能猜出动作的，参数再大也不会产生真正的 ICL。</p>
+            </div>
+          </div>
+
+          <p style="margin-top:6px;"><strong>直接回答核心问题：“是不是只有 Phase 1 的上下文 SFT 才是获得 ICL 的关键？”</strong><br/>
+          <strong>不是。</strong> 上下文 SFT 只能教会模型“照着完美的专家示范模仿”，一旦现场偏离示范轨道就会崩溃。在机器学习与具身智能领域，获得 ICL 能力共有 <strong>5 种主流方法</strong>，它们各自提供不同的子能力：</p>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:19%;">获得 ICL 的主流方法</th>
+                  <th style="width:27%;">核心训练逻辑与输入形式</th>
+                  <th style="width:24%;">赋予模型的能力边界</th>
+                  <th style="width:30%;">代表实证与我们是否采用</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. 长连续流预训练涌现</strong></td>
+                  <td>在超长连续真实交互流（如 30 秒滚动窗口）上做海量无切分预测训练，依赖真实作业中的局部重复统计诱发涌现。</td>
+                  <td>无需人工构造配对格式，但极度依赖海量真机算力。</td>
+                  <td><a class="src" href="https://generalistai.com/blog/gen-1.5" target="_blank" rel="noopener noreferrer">Generalist GEN-1.5</a>（连续 8 个月真机预训练）。<br/><strong>取舍：小资源不直接采用。</strong></td>
+                </tr>
+                <tr style="background:#FCF2EE;">
+                  <td><strong>2. 上下文有监督学习</strong><br/><span class="term" data-term="icil">In-Context SFT / ICIL</span></td>
+                  <td>将同任务的多条专家示范拼进同一窗口，随机遮蔽文本指令，仅在后半段计算动作预测损失。</td>
+                  <td>赋予模型<strong>“看懂专家示范并模仿”</strong>的基础能力，但未见过如何从失败中恢复。</td>
+                  <td><a class="src" href="https://icrt.dev/" target="_blank" rel="noopener noreferrer">ICRT</a> · <a class="src" href="https://ricl-vla.github.io" target="_blank" rel="noopener noreferrer">RICL</a> · <a class="src" href="https://arxiv.org/abs/2609.07581" target="_blank" rel="noopener noreferrer">ICI-VLA</a>。<br/><strong>取舍：采用（作为 Phase 1 基础改造）。</strong></td>
+                </tr>
+                <tr style="background:#F1F6F3;">
+                  <td><strong>3. 上下文强化学习</strong><br/><span class="term" data-term="icrl">In-Context RL (ICRL)</span></td>
+                  <td>上下文里不只放成功示范，而是按时间顺序放入<strong>“尝试 1（失败）→ 尝试 2（纠偏）→ 尝试 3（成功）”的试错演化史</strong>（即算法蒸馏）。</td>
+                  <td>赋予模型<strong>“推理时不改权重、把刚才的失败与反馈塞回上下文即自我改进”</strong>的能力！</td>
+                  <td><a class="src" href="https://arxiv.org/abs/2210.14215" target="_blank" rel="noopener noreferrer">Algorithm Distillation</a> · <a class="src" href="https://arxiv.org/abs/2306.14892" target="_blank" rel="noopener noreferrer">DPT (NeurIPS)</a>。<br/><strong>取舍：采用（融入 Phase 2 仿真蒸馏）。</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>4. 世界模型与进度流形解耦</strong></td>
+                  <td>先学人手与机械臂共享的物理画面演变（WAM）或时序进度对齐（Smooth-DTW），再将视觉变化翻译为动作。</td>
+                  <td>赋予模型<strong>跨越人手与机械臂外观/形态差异</strong>的迁移能力。</td>
+                  <td><a class="src" href="https://arxiv.org/abs/2607.20033" target="_blank" rel="noopener noreferrer">HOST</a> · <a class="src" href="https://github.com/yuantianyuan01/FastWAM" target="_blank" rel="noopener noreferrer">Fast-WAM</a> · <a class="src" href="https://www.skild.ai/blogs/s1" target="_blank" rel="noopener noreferrer">Skild S1</a>。<br/><strong>取舍：采用（作为核心运动底座）。</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>5. 外置记忆检索与 Harness 编排</strong></td>
+                  <td>将技能与历史异常结构化存储在外部，推理时按当前视觉/传感器状态精准检索最相关切片注入模型上下文。</td>
+                  <td>突破单次窗口长度上限，实现<strong>数百技能零遗忘扩展</strong>。</td>
+                  <td><a class="src" href="https://arxiv.org/abs/2608.05738" target="_blank" rel="noopener noreferrer">In-Context VLA</a> · <a class="src" href="https://arxiv.org/abs/2609.19138" target="_blank" rel="noopener noreferrer">GPT-Policy</a> · <a class="src" href="https://github.com/StellEdge-AI/StellaVLA" target="_blank" rel="noopener noreferrer">StellaVLA</a>。<br/><strong>取舍：采用（作为核心产品层）。</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout accent">
+            <div class="callout-t">哲学总结：四者合一才是完整的物理 ICL 能力来源</div>
+            <p style="margin-bottom:0;">单一依赖 Phase 1 上下文 SFT 只能做出“脆弱的模仿器”。我们的完整能力公式是：<strong>In-Context SFT（看示范会模仿） + In-Context RL 算法蒸馏（看失败会自救） + WAM/DTW（跨人机形态） + ICL-Aware Harness（管理多模态与外部情景记忆）</strong>。</p>
+          </div>
+        </div>
+
+        <!-- NEW SECTION 2: ICL-Aware Multimodal Harness (Coding Agent Analogy + Tactile/Voice/Vision) -->
+        <div class="card">
+          <div class="card-head">
+            <h2>二、ICL-Aware 多模态 Harness：物理世界的“Coding Agent 运行时”</h2>
+            <button class="q-btn" data-ctx="ICL-Aware 多模态 Harness（视觉/语音/触觉）">+ 疑问</button>
+          </div>
+          <p>在软件工程领域，底层语言模型早就能写代码，但真正把模型变成可用工程师的，是 <strong>Coding Agent Harness（例如 Claude Code）</strong>——它围绕有限上下文窗口，把模型与技能文件、上下文压缩、报错校验及人工确认机制连成一体。具身智能正处于同等的历史转折点：<span class="term" data-term="harness_icl">ICL-Aware 物理 Harness</span> 就是为上下文学习量身定制的多模态运行时层。</p>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:20%;">核心机制维度</th>
+                  <th style="width:36%;">软件 Coding Agent Harness（如 Claude Code）</th>
+                  <th style="width:44%;">物理 ICL-Aware Multimodal Harness（我们的核心软件层）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>技能封装与持久化</strong></td>
+                  <td><code>SKILL.md</code> / <code>CLAUDE.md</code>：免训练纯文本规范与示例，随时跨项目复用。</td>
+                  <td><strong>免训练 Skill Package（~2 MB）</strong>：自动把人的视觉示范、口头语音规则、触觉力矩包络与触发条件编译成可跨机分发的轻量文件。</td>
+                </tr>
+                <tr>
+                  <td><strong>上下文预算管理</strong></td>
+                  <td>按需检索代码片段、定期压缩历史对话，防止上下文溢出与注意力稀释。</td>
+                  <td>按 <strong>Smooth-DTW 进度</strong>与当前画面动态装填最相关的关键帧与异常分支，始终把高频模型的上下文窗口保持在最佳信噪比区间。</td>
+                </tr>
+                <tr>
+                  <td><strong>闭环执行校验器</strong></td>
+                  <td>运行编译器、单元测试与 Linter，直接捕获报错信息喂回上下文重试。</td>
+                  <td><strong>1–2 Hz 监督 VLM + 力矩/触觉看门狗</strong>，实时核对当前物理状态是否达成子目标，捕获滑脱、卡阻与超力矩信号。</td>
+                </tr>
+                <tr>
+                  <td><strong>不确定性人工门控</strong></td>
+                  <td>遇到高风险命令或需求模糊时暂停并向开发者提问，获得答复后继续。</td>
+                  <td>遇到未见物体、进度卡死或触觉阻力异常时<strong>安全软停并语音向人发问</strong>，将人的 10 秒解释/补示范实时挂入情景异常分支树。</td>
+                </tr>
+                <tr>
+                  <td><strong>多模态与硬件抽象</strong></td>
+                  <td>通过统一工具协议（如 MCP）对接任意终端、浏览器与数据库。</td>
+                  <td>向上统一吸收<strong>视觉、语音、触觉/力觉与环境传感器</strong>，向下解耦不同机械臂、夹爪与未来的轮式/全身控制器。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 style="font-size:15px;font-weight:700;margin:16px 0 8px;color:var(--ink);">为什么 Harness 必须是四模态统一（视觉 + 语音 + 触觉/力觉 + 环境传感）？</h4>
+          <div class="g2">
+            <div class="sub">
+              <h4>1. 视觉（Vision）— 空间与语义骨架</h4>
+              <p style="font-size:13.2px;">第三视角空手示范提供全局物体关系与任务流程；第一视角手部/腕部相机提供近距离无遮挡的局部几何对齐。</p>
+            </div>
+            <div class="sub">
+              <h4>2. 语音（Voice）— 隐性规则与交互通道</h4>
+              <p style="font-size:13.2px;">传递视觉画面中看不出的因果约束与偏好（如“易碎品轻放”“遇到耳机停下问我”），并承担异常求助时的自然双向对话。</p>
+            </div>
+            <div class="sub" style="border-left:3px solid var(--accent);">
+              <h4>3. 触觉与力觉（Tactile / Force）— 高精度与安全的物理基石</h4>
+              <p style="font-size:13.2px;">纯视觉看不见<strong>杯子是否装满水（重量力矩）、插头是否卡到位、擦拭压力是否足够、手指是否正在滑移</strong>。近期研究如 <a class="src" href="https://arxiv.org/abs/2601.20321" target="_blank" rel="noopener noreferrer">TaF-VLA (2026.01)</a>、<a class="src" href="https://arxiv.org/abs/2602.23648" target="_blank" rel="noopener noreferrer">FAVLA (2026.02)</a> 与 <a class="src" href="https://arxiv.org/abs/2607.23782" target="_blank" rel="noopener noreferrer">N0-VTLA (2026.07)</a> 均已证实：将触觉/六维力觉对齐并编码为离散或连续表征接入策略，可显著提升强接触任务的精度与柔顺安全性。</p>
+            </div>
+            <div class="sub">
+              <h4>4. 环境传感器（Ambient Sensors）— 主动触发源</h4>
+              <p style="font-size:13.2px;">毫米波离席雷达、门磁、智能插座或机柜告警日志，以极低带宽为 Harness 提供确定性的状态触发，使机器人真正具备主动感知能力。</p>
+            </div>
+          </div>
+
+          <div class="hypo">
+            <div class="hypo-h">📌 核心假设 H4（触觉/力矩包络是高精度技能包与异常检测的关键模态）</div>
+            <p><strong>假设陈述：</strong>在免训练 Skill Package 中除记录视觉关键帧与语音规则外，同步记录关键接触阶段的<span class="term" data-term="tactile">力矩/触觉包络（Force-Tactile Profile）</span>，不仅能提升精细接触操作精度，还能为监督层提供比纯视觉更早、更准确的卡阻与超载异常告警。</p>
+            <p><strong>现有证据支撑：</strong><a class="src" href="https://arxiv.org/abs/2601.20321" target="_blank" rel="noopener noreferrer">TaF-VLA</a> 证明显式触觉-力觉对齐显著优于纯视觉 VLA；<a class="src" href="https://arxiv.org/abs/2602.23648" target="_blank" rel="noopener noreferrer">FAVLA</a> 验证了快慢双频力控适应对强接触任务的有效性；<a class="src" href="https://arxiv.org/abs/2607.23782" target="_blank" rel="noopener noreferrer">N0-VTLA / N0-TWAM</a> 展示了隐式触觉 Token 与世界-动作模型的原生融合。</p>
+            <p><strong>验证计划：</strong>Month 1–3 仿真阶段利用物理引擎原生的关节力矩/接触力传感器记录包络并做消融对比；Month 4–5 真机阶段通过双臂关节电流/腕部力矩或低成本指尖阵列传感器接入验证。</p>
+          </div>
+        </div>
+
+        <!-- Architecture Diagram SVG (Claude Palette) -->
+        <div class="card">
+          <div class="card-head">
+            <h2>三、全链路系统架构（离线四阶段改造底座 + 在线多模态 Harness 运行）</h2>
+            <button class="q-btn" data-ctx="全链路系统架构图">+ 疑问</button>
+          </div>
+          <div class="svg-box">
+            <svg class="diag" viewBox="0 0 900 410" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top Panel: Offline Cloud Sim Training -->
+              <rect x="14" y="14" width="872" height="168" rx="10" fill="#FAF9F5" stroke="#D4CEC0"/>
+              <text x="30" y="36" font-size="12" font-weight="700" fill="#1A1918">离线阶段 · 云端仿真训练管线（改造开源底座获得通用上下文消化能力）</text>
+
+              <!-- P0 -->
+              <rect x="30" y="50" width="184" height="114" rx="8" fill="#FFFFFF" stroke="#D4CEC0"/>
+              <rect x="30" y="50" width="184" height="28" rx="8" fill="#3D3A36"/>
+              <text x="122" y="68" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FAF9F5">Phase 0 · 复用开源权重</text>
+              <text x="40" y="94" font-size="10.8" fill="#3D3A36">• 不从零预训练</text>
+              <text x="40" y="112" font-size="10.8" fill="#3D3A36">• 优先：HOST / Fast-WAM</text>
+              <text x="40" y="130" font-size="10.8" fill="#3D3A36">• 基线：openpi + RICL</text>
+              <text x="40" y="150" font-size="10.5" font-weight="700" fill="#706B63">继承通用视觉与动作先验</text>
+
+              <path d="M 214 107 L 238 107" stroke="#706B63" stroke-width="1.8"/>
+              <polygon points="236,102 244,107 236,112" fill="#706B63"/>
+
+              <!-- Sim Data -->
+              <rect x="246" y="50" width="196" height="114" rx="8" fill="#FFFFFF" stroke="#CBD6E2"/>
+              <rect x="246" y="50" width="196" height="28" rx="8" fill="#465C73"/>
+              <text x="344" y="68" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">仿真上下文数据合成</text>
+              <text x="256" y="94" font-size="10.8" fill="#2A3947">• RoboTwin 2.0 / ManiSkill3</text>
+              <text x="256" y="112" font-size="10.8" fill="#2A3947">• 3,000–5,000 条多任务轨迹</text>
+              <text x="256" y="130" font-size="10.8" fill="#2A3947">• 打包为成对与反事实样本</text>
+              <text x="256" y="150" font-size="10.5" font-weight="700" fill="#465C73">含 500 条人为扰动恢复轨迹</text>
+
+              <path d="M 442 107 L 466 107" stroke="#465C73" stroke-width="1.8"/>
+              <polygon points="464,102 472,107 464,112" fill="#465C73"/>
+
+              <!-- P1 -->
+              <rect x="474" y="50" width="194" height="114" rx="8" fill="#FFFFFF" stroke="#EFCDC0"/>
+              <rect x="474" y="50" width="194" height="28" rx="8" fill="#D97757"/>
+              <text x="571" y="68" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">Phase 1 · ICL 后训练 SFT</text>
+              <text x="484" y="94" font-size="10.8" fill="#6B311E">• 随机遮蔽 50%–80% 文本</text>
+              <text x="484" y="112" font-size="10.8" fill="#6B311E">• 强迫读取上下文示范</text>
+              <text x="484" y="130" font-size="10.8" fill="#6B311E">• Flow Matching + Smooth-DTW</text>
+              <text x="484" y="150" font-size="10.5" font-weight="700" fill="#BA5B3B">获得零梯度上下文模仿能力</text>
+
+              <path d="M 668 107 L 692 107" stroke="#D97757" stroke-width="1.8"/>
+              <polygon points="690,102 698,107 690,112" fill="#D97757"/>
+
+              <!-- P2 -->
+              <rect x="700" y="50" width="170" height="114" rx="8" fill="#FFFFFF" stroke="#C5DDD1"/>
+              <rect x="700" y="50" width="170" height="28" rx="8" fill="#3F6655"/>
+              <text x="785" y="68" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">Phase 2 · 仿真并行 RL</text>
+              <text x="710" y="94" font-size="10.8" fill="#243F34">• ManiSkill3 + RLinf 栈</text>
+              <text x="710" y="112" font-size="10.8" fill="#243F34">• GRPO / RECAP 抑误差</text>
+              <text x="710" y="130" font-size="10.8" fill="#243F34">• 终态 + 进度 + 安全奖励</text>
+              <text x="710" y="150" font-size="10.5" font-weight="700" fill="#3F6655">提升精度与长程恢复率</text>
+
+              <!-- Frozen transition -->
+              <line x1="785" y1="164" x2="785" y2="208" stroke="#3F6655" stroke-width="2" stroke-dasharray="4,3"/>
+              <polygon points="780,206 785,215 790,206" fill="#3F6655"/>
+              <rect x="630" y="185" width="146" height="20" rx="10" fill="#1A1918"/>
+              <text x="703" y="199" text-anchor="middle" font-size="10" font-weight="700" fill="#FAF9F5">部署后权重冻结 · 零重训</text>
+
+              <!-- Bottom Panel: Online Runtime -->
+              <rect x="14" y="216" width="872" height="180" rx="10" fill="#F1F6F3" stroke="#C5DDD1" stroke-width="1.5"/>
+              <text x="30" y="238" font-size="12" font-weight="700" fill="#3F6655">在线阶段 · 推理时免重训运行与异常自进化闭环（Phase 3）</text>
+
+              <!-- Box 1 -->
+              <rect x="30" y="254" width="254" height="126" rx="8" fill="#FFFFFF" stroke="#D4CEC0"/>
+              <text x="42" y="274" font-size="12" font-weight="700" fill="#1A1918">① Skill Harness（技能封装器）</text>
+              <text x="42" y="294" font-size="11" fill="#3D3A36">输入：空手/手部相机示范 + 语音规则</text>
+              <text x="42" y="312" font-size="11" fill="#3D3A36">提取：关键帧进度流形 + 语义约束 +</text>
+              <text x="42" y="330" font-size="11" fill="#3D3A36">外部传感器触发条件（IoT / 告警）</text>
+              <rect x="42" y="342" width="230" height="28" rx="6" fill="#FCF2EE" stroke="#EFCDC0"/>
+              <text x="157" y="360" text-anchor="middle" font-size="10.8" font-weight="700" fill="#BA5B3B">生成 ~2 MB 免训练 Skill Package</text>
+
+              <path d="M 284 317 L 314 317" stroke="#3F6655" stroke-width="2"/>
+              <polygon points="312,312 320,317 312,322" fill="#3F6655"/>
+
+              <!-- Box 2 -->
+              <rect x="322" y="254" width="260" height="126" rx="8" fill="#FBF6EC" stroke="#E8D5B0"/>
+              <text x="334" y="274" font-size="12" font-weight="700" fill="#9A6728">② 1–2 Hz 监督 VLM + 传感器监控</text>
+              <text x="334" y="294" font-size="11" fill="#543B16">• 监听传感器事件，主动决定何时启动</text>
+              <text x="334" y="312" font-size="11" fill="#543B16">• 监控 DTW 进度停滞与腕部力矩异常</text>
+              <text x="334" y="330" font-size="11" fill="#543B16">• 遇未见异常立即软停并向人提问</text>
+              <rect x="334" y="342" width="236" height="28" rx="6" fill="#FFFFFF" stroke="#E8D5B0"/>
+              <text x="452" y="360" text-anchor="middle" font-size="10.8" font-weight="700" fill="#9A6728">人补示范 10 秒 → 追加情景异常分支</text>
+
+              <path d="M 582 317 L 612 317" stroke="#3F6655" stroke-width="2"/>
+              <polygon points="610,312 618,317 610,322" fill="#3F6655"/>
+
+              <!-- Box 3 -->
+              <rect x="620" y="254" width="250" height="126" rx="8" fill="#FFFFFF" stroke="#3F6655" stroke-width="1.5"/>
+              <text x="632" y="274" font-size="12" font-weight="700" fill="#3F6655">③ 冻结通用消化模型（10–50 Hz）</text>
+              <text x="632" y="294" font-size="11" fill="#3D3A36">• 读取主技能包或匹配的异常分支</text>
+              <text x="632" y="312" font-size="11" fill="#3D3A36">• Fast-WAM / RICL 输出连续动作块</text>
+              <text x="632" y="330" font-size="11" fill="#3D3A36">• 末段由腕部视觉 + 柔顺力控保护</text>
+              <rect x="632" y="342" width="226" height="28" rx="6" fill="#F1F6F3" stroke="#C5DDD1"/>
+              <text x="745" y="360" text-anchor="middle" font-size="10.8" font-weight="700" fill="#3F6655">循环执行 · 零遗忘 · 可跨机复制</text>
+            </svg>
+            <div class="svg-cap">图 2-1：离线仿真四阶段构建通用消化底座，在线以 Skill Harness 实现零重训运行与异常分支积累</div>
+          </div>
+        </div>
+
+        <!-- Model Philosophy: VLM vs WAM -->
+        <div class="card">
+          <div class="card-head">
+            <h2>四、底层模型选型：基于 VLM 还是基于 World Action Model (WAM)？</h2>
+            <button class="q-btn" data-ctx="VLM vs WAM 架构选择">+ 疑问</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:20%;">技术流派</th>
+                  <th style="width:24%;">开源参考实现</th>
+                  <th style="width:28%;">工作原理与核心优势</th>
+                  <th style="width:28%;">局限性与在本文方案中的定位</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>基于 VLM 的 VLA</strong><br/><span class="term" data-term="vla">视觉-语言-动作模型</span></td>
+                  <td><a class="src" href="https://github.com/Physical-Intelligence/openpi" target="_blank" rel="noopener noreferrer">openpi</a> · <a class="src" href="https://github.com/ricl-vla/ricl" target="_blank" rel="noopener noreferrer">RICL</a> · <a class="src" href="https://github.com/StellEdge-AI/StellaVLA" target="_blank" rel="noopener noreferrer">StellaVLA</a></td>
+                  <td>直接复用预训练大语言/视觉模型的语义知识，通过动作头输出控制指令。语言理解强、工具链最成熟、易检索改造。</td>
+                  <td>缺乏显式物理状态演化先验，直接从无动作人类视频迁移的效率弱于世界模型。<strong>定位：用于 1–2 Hz 监督大脑，及 M1 阶段的快速基线（RICL）。</strong></td>
+                </tr>
+                <tr style="background:#F1F6F3;">
+                  <td><strong>世界-动作模型</strong><br/><span class="term" data-term="wam">WAM</span> / <span class="term" data-term="fastwam">Fast-WAM</span></td>
+                  <td><a class="src" href="https://github.com/CGuangyan-BIT/HOST" target="_blank" rel="noopener noreferrer">HOST</a> · <a class="src" href="https://github.com/yuantianyuan01/FastWAM" target="_blank" rel="noopener noreferrer">Fast-WAM</a></td>
+                  <td>训练期同时学习“预测未来画面变化”与“生成动作”，从而跨越人手与机械臂的形态差异。<a class="src" href="https://github.com/yuantianyuan01/FastWAM" target="_blank" rel="noopener noreferrer">Fast-WAM</a> 已证明推理期可跳过视频生成，单步延迟降至约 190 ms（提速 4 倍）。</td>
+                  <td>高层逻辑推理与多传感器规则判断较弱。<strong>定位：作为高频底层动作消化模型，与上层 1–2 Hz VLM 互补形成双频系统。</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>3D 图扩散上下文策略</strong></td>
+                  <td><a class="src" href="https://github.com/vv19/instant_policy" target="_blank" rel="noopener noreferrer">Instant Policy</a></td>
+                  <td>将物体 3D 点云与夹爪位姿构造成图结构做扩散生成，仅靠仿真伪示范即可在真机 1–2 次示范泛化。</td>
+                  <td>强依赖精确的 3D 物体分割，难以表达抹布、纸巾等柔体与长程语义。<strong>定位：仅作为刚性抓取环节的可选几何辅助模块。</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="hypo">
+            <div class="hypo-h">📌 核心假设 H2（双频架构兼顾高层语义与底层跨形态精度）</div>
+            <p><strong>假设陈述：</strong>将“1–2 Hz 认知/传感器监控/异常决策（VLM）”与“10–50 Hz 动作消化（Fast-WAM 或 RICL）”解耦，可在有限算力下同时满足长程推理、多传感器融合与实时控制频率要求。</p>
+            <p><strong>现有证据支撑：</strong><a class="src" href="https://www.dyna.co/" target="_blank" rel="noopener noreferrer">Dyna-2.1 (Taku)</a> 采用 1 Hz VLM + 10 Hz WAM + 底层控制三层栈实现商业洗衣长程运行；<a class="src" href="https://www.pi.website/blog" target="_blank" rel="noopener noreferrer">Physical Intelligence MEM</a> 通过分层记忆实现 15 分钟清理；<a class="src" href="https://github.com/yuantianyuan01/FastWAM" target="_blank" rel="noopener noreferrer">Fast-WAM</a> 验证了去未来帧生成推理的高效性。</p>
+            <p><strong>验证计划：</strong>在 Month 2–3 仿真评测中对比单层 VLA 与双频架构在 5 分钟以上多阶段清理任务中的步骤完成率与推理延迟。</p>
+          </div>
+        </div>
+
+        <!-- Data Construction -->
+        <div class="card">
+          <div class="card-head">
+            <h2>五、数据构造与量级：如何合成同时激发 IC-SFT 与 IC-RL 的仿真数据？</h2>
+            <button class="q-btn" data-ctx="ICL 仿真数据格式与数量估算">+ 疑问</button>
+          </div>
+          <p>标准单条轨迹数据无法让模型学会上下文学习（模型会直接忽略示范并背诵平均动作）。必须使用 <a class="src" href="https://robotwin-platform.github.io/" target="_blank" rel="noopener noreferrer">RoboTwin 2.0</a>（自带 700+ 桌面物品库与五维<span class="term" data-term="dr">域随机化</span>）和 <a class="src" href="https://github.com/haosulab/ManiSkill" target="_blank" rel="noopener noreferrer">ManiSkill3</a>（单卡 30,000+ FPS 并行仿真），自动合成以下四类数据：</p>
+
+          <div class="g2">
+            <div class="sub">
+              <h4>1. 同任务成对轨迹（Episodic Packing）</h4>
+              <p style="font-size:13.2px;">为同一任务生成两条初始布局与光照不同的成功轨迹，按 <code>[示范轨迹 A, 当前任务 B]</code> 拼接。训练时仅在 B 段计算动作误差，并随机遮蔽 50%–80% 文本说明，迫使模型读取 A 段信息（原理参考 <a class="src" href="https://icrt.dev/" target="_blank" rel="noopener noreferrer">ICRT</a> 与 <a class="src" href="https://ricl-vla.github.io" target="_blank" rel="noopener noreferrer">RICL</a>）。</p>
+            </div>
+            <div class="sub">
+              <h4>2. 反事实同场景多意图对</h4>
+              <p style="font-size:13.2px;">在<strong>完全相同的初始桌面摆设</strong>下，分别合成两种不同操作意图（例如“把杯子放进托盘”与“把杯子移至桌角”），避免模型仅凭桌面物体先验猜测动作。</p>
+            </div>
+            <div class="sub">
+              <h4>3. 跨视角与虚拟人手配对</h4>
+              <p style="font-size:13.2px;">仿真器同时渲染第三视角画面（可替换为虚拟手部模型）与机器腕部第一视角画面，用于监督 <span class="term" data-term="dtw">Smooth-DTW</span> 任务进度流形对齐器（结构参考 <a class="src" href="https://github.com/CGuangyan-BIT/HOST" target="_blank" rel="noopener noreferrer">HOST</a> 的 <code>alignment/</code> 模块）。</p>
+            </div>
+            <div class="sub">
+              <h4>4. 试错演化史与异常恢复（In-Context RL 数据）</h4>
+              <p style="font-size:13.2px;">在仿真中程序化注入滑落、卡阻、超力矩与告警，按时间顺序打包<strong><code>[尝试1(失败/力矩异常) → 纠偏尝试2(成功)]</code></strong>序列并附带力/触觉读数，既用于训练 Phase 2 的 <span class="term" data-term="icrl">In-Context RL</span> 自我纠错，也用于训练监督 VLM 的求助阈值。</p>
+            </div>
+          </div>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:19%;">实施阶段</th>
+                  <th style="width:27%;">仿真合成数据量</th>
+                  <th style="width:24%;">真机采集数据量</th>
+                  <th style="width:30%;">数据量设定的实证依据</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>M1 – M3（纯仿真验证）</strong></td>
+                  <td><strong>3,000 – 5,000 条</strong>原始轨迹（覆盖 20 类清理原子技能，组合约 15,000 对 ICL 样本）+ <strong>500 条</strong>异常恢复轨迹</td>
+                  <td><strong>0 条</strong></td>
+                  <td><a class="src" href="https://robotwin-platform.github.io/" target="_blank" rel="noopener noreferrer">RoboTwin 2.0</a> 证实单任务 100–250 条域随机仿真轨迹已能显著提升双臂 VLA 泛化；<a class="src" href="https://www.spirit-ai.com/" target="_blank" rel="noopener noreferrer">千寻 Spirit v1.8</a> 亦证明高质多维数据可成倍压缩所需总时长。</td>
+                </tr>
+                <tr>
+                  <td><strong>M4 – M6（真机迁移）</strong></td>
+                  <td>按真实桌面相机视角与光照参数补充 <strong>5,000 条</strong>对齐仿真数据</td>
+                  <td><strong>100 – 300 条</strong>真实桌面示范（约 2–3 天采集）</td>
+                  <td><a class="src" href="https://robotwin-platform.github.io/" target="_blank" rel="noopener noreferrer">RoboTwin 2.0</a> 实验显示，大规模仿真数据混合少量真机示范协同微调，可使真机少样本成功率较纯真机基线提升数倍。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4 Training Phases -->
+        <div class="card">
+          <div class="card-head">
+            <h2>六、四阶段训练流程：监督信号、仿真 RL 与上下文算法蒸馏</h2>
+            <button class="q-btn" data-ctx="四阶段训练流程与 RL 算法选型">+ 疑问</button>
+          </div>
+          <div class="g2">
+            <div class="sub">
+              <h4>Phase 0 · 加载开源检查点 <span class="tag gray">跳过预训练</span></h4>
+              <p style="font-size:13.2px;">直接复用 <a class="src" href="https://huggingface.co/Guangyan/HOST" target="_blank" rel="noopener noreferrer">HOST 预训练权重</a>（Wan2.2/Fast-WAM）或 <a class="src" href="https://huggingface.co/ricl-vla" target="_blank" rel="noopener noreferrer">RICL / openpi 权重</a>，省去大规模基础预训练成本。</p>
+            </div>
+            <div class="sub">
+              <h4>Phase 1 · 上下文有监督微调（In-Context SFT）<span class="tag accent">学会模仿</span></h4>
+              <p style="font-size:13.2px;"><strong>监督信号：</strong>① 连续动作预测采用 <span class="term" data-term="flowmatching">流匹配（Flow Matching）</span> 损失，仅在执行段回传梯度；② 进度对齐采用时间循环一致性与 Smooth-DTW 损失；③ 随机遮蔽 50%–80% 文本指令，强制模型依赖示范上下文。</p>
+            </div>
+            <div class="sub">
+              <h4>Phase 2 · 仿真 RL + 上下文算法蒸馏（In-Context RL）<span class="tag sage">学会自救</span></h4>
+              <p style="font-size:13.2px;"><strong>双轨强化：</strong>① <strong>在线提精</strong>：基于 <a class="src" href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener noreferrer">RLinf</a> + <a class="src" href="https://github.com/haosulab/ManiSkill" target="_blank" rel="noopener noreferrer">ManiSkill3</a> 运行 <strong>GRPO / RECAP</strong> 强化单次高精度与抗扰动能力；② <strong>算法蒸馏（<span class="term" data-term="icrl">ICRL</span>）</strong>：把仿真 RL 过程中产生的“失败 → 调整 → 成功”多轮演化序列排序打包回训模型（参照 <a class="src" href="https://arxiv.org/abs/2210.14215" target="_blank" rel="noopener noreferrer">Algorithm Distillation</a> 与 <a class="src" href="https://arxiv.org/abs/2306.14892" target="_blank" rel="noopener noreferrer">DPT</a>），使其推理时能直接从刚发生的失败与力矩反馈中自我纠正。</p>
+            </div>
+            <div class="sub">
+              <h4>Phase 3 · 推理时多模态 Harness 进化 <span class="tag slate">部署态</span></h4>
+              <p style="font-size:13.2px;">模型权重永久冻结。新技能由 ICL-Aware Harness 打包为包含视觉、语音与触觉包络的轻量技能包；遇未见异常向人求助后，10 秒补救示范直接追加为情景异常分支，全程零重训。</p>
+            </div>
+          </div>
+
+          <div class="dd">
+            <button class="dd-btn"><span><span class="dd-b">技术规格</span>仿真 RL 复合奖励公式 &amp; 多模态 Skill Package（含触觉/力矩包络）规范</span><span class="dd-arr">▶</span></button>
+            <div class="dd-body">
+              <div class="code">
+<span class="cm"># 1. Phase 2 仿真强化学习复合奖励函数（由仿真器真值状态直接计算）</span>
+R_total(t) = 1.0 * R_success(T)          <span class="cm"># 终态任务成功奖励（0 或 1）</span>
+           + 0.4 * Δ_progress_DTW(t)     <span class="cm"># 沿示范流形的单步进度推进奖励</span>
+           - 0.2 * Collision_Penalty(t)  <span class="cm"># 异常碰撞或超力矩惩罚</span>
+           + 0.3 * Perturb_Recovery(T)   <span class="cm"># 遭遇随机扰动后成功恢复的额外奖励</span>
+
+<span class="cm"># 2. 多模态免训练 Skill Package 规范（视觉 + 语音 + 触觉/力觉 + 环境传感，~2 MB）</span>
+{
+  <span class="kw">"skill_id"</span>: <span class="st">"tabletop_cleanup_v1"</span>,
+  <span class="kw">"ambient_triggers"</span>: [
+    {<span class="st">"sensor"</span>: <span class="st">"mmwave_radar"</span>, <span class="st">"rule"</span>: <span class="st">"person_absent &gt; 300s"</span>},
+    {<span class="st">"sensor"</span>: <span class="st">"overhead_cam"</span>, <span class="st">"rule"</span>: <span class="st">"clutter_score &gt; 0.65"</span>}
+  ],
+  <span class="kw">"voice_constraints"</span>: [<span class="st">"纸屑放入垃圾桶"</span>, <span class="st">"空杯移至托盘"</span>, <span class="st">"遇未见电子设备停下询问"</span>],
+  <span class="kw">"visual_demo_manifold"</span>: <span class="st">"features/main_dtw_keyframes.pt"</span>,
+  <span class="kw">"tactile_force_profile"</span>: {
+    <span class="kw">"normal_grip_force_N"</span>: [2.0, 8.5],
+    <span class="kw">"anomaly_torque_threshold_Nm"</span>: 4.5,
+    <span class="kw">"slip_guard"</span>: <span class="st">"enable_compliance_and_pause"</span>
+  },
+  <span class="kw">"exception_branches"</span>: [
+    {
+      <span class="kw">"anomaly_signature"</span>: <span class="st">"weight_torque_above_3.2Nm_on_cup"</span>,
+      <span class="kw">"human_voice_note"</span>:  <span class="st">"杯内有液体不要倾斜，平端放至杯垫"</span>,
+      <span class="kw">"recovery_demo"</span>:     <span class="st">"features/exc_liquid_cup_10s.pt"</span>
+    }
+  ]
+}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cfoot">
+          <button class="fbtn" data-goto="p1">← 上一部分：01 终极愿景与行业差距</button>
+          <button class="fbtn pri" data-goto="p3">下一部分：03 场景选择与 6 个月可执行计划 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== PART 03: EXECUTION PLAN ==================== -->
+      <section class="chap" id="p3" data-label="03 场景选择与 6 个月可执行计划">
+        <div class="hero">
+          <div class="hero-eyebrow">PART III · SCENE DECISION &amp; 6-MONTH EXECUTABLE PLAN</div>
+          <h1 class="hero-title">场景抉择（AIDC vs 桌面清理）与分月可执行落地计划</h1>
+          <p class="hero-sub">在 6 个月第一期周期内，选择正确的首发验证场景、配置客观充裕的云端 GPU 算力并设立清晰的量化验收关卡，是确保研发高效产出可信成果的关键。</p>
+        </div>
+
+        <div class="quick-card">
+          <div class="qc-head">
+            <span class="qc-label">⚡ 本章核心结论（30 秒速览）</span>
+            <button class="q-btn" data-ctx="Part III：算力配置、仿真 Benchmark 与 6 个月计划">+ 疑问</button>
+          </div>
+          <ul>
+            <li><strong>云端算力配置原则（纯客观 GPU-Hours 核算）</strong>：第一阶段（M1–M3）采用标准化云端 GPU 集群，按渲染与训练两类负载分工调度——<strong>仿真渲染/评测节点（L4 / L40S）预计需求 180–270 GPU-Hours</strong>，<strong>模型后训练与强化学习节点（A100 80GB / H100）预计需求 400–580 GPU-Hours</strong>（已包含多组消融实验、超参搜索与多随机种子复现冗余），阶段一无需采购物理硬件。</li>
+            <li><strong>场景抉择</strong>：以<strong>桌面清理</strong>作为 6 个月从仿真到真机迁移的主载体（开源资产最全、容错可控、真机硬件部署灵活）；在 Month 3 仿真中附带 1 个简化 AIDC 机柜开关告警场景证明跨领域泛化。</li>
+            <li><strong>同源演示与严格评测</strong>：在 3D 仿真世界中实现<strong>「活人角色 + 目标规格机器人同台」</strong>，打通从异构活人与异构机器人示范中学习的四幕旗舰演示，并建立 <strong>600 次自动化评测基准（5 大赛道 + 3 组消融对照）</strong>作为 M3 过线关卡。</li>
+          </ul>
+        </div>
+
+        <!-- Scene Comparison -->
+        <div class="card">
+          <div class="card-head">
+            <h2>一、AIDC 运维 vs 桌面清理：工程难度与资源对比</h2>
+            <button class="q-btn" data-ctx="AIDC 与桌面清理对比">+ 疑问</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:18%;">对比维度</th>
+                  <th style="width:41%;">方案 A：直接首发 AIDC 机房运维</th>
+                  <th style="width:41%;">方案 B：首发桌面清理 + 仿真附带 AIDC 对照（推荐）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>仿真资产成熟度</strong></td>
+                  <td>开源机柜、光模块与线缆精细仿真资产少，需自行建模与标定接触参数（额外耗时 3–4 周）。</td>
+                  <td><strong>开箱即用</strong>：<a class="src" href="https://robotwin-platform.github.io/" target="_blank" rel="noopener noreferrer">RoboTwin 2.0</a> 自带 700+ 桌面物品与双臂整理任务，<a class="src" href="https://robocasa.ai/" target="_blank" rel="noopener noreferrer">RoboCasa</a> 提供丰富家居场景。</td>
+                </tr>
+                <tr>
+                  <td><strong>精度与 Sim2Real 难度</strong></td>
+                  <td><strong>极高</strong>：光模块与网口插拔公差常小于 0.5 mm，仿真与真实摩擦力、卡扣阻力的微小差异即会导致插拔失败。</td>
+                  <td><strong>适中且可控</strong>：抓放、分类、收纳、擦拭容许厘米级定位误差，同时天然包含大量边界判断（如装水杯子、贵重电子设备），非常适合验证“主动提问 + 异常分支”。</td>
+                </tr>
+                <tr>
+                  <td><strong>真机硬件与场地准入</strong></td>
+                  <td><strong>高门槛重资产</strong>：需高精度工业力控双臂及 1:1 真实服务器机柜与光模块组件，且难以进入真实生产机房进行实测。</td>
+                  <td><strong>灵活易部署</strong>：可运行于 <a class="src" href="https://github.com/huggingface/lerobot" target="_blank" rel="noopener noreferrer">LeRobot</a> 生态轻量桌面双臂或准工业双臂平台，标准实验桌即可完整复现与实测。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="hypo">
+            <div class="hypo-h">📌 核心假设 H3（桌面清理仿真数据向低成本真机迁移具备高可行性）</div>
+            <p><strong>假设陈述：</strong>通过高多样性域随机仿真数据（3,000–5,000 条）预调优后，仅需补充 100–300 条真实桌面示范进行域对齐，即可在低成本桌面双臂上复现纯上下文学习与异常分支切换。</p>
+            <p><strong>现有证据支撑：</strong><a class="src" href="https://robotwin-platform.github.io/" target="_blank" rel="noopener noreferrer">RoboTwin 2.0 (ICML)</a> 已公开验证其在桌面双臂任务中“五维域随机仿真数据 + 少量真机示范”可显著提升开源 VLA 的真实迁移成功率；<a class="src" href="https://github.com/CGuangyan-BIT/HOST" target="_blank" rel="noopener noreferrer">HOST</a> 已在 50 项桌面任务上验证了跨光照、跨背景的推理时鲁棒性。</p>
+            <p><strong>验证计划：</strong>Month 5 在真实桌面上测试 10 类未在真机训练过的清理组合，检验零重训单示范成功率是否 ≥60%，叠加现场异常分支后是否 ≥88%。</p>
+          </div>
+        </div>
+
+        <!-- Cloud Compute Infrastructure & Resource Engineering -->
+        <div class="card">
+          <div class="card-head">
+            <h2>二、第一阶段云端 GPU 基础设施与自动化研发流</h2>
+            <button class="q-btn" data-ctx="云端 GPU 基础设施与自动化调度">+ 疑问</button>
+          </div>
+          <p>为保障第一阶段（M1–M3）高并发仿真合成、多组模型消融实验与 600 次自动化基准评测的高效复现，采用<strong>“本地 IDE 研发与版本管理 + 命令行批处理调度远端云端 GPU + 对象存储持久化”</strong>的标准化云原生研发流。</p>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:22%;">计算负载类型</th>
+                  <th style="width:20%;">推荐云端 GPU 规格</th>
+                  <th style="width:58%;">显存需求与工程部署要点（附实证依据）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>3D 仿真合成与自动评测</strong><br/>（ManiSkill3 / RoboTwin 2.0）</td>
+                  <td><strong>NVIDIA L4 (24GB) 或 L40S (48GB)</strong></td>
+                  <td>Ada Lovelace 架构对 <span class="term" data-term="vulkan">无头 Vulkan 渲染</span> 支持稳定，单卡可并行运行 16–64 个带 RGB-D 与接触力传感器的仿真环境。通过注入 <a class="src" href="https://github.com/haosulab/ManiSkill" target="_blank" rel="noopener noreferrer">ManiSkill 官方 Vulkan ICD 配置</a> 即可在标准无头 Linux 云节点稳定出图。</td>
+                </tr>
+                <tr>
+                  <td><strong>模型后训练与并行强化学习</strong><br/>（HOST / Fast-WAM / openpi-RICL）</td>
+                  <td><strong>NVIDIA A100 (80GB) 或 H100 (80GB)</strong></td>
+                  <td>公开工程实测表明 <a class="src" href="https://github.com/Physical-Intelligence/openpi" target="_blank" rel="noopener noreferrer">openpi</a> LoRA 微调峰值显存 22.5–40 GB、全量微调需 60–70 GB+；<a class="src" href="https://github.com/CGuangyan-BIT/HOST" target="_blank" rel="noopener noreferrer">HOST / Fast-WAM</a>（含 5B 视频主干）全量或跨对齐训练需 80 GB 显存节点。配合断点续训与对象存储（GCS / S3 / Hugging Face）实现实验全量可追溯。</td>
+                </tr>
+                <tr>
+                  <td><strong>监督推理与语义编译</strong><br/>（1–2 Hz VLM 监控）</td>
+                  <td><strong>商用多模态 VLM API 或独立推理卡</strong></td>
+                  <td>用于 Skill Harness 离线语义编译及运行期 1–2 Hz 异常诊断与人工交互问答，与高频动作执行卡完全解耦，避免显存竞争导致控制频率抖动。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="dd">
+            <button class="dd-btn"><span><span class="dd-b">标准环境配置</span>云端 Linux 无头 Vulkan 仿真初始化脚本参考</span><span class="dd-arr">▶</span></button>
+            <div class="dd-body">
+              <p style="font-size:13px;">标准云端无头 Linux 镜像通常缺少 NVIDIA Vulkan ICD 驱动配置文件，直接启动 SAPIEN / ManiSkill3 会触发渲染初始化报错。按 <a class="src" href="https://github.com/haosulab/ManiSkill" target="_blank" rel="noopener noreferrer">ManiSkill 官方 Docker 配置</a> 在任务启动脚本头部执行以下命令即可稳定运行：</p>
+              <div class="code">
+<span class="cm"># 无头云节点修复 NVIDIA Vulkan 硬件渲染（ManiSkill3 / RoboTwin 2.0 通用）</span>
+apt-get update -qq &amp;&amp; apt-get install -yqq --no-install-recommends libvulkan1 libvulkan-dev vulkan-tools
+mkdir -p /usr/share/vulkan/icd.d /usr/share/glvnd/egl_vendor.d
+wget -q -P /usr/share/vulkan/icd.d https://raw.githubusercontent.com/haosulab/ManiSkill/main/docker/nvidia_icd.json
+wget -q -O /usr/share/glvnd/egl_vendor.d/10_nvidia.json https://raw.githubusercontent.com/haosulab/ManiSkill/main/docker/10_nvidia.json
+export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+vulkaninfo --summary | grep deviceName   <span class="cm"># 校验硬件 GPU 已正确接管渲染管线</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ultra-Detailed Stage 1 Pure Simulation Breakdown (Objective GPU-Hours) -->
+        <div class="card">
+          <div class="card-head">
+            <h2>三、第一阶段（M1–M3 纯仿真）精细拆解：数据规模与客观 GPU 时长需求</h2>
+            <button class="q-btn" data-ctx="Stage 1 纯仿真数据规模与 GPU-Hours 核算">+ 疑问</button>
+          </div>
+          <p>将前 3 个月纯仿真拆解为 <strong>6 个双周子阶段</strong>。下表 GPU 时长已按<strong>工业级研发标准预留 2.5× 超参搜索、架构对照、多组消融实验与失败复现冗余</strong>，客观反映项目所需算力与人力投入：</p>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:11%;">子阶段</th>
+                  <th style="width:23%;">数据规模与核心交付物</th>
+                  <th style="width:36%;">数据自动化生成与训练方法</th>
+                  <th style="width:30%;">客观 GPU 时长与人力需求</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>M1-a</strong><br/>W1–W2</td>
+                  <td><strong>20 类桌面清理任务</strong> + 3D 活人角色（SMPL-X）+ 5 类长程组合场景</td>
+                  <td>基于 <a class="src" href="https://robotwin-platform.github.io/" target="_blank" rel="noopener noreferrer">RoboTwin 2.0</a> 与 <a class="src" href="https://github.com/haosulab/ManiSkill" target="_blank" rel="noopener noreferrer">ManiSkill3</a> 搭建同台仿真世界（含 3D 活人骨架与目标规格双臂 URDF），开启五维域随机化，同步导出第三视角、腕部视角与关节力矩流。</td>
+                  <td><strong>L4 / L40S：30 – 45 GPU-Hours</strong><br/>（资产导入、渲染校准与并行环境调优）<br/>人力：1–2 名算法/仿真工程师</td>
+                </tr>
+                <tr>
+                  <td><strong>M1-b</strong><br/>W3–W4</td>
+                  <td><strong>5,000 条原始轨迹</strong>（含活人与机器人双源）→ 打包 <strong>20,000 对 ICL 样本</strong> + <strong>1,000 条异常演化轨迹</strong></td>
+                  <td>① 运动规划器与 MLLM 自修正脚本全自动合成每任务 250 条随机轨迹；<br/>② 随机配对 <code>[示范A, 执行B]</code>，其中 25% 为“同初始桌面、不同意图”反事实样本；<br/>③ 程序化注入滑脱、遮挡、超重杯与告警，自动录出 <code>尝试1(失败)→纠偏尝试2(成功)</code> 演化序列。</td>
+                  <td><strong>L4 / L40S：70 – 105 GPU-Hours</strong><br/>（含多轮域随机参数重采与全量视频/点云/力矩校验存储）</td>
+                </tr>
+                <tr>
+                  <td><strong>M2-a</strong><br/>W5–W7</td>
+                  <td><strong>IC-SFT 通用检查点 v1</strong>（含跨活人/机器人 Smooth-DTW 对齐器）</td>
+                  <td>基于 <a class="src" href="https://github.com/CGuangyan-BIT/HOST" target="_blank" rel="noopener noreferrer">HOST (Fast-WAM)</a> 与 <a class="src" href="https://github.com/ricl-vla/ricl" target="_blank" rel="noopener noreferrer">RICL (openpi)</a> 开展双路线对比后训练：50%–80% 随机遮蔽文本指令，训练连续 Flow Matching 动作策略与跨形态进度对齐模型。</td>
+                  <td><strong>A100 80GB / H100：180 – 260 GPU-Hours</strong><br/>（含双架构基线对照、遮蔽比例消融与多轮完整训练）</td>
+                </tr>
+                <tr>
+                  <td><strong>M2-b</strong><br/>W8–W9</td>
+                  <td><strong>仿真 RL + ICRL 蒸馏检查点 v2</strong></td>
+                  <td>基于 <a class="src" href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener noreferrer">RLinf</a> + ManiSkill3 运行并行强化学习（GRPO / RECAP），提升高精度接触与扰动自救能力；同步回收 RL 探索期的 1,000+ 条多轮演化轨迹做 <span class="term" data-term="icrl">In-Context RL</span> 算法蒸馏。</td>
+                  <td><strong>A100 80GB / H100：220 – 320 GPU-Hours</strong><br/>（含多组奖励权重消融、长程策略收敛与算法蒸馏复训）</td>
+                </tr>
+                <tr>
+                  <td><strong>M3-a</strong><br/>W10–W11</td>
+                  <td><strong>ICL-Aware 多模态 Skill Harness v1</strong> + 20 个 ~2 MB 免训练技能包</td>
+                  <td>完成视觉 + 语音 + 触觉力矩包络 + 环境传感器统一打包运行时；联调 1–2 Hz 监督 VLM 异常检测、主动提问与 10 秒情景异常分支动态挂载机制。</td>
+                  <td><strong>L4 / L40S：30 – 45 GPU-Hours</strong><br/>+ 商用多模态 VLM API 调用配额</td>
+                </tr>
+                <tr>
+                  <td><strong>M3-b</strong><br/>W12</td>
+                  <td><strong>600 次自动化 Benchmark 报告</strong> + 四幕旗舰仿真 Demo + 1 个 AIDC 机柜仿真对照</td>
+                  <td>冻结权重全自动跑完 5 大评测赛道（600 次）+ 3 组消融对照（全量录屏存档）；合成四格画中画旗舰 Demo；另在 ManiSkill3 / <a class="src" href="https://github.com/isaac-sim/IsaacLab" target="_blank" rel="noopener noreferrer">Isaac Lab</a> 验证 1 个简化 AIDC 机柜告警操作场景。</td>
+                  <td><strong>L4 / L40S：50 – 75 GPU-Hours</strong><br/>（全量 600 次 + 消融组渲染录屏、四格合成与 AIDC 对照）</td>
+                </tr>
+                <tr style="background:#F1F6F3;">
+                  <td><strong>Stage 1 总需求</strong></td>
+                  <td><strong>5,000 原始轨迹 + 2,000 演化轨迹 + 完整 Benchmark 录屏 + 旗舰 Demo</strong></td>
+                  <td><strong>研发人力配置：1–2 名全职算法/仿真工程师（合计约 3–5 人月）</strong></td>
+                  <td><strong>渲染/评测卡（L4/L40S）：180 – 270 GPU-Hours</strong><br/><strong>训练卡（A100 80GB/H100）：400 – 580 GPU-Hours</strong><br/><strong>总计：580 – 850 GPU-Hours</strong>（阶段一硬件采购为 0）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="hypo">
+            <div class="hypo-h">📌 算力规模评估依据 H5（580–850 GPU-Hours 的客观测算支撑）</div>
+            <p><strong>测算逻辑：</strong>单次完整训练（如 <a class="src" href="https://github.com/Physical-Intelligence/openpi" target="_blank" rel="noopener noreferrer">openpi</a> 单卡 A100 约 20–30 GPU-Hours、<a class="src" href="https://github.com/CGuangyan-BIT/HOST" target="_blank" rel="noopener noreferrer">HOST/Fast-WAM</a> 约 35–55 GPU-Hours）在真实研发中不可避免需要 2.5× 以上的超参搜索、基线对照与多随机种子验证；同时 <a class="src" href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener noreferrer">RLinf</a> 并行视觉强化学习与 600 次全量视频评测均需充裕显存与渲染时长。因此按 <strong>580–850 GPU-Hours</strong> 申请阶段一算力配额，既客观反映真实研发消耗，又能避免因算力紧缺牺牲消融实验严谨性。</p>
+            <p><strong>阶段止损机制：</strong>所有算力按月随子阶段里程碑分批释放，M3 量化考核不通过不进入 Stage 2 物理硬件采购。</p>
+          </div>
+        </div>
+
+        <!-- NEW: Simulation Evaluation Benchmark -->
+        <div class="card">
+          <div class="card-head">
+            <h2>四、Stage 1 纯仿真 Evaluation Benchmark 设计（600 次自动化评测）</h2>
+            <button class="q-btn" data-ctx="仿真 Evaluation Benchmark 5 大赛道与消融实验">+ 疑问</button>
+          </div>
+          <p>为避免“只看几条挑出来的视频产生虚假信心”，仿真的评测基准（命名为 <strong>Sim-Ambient-ICL-Bench v1</strong>）借鉴外部真实基准 <a class="src" href="https://robo-arena.github.io/" target="_blank" rel="noopener noreferrer">RoboArena</a> 与 <a class="src" href="https://robochallenge.ai/" target="_blank" rel="noopener noreferrer">RoboChallenge</a> 的反作弊思路，设计 <strong>5 大量化赛道（共 600 次独立随机种子 Rollout）+ 3 组必须运行的<span class="term" data-term="ablation">消融对照（Ablation）</span></strong>：</p>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:20%;">评测赛道（Track）</th>
+                  <th style="width:16%;">规模与随机种子</th>
+                  <th style="width:36%;">具体考法与防作弊设计</th>
+                  <th style="width:28%;">核心指标与 M3 过线标准</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Track 1 · 已知技能泛化</strong><br/>（Seen-Skill OOD）</td>
+                  <td>10 类训练内任务 × 15 次 = <strong>150 次</strong></td>
+                  <td>更换未见过的桌面纹理、光照色温、随机初始位姿，并在桌面加入 3–5 个无关干扰物体。</td>
+                  <td>整局任务成功率（Episode SR）<br/>过线标准：<strong>≥80%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Track 2 · 未见任务单示范</strong><br/>（Unseen 1-Shot）</td>
+                  <td>10 类完全预留未见任务 × 15 次 = <strong>150 次</strong></td>
+                  <td>这 10 类任务（新物品与新操作组合）在 M1–M2 训练中<strong>严格零出现</strong>；测试时冻结权重，仅喂入 1 段示范。</td>
+                  <td>零梯度单示范成功率（对标 Skild S1 66% / HOST 62%）<br/>过线标准：<strong>≥65%</strong></td>
+                </tr>
+                <tr style="background:#FCF2EE;">
+                  <td><strong>Track 3 · 反事实指令遵循</strong><br/>（Counterfactual）</td>
+                  <td>5 组同桌双意图 × 20 次 = <strong>100 次</strong></td>
+                  <td><strong>最核心防作弊测试：</strong>保持桌面物体和坐标 100% 一致，分别输入 Demo A（如杯子放托盘）和 Demo B（如杯子移至桌角），检验动作是否严格随示范切换。</td>
+                  <td>反事实指令遵循率<br/>过线标准：<strong>≥85%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Track 4 · 长程多阶段清理</strong><br/>（Long-Horizon）</td>
+                  <td>5 组 5–8 分钟连续流程 × 10 次 = <strong>50 次</strong></td>
+                  <td>单局包含 6–8 个连续子步骤（分类扔垃圾 + 平端杯子 + 擦拭 + 避开电子设备），按原子步骤自动记录阶段进度分。</td>
+                  <td>原子步骤成功率（Step-SR）与端到端完整清理率<br/>过线标准：Step-SR <strong>≥78%</strong></td>
+                </tr>
+                <tr style="background:#F1F6F3;">
+                  <td><strong>Track 5 · 主动求助与异常进化</strong><br/>（Exception Loop）</td>
+                  <td>3 类未见故障 × 2 轮 × 25 次 = <strong>150 次</strong></td>
+                  <td>测试期突施 3 类未见异常（装满水的超重杯子、夹爪被卡阻、桌上多出未见耳机）：<br/>• <strong>第 1 轮</strong>测是否准确停下向人提问（不盲撞）；<br/>• <strong>人补 10 秒解法零重训入包</strong>；<br/>• <strong>第 2 轮</strong>测同类异常自主解决率及老技能回归。</td>
+                  <td>① 首次异常检出提问率 <strong>≥95%</strong>；<br/>② 补示范后二次自主解决率 <strong>≥90%</strong>；<br/>③ 旧技能保留率 <strong>≥98%</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout slate">
+            <div class="callout-t">必须同步跑完的 3 组消融对照（验证每个技术模块的真实价值）</div>
+            <ul class="rlist" style="margin:0;color:#2A3947;">
+              <li><strong>对照 A（纯文字无示范基线）</strong>：去掉示范视频仅给自然语言指令，预期在 Track 2/3 大幅低于完整版（参考 <a class="src" href="https://www.skild.ai/blogs/s1" target="_blank" rel="noopener noreferrer">Skild S1</a> 的 9% vs 66%），用以量化“物理示范”的信息增益。</li>
+              <li><strong>对照 B（仅 Phase 1 IC-SFT，去掉 Phase 2 仿真 RL 与 ICRL 蒸馏）</strong>：量化验证 Phase 2 强化学习与试错演化蒸馏对长程误差抑制与自救率的真实提升幅度。</li>
+              <li><strong>对照 C（纯视觉，去掉触觉/力矩包络）</strong>：在“装水重杯”与“卡阻”异常上对比纯视觉 vs 视觉+力矩的异常检出率与安全碰撞次数（直接检验假设 H4）。</li>
+            </ul>
+          </div>
+
+          <h4 style="font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--ink);">核心旗舰仿真 Demo 与评测同源设计：「3D 活人 + 目标规格机器人同台」（跨异构本体示范）</h4>
+          <p style="font-size:13.4px;"><strong>核心理念：Demo 与 Benchmark 共用同一套 3D 仿真引擎。</strong>在 <a class="src" href="https://github.com/haosulab/ManiSkill" target="_blank" rel="noopener noreferrer">ManiSkill3 (SAPIEN)</a> 场景中，同时放入<strong>① 真实骨骼绑定的 3D 活人角色</strong>（基于 <span class="term" data-term="smplx">SMPL-X / MANO</span> 关节人手模型，由人类动捕或 IK 轨迹驱动）与<strong>② 与 Stage 2 真机完全同规格的目标双臂机器人 URDF</strong>。通过将活人示范与机器人示范统一接入同一套 Skill Harness，在一镜到底中同时证明<strong>“从异构活人学”</strong>与<strong>“从异构/同构机器人学”</strong>的彻底泛化能力：</p>
+          <div class="g2">
+            <div class="sub">
+              <h4>第一幕 · 活人现场示范 → 机器人零重训复现</h4>
+              <p style="font-size:13px;">3D 活人走至桌前空手演示全新桌面清理流程并配语音规则；Skill Harness 实时编译为 1.8 MB 技能包（界面明确标注权重冻结、0 步梯度）。随后打乱物体坐标与光照，目标机器人上场沿 DTW 进度条精准完成双臂清理。</p>
+            </div>
+            <div class="sub">
+              <h4>第二幕 · 反事实切换 + 异构机械臂互教</h4>
+              <p style="font-size:13px;">桌面摆设完全复位，换由另一型号机械臂（或活人）演示相反整理意图（杯子改倒扣左侧、笔入另一笔筒）。权重保持冻结，目标机器人立即严格切换策略，直观证明跨异构本体泛化与非背诵。</p>
+            </div>
+            <div class="sub">
+              <h4>第三幕 · 传感器主动唤醒 + 触觉异常主动求助</h4>
+              <p style="font-size:13px;">模拟毫米波离席传感器触发机器人主动循环清理。系统注入两类未见异常（装满水的超重杯子 + 未见贵重耳机）：腕部力矩曲线触红线，1–2 Hz 监督 VLM 立即安全软停并弹出语音提问，不洒水、不误扫。</p>
+            </div>
+            <div class="sub">
+              <h4>第四幕 · 活人 10 秒补示范 → 零重训自愈 + AIDC 跨界</h4>
+              <p style="font-size:13px;">3D 活人走上前补示范 10 秒“双手平端重杯、轻移耳机”（0.3 MB 异常分支零重训入包）。下轮复位再遇同类异常，机器人全自主化解；片尾 15 秒切至同一冻结模型在 3D AIDC 机柜面板响应告警完成操作，展现跨领域泛化。</p>
+            </div>
+          </div>
+
+          <h4 style="font-size:15px;font-weight:700;margin:16px 0 8px;color:var(--ink);">Evaluation、Benchmark 与旗舰 Demo 自动化录制方案</h4>
+          <div class="g2">
+            <div class="sub">
+              <h4>1. 仿真无头全自动批录（Benchmark 存证）</h4>
+              <p style="font-size:13.2px;">在 <a class="src" href="https://github.com/haosulab/ManiSkill" target="_blank" rel="noopener noreferrer">ManiSkill3</a> 中使用 <code>RecordEpisode</code> 包装器 + <code>imageio-ffmpeg</code>（H.264 / 30 FPS）无头录制全部 600 次评测（同时支持“活人示范源”与“机器人示范源”双通道测试），按 <code>run_id/track/seed</code> 自动归档至云端对象存储或 Weights &amp; Biases，自动生成含成功/失败全量回放的网页索引。</p>
+            </div>
+            <div class="sub">
+              <h4>2. 四格画中画旗舰 Demo 合成模板（高可读性展示）</h4>
+              <p style="font-size:13.2px;">用统一 Python 后处理脚本将同步帧合成 <strong>2×2 同屏视频</strong>：① 左上：3D 活人/示范源视角 + 实时 DTW 进度游标；② 右上：目标机器人第三视角主画面；③ 左下：腕部第一视角特写 + 环境传感器触发徽章；④ 右下：1–2 Hz 监督 VLM 诊断日志 + 实时力矩包络曲线（超限变红提问，挂入异常分支后转绿）。</p>
+            </div>
+          </div>
+          <p style="font-size:13.2px;margin-top:6px;"><strong>真机阶段（M4–M6）录制规范：</strong>通过 <a class="src" href="https://github.com/huggingface/lerobot" target="_blank" rel="noopener noreferrer">LeRobot</a> / ROS2 Bag 同步落盘顶视相机、双腕部相机、示范者第一视角相机、语音麦克风与关节力矩流，同时配固定三脚架拍摄<strong>无剪辑一镜到底全景</strong>并叠加统一时间码，确保演示真实可复核。</p>
+        </div>
+
+        <!-- 6-Month Gantt SVG (Claude Palette) -->
+        <div class="card">
+          <div class="card-head">
+            <h2>五、第一期 6 个月总览结构（3M 纯仿真 → M3 信心关卡 → 3M 真机）</h2>
+            <button class="q-btn" data-ctx="6 个月两阶段里程碑结构">+ 疑问</button>
+          </div>
+          <div class="svg-box">
+            <svg class="diag" viewBox="0 0 900 322" xmlns="http://www.w3.org/2000/svg">
+              <!-- Stage Headers -->
+              <rect x="14" y="14" width="418" height="32" rx="6" fill="#F2F5F8" stroke="#CBD6E2"/>
+              <text x="223" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#465C73">阶段一 · 纯云端仿真验证（M1 – M3 · 1–2 名研发工程师）</text>
+
+              <rect x="440" y="14" width="52" height="294" rx="8" fill="#FBF6EC" stroke="#9A6728" stroke-width="1.8" stroke-dasharray="4,3"/>
+              <text x="466" y="162" text-anchor="middle" font-size="11.2" font-weight="700" fill="#9A6728" transform="rotate(-90 466 162)">★ M3 中间信心关卡 (Go / No-Go)</text>
+
+              <rect x="500" y="14" width="386" height="32" rx="6" fill="#F1F6F3" stroke="#C5DDD1"/>
+              <text x="693" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#3F6655">阶段二 · 真机迁移验证与开源（M4 – M6 · 2–3 名工程师）</text>
+
+              <!-- Month Labels -->
+              <text x="84" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#706B63">Month 1</text>
+              <text x="223" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#706B63">Month 2</text>
+              <text x="362" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#706B63">Month 3</text>
+              <text x="564" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#706B63">Month 4</text>
+              <text x="693" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#706B63">Month 5</text>
+              <text x="822" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#706B63">Month 6</text>
+
+              <!-- M1 -->
+              <rect x="20" y="82" width="128" height="58" rx="7" fill="#465C73"/>
+              <text x="84" y="104" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">1. 仿真环境与数据</text>
+              <text x="84" y="121" text-anchor="middle" font-size="10" fill="#E3EAF0">RoboTwin 2.0 搭桌</text>
+              <text x="84" y="134" text-anchor="middle" font-size="10" fill="#E3EAF0">合成 3k+ ICL 成对流</text>
+
+              <!-- M2 -->
+              <rect x="158" y="146" width="130" height="58" rx="7" fill="#D97757"/>
+              <text x="223" y="168" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">2. ICL SFT + 仿真 RL</text>
+              <text x="223" y="185" text-anchor="middle" font-size="10" fill="#FCF2EE">HOST / RICL 遮蔽微调</text>
+              <text x="223" y="198" text-anchor="middle" font-size="10" fill="#FCF2EE">+ ManiSkill3 RL 提精</text>
+
+              <!-- M3 -->
+              <rect x="298" y="210" width="128" height="60" rx="7" fill="#3F6655"/>
+              <text x="362" y="232" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">3. Harness + 自进化</text>
+              <text x="362" y="249" text-anchor="middle" font-size="10" fill="#E4F0EA">2MB 技能包 + 监督 VLM</text>
+              <text x="362" y="262" text-anchor="middle" font-size="10" fill="#E4F0EA">异常求助 + AIDC 仿真</text>
+
+              <!-- M4 -->
+              <rect x="504" y="82" width="120" height="58" rx="7" fill="#5A6B7C"/>
+              <text x="564" y="104" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">4. 轻量双臂部署</text>
+              <text x="564" y="121" text-anchor="middle" font-size="10" fill="#E6ECF2">桌面双臂 + 腕部相机</text>
+              <text x="564" y="134" text-anchor="middle" font-size="10" fill="#E6ECF2">安全限幅 + 手部示教</text>
+
+              <!-- M5 -->
+              <rect x="633" y="146" width="120" height="58" rx="7" fill="#3F6655"/>
+              <text x="693" y="168" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">5. Sim2Real 对齐</text>
+              <text x="693" y="185" text-anchor="middle" font-size="10" fill="#E4F0EA">采 100–300 真机锚定</text>
+              <text x="693" y="198" text-anchor="middle" font-size="10" fill="#E4F0EA">接入真实 IoT 传感器</text>
+
+              <!-- M6 -->
+              <rect x="762" y="210" width="120" height="60" rx="7" fill="#993D47"/>
+              <text x="822" y="232" text-anchor="middle" font-size="11.2" font-weight="700" fill="#FFFFFF">6. 实拍验证与开源</text>
+              <text x="822" y="249" text-anchor="middle" font-size="10" fill="#F7E4E6">一镜到底异常自进化</text>
+              <text x="822" y="262" text-anchor="middle" font-size="10" fill="#F7E4E6">开源 Skill Harness</text>
+
+              <!-- Cost strip -->
+              <rect x="20" y="282" width="406" height="26" rx="6" fill="#F3F1EA"/>
+              <text x="223" y="299" text-anchor="middle" font-size="10.4" font-weight="700" fill="#3D3A36">阶段一算力：580–850 GPU-Hours（L4/L40S + A100/H100）· 硬件 0</text>
+              <rect x="504" y="282" width="378" height="26" rx="6" fill="#F3F1EA"/>
+              <text x="693" y="299" text-anchor="middle" font-size="10.4" font-weight="700" fill="#3D3A36">阶段二算力：180–260 GPU-Hours + 端侧推理卡 + 双臂平台</text>
+            </svg>
+            <div class="svg-cap">图 3-1：先通过纯云端 3D 仿真完成 600 次基准与四幕演示考核，再启动真机迁移的 6 个月研发结构</div>
+          </div>
+        </div>
+
+        <!-- Executable Plan Table -->
+        <div class="card">
+          <div class="card-head">
+            <h2>六、Stage 2（M4–M6 真机迁移）分月可执行计划与资源规格</h2>
+            <button class="q-btn" data-ctx="Stage 2 真机分月计划">+ 疑问</button>
+          </div>
+          <p>通过 M3 中间量化关卡后（全部硬指标达标），正式立项采购真机硬件进入阶段二：</p>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:12%;">时间窗口</th>
+                  <th style="width:21%;">人力与算力/硬件规格</th>
+                  <th style="width:34%;">具体执行内容与技术栈</th>
+                  <th style="width:33%;">预期结果与验收标准</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="background:#FBF6EC;">
+                  <td><strong>M3 末关卡</strong><br/><span class="tag ochre">Go / No-Go</span></td>
+                  <td><strong>研发止损评审点</strong><br/>（阶段一无物理硬件采购）</td>
+                  <td colspan="2"><strong>Sim-Ambient-ICL-Bench v1 过线标准：</strong>Track 1 ≥80%；Track 2（未见 1-Shot）≥65%；Track 3（反事实）≥85%；Track 5 异常首次检出 ≥95%、10 秒补示范后二次自主解决 ≥90%、旧技能保留 ≥98%。</td>
+                </tr>
+                <tr>
+                  <td><strong>Month 4</strong><br/><span class="tag slate">真机搭建与安全层</span></td>
+                  <td><strong>2 名工程师</strong>（算法 + 控制/ROS2）<br/>双臂平台（标准档或准工业力控档）+ 端侧推理工作站（单卡 RTX 5090 / Jetson Thor）</td>
+                  <td>部署桌面双臂（可选 <a class="src" href="https://github.com/huggingface/lerobot" target="_blank" rel="noopener noreferrer">LeRobot</a> 生态轻量双臂，或 ARX/松灵准工业双臂 + 腕部六维力/触觉传感）；装配顶视/腕部 RGB-D 相机、独立 1 kHz 安全阻抗限幅层及第一视角手部相机示教器。</td>
+                  <td>真机安全闭环运行；10 秒内录制标准示范并由 Skill Harness 编译成 ~2 MB 技能包。</td>
+                </tr>
+                <tr>
+                  <td><strong>Month 5</strong><br/><span class="tag sage">Sim2Real 与传感接入</span></td>
+                  <td><strong>2–3 名工程师</strong><br/><strong>A100 80GB / H100：120 – 180 GPU-Hours</strong>（域对齐训练与多轮校准）</td>
+                  <td>采集 <strong>100–300 条</strong>真实桌面示范，与 5,000 条仿真数据混合做域对齐（缩小光照、反光与接触摩擦差异）；接入 2–3 类工业/消费级 MQTT 环境传感器（毫米波存在雷达、智能插座）与关节力矩读数至监督层。</td>
+                  <td>真实桌面 10 类任务零重训单示范成功率 <strong>≥60%</strong>；经 2–3 次现场 10 秒异常补示范后，连续循环自主率 <strong>≥88%</strong>。</td>
+                </tr>
+                <tr>
+                  <td><strong>Month 6</strong><br/><span class="tag burgundy">旗舰演示与开源</span></td>
+                  <td><strong>2–3 名工程师</strong><br/><strong>A100 / L40S：60 – 80 GPU-Hours</strong>（全量回归评测与开源基线复现）</td>
+                  <td>录制真实书桌无剪辑一镜到底演示（人离席触发主动清理 → 遇装水重杯/耳机主动停下询问 → 补示范 10 秒零重训 → 下次自主处理）；开源开箱即用的 Skill Harness、仿真数据脚本与检查点，为后续扩展到轮式移动与全身控制奠基。</td>
+                  <td>交付高可信度一镜到底实拍演示 + 完整开源仓库与技术报告。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Resource Calculator (GPU-Hours & Staffing Only, Zero Prices) -->
+        <div class="card">
+          <div class="card-head">
+            <h2>七、交互式项目算力（GPU-Hours）、人力与风险评估器</h2>
+            <button class="q-btn" data-ctx="算力与人力配置评估">+ 疑问</button>
+          </div>
+          <div class="calc-box">
+            <div class="calc-grid">
+              <div>
+                <label for="cScene">Stage 2 真机首发场景</label>
+                <select id="cScene">
+                  <option value="desk">桌面清理（推荐，M3 附带 AIDC 仿真对照）</option>
+                  <option value="aidc">直接强攻 AIDC 真实服务器机柜</option>
+                </select>
+              </div>
+              <div>
+                <label for="cMode">研发团队规模</label>
+                <select id="cMode">
+                  <option value="part">精干研发组（阶段一 1–2 人 → 阶段二 2–3 人）</option>
+                  <option value="full">标准全职研发组（全程 3–4 人并行推进）</option>
+                </select>
+              </div>
+              <div>
+                <label for="cHw">Stage 2 真机硬件配置档位</label>
+                <select id="cHw">
+                  <option value="lite">标准验证档（轻量桌面双臂 + 视觉 + 手部示教）</option>
+                  <option value="pro">高精度工程档（准工业双臂 + 腕部六维力/触觉）</option>
+                </select>
+              </div>
+            </div>
+            <div class="calc-out" id="calcOut"></div>
+          </div>
+        </div>
+
+        <div class="cfoot">
+          <button class="fbtn" data-goto="p2">← 上一部分：02 宏观技术路线</button>
+          <button class="fbtn pri" data-goto="p4">下一部分：04 完整术语词典与参考文献链接 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== PART 04: GLOSSARY & REFERENCES ==================== -->
+      <section class="chap" id="p4" data-label="04 完整术语词典与参考文献链接">
+        <div class="hero">
+          <div class="hero-eyebrow">PART IV · TERMINOLOGY DEFINITIONS &amp; VERIFIED SOURCES</div>
+          <h1 class="hero-title">术语定义词典与全部信息来源超链接</h1>
+          <p class="hero-sub">本页集中列出报告中出现的全部专业术语定义，以及每一项事实数据、开源工具与研究假设所对应的原始可点击链接。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>一、专业术语精确定义词典（Definitions）</h2>
+          </div>
+          <div class="tbl-wrap">
+            <table id="termTbl">
+              <thead>
+                <tr>
+                  <th style="width:26%;">术语（Terminology）</th>
+                  <th style="width:74%;">清晰定义（Plain-Language Definition）</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>二、全部信息来源与开源代码超链接索引</h2>
+          </div>
+          <div class="tbl-wrap">
+            <table id="srcTbl">
+              <thead>
+                <tr>
+                  <th style="width:22%;">来源 / 项目</th>
+                  <th style="width:26%;">原始链接</th>
+                  <th style="width:52%;">在报告中支撑的具体事实或技术模块</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cfoot">
+          <button class="fbtn" data-goto="p3">← 上一部分：03 场景选择与 6 个月计划</button>
+          <button class="fbtn pri" data-goto="p1">回到 01 终极愿景 ↑</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Popover for Terms -->
+<div class="pop" id="pop">
+  <div class="pop-h">
+    <span class="tag accent" id="popTag">术语定义</span>
+    <button class="pop-x" id="popX">×</button>
+  </div>
+  <div style="font-weight:700;margin-bottom:5px;font-size:14px;" id="popT"></div>
+  <div style="color:var(--ink-2);line-height:1.6;" id="popS"></div>
+  <div class="lrow" id="popL"></div>
+</div>
+
+<!-- Notebook Drawer -->
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="dr-h">
+    <h3 style="font-family:var(--font-serif);font-size:16px;font-weight:700;">📝 报告疑问本</h3>
+    <button class="pop-x" id="closeNb">×</button>
+  </div>
+  <div class="dr-b">
+    <div class="dr-form">
+      <input id="nbCtx" type="text" placeholder="关联章节" />
+      <textarea id="nbQ" placeholder="记下你希望进一步细化或质疑的点..."></textarea>
+      <button class="b-pri" id="nbAdd">+ 加入疑问本</button>
+    </div>
+    <div id="nbList"></div>
+  </div>
+  <div class="dr-f">
+    <button class="b-pri" id="nbCopy">📋 复制为 Markdown</button>
+    <button class="b-gh" id="nbClr">清空</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  // ================= TERMINOLOGY DEFINITIONS =================
+  const TERMS = {
+    "icl": {
+      name: "Physical In-Context Learning（物理上下文学习，Physical ICL）",
+      def: "在模型参数完全冻结（不进行梯度更新或重训）的前提下，仅通过向模型输入少量人类示范视频、轨迹或环境状态作为上下文（Context），使机器人直接理解并执行未见新任务的能力。",
+      url: "https://www.skild.ai/blogs/s1",
+      urlLabel: "参考：Skild AI S1"
+    },
+    "harness": {
+      name: "Skill Harness（技能封装框架）",
+      def: "位于人与底层运动模型之间的标准化中间层软件。它自动解析人类混合提供的口头规则、示范视频与外部传感器条件，将其编译为结构化、免训练的技能文件，并在运行时负责异常监测与分支调度。"
+    },
+    "skillpkg": {
+      name: "Skill Package（免训练技能包）",
+      def: "由 Skill Harness 生成的轻量级技能资产（约 2 MB），包含主示范关键帧特征、自然语言约束、外部传感器触发规则以及动态追加的异常补救分支，不包含神经网络权重，可在不同机器人间瞬时复制共享。"
+    },
+    "excbranch": {
+      name: "Episodic Exception Branch（情景异常分支）",
+      def: "当机器人在执行主技能时遇到未见障碍、物体朝向错误或力矩异常，停下向人求助后，将人类提供的 10 秒补救示范与当前异常视觉/传感器特征绑定存储的子节点。下次触发同类异常时自动检索执行，全程零重训。"
+    },
+    "vlm": {
+      name: "VLM（Vision-Language Model，视觉语言模型）",
+      def: "能够同时理解图像/视频与自然语言的大模型。在本方案中以 1–2 Hz 低频运行，负责解析人类语言规则、判断长程任务阶段、监控传感器事件与异常求助，不直接输出高频电机指令。"
+    },
+    "vla": {
+      name: "VLA（Vision-Language-Action，视觉-语言-动作模型）",
+      def: "将相机图像与自然语言指令直接映射为机器人关节动作或末端位姿指令的端到端神经网络策略模型。",
+      url: "https://github.com/Physical-Intelligence/openpi",
+      urlLabel: "参考：openpi"
+    },
+    "wam": {
+      name: "WAM（World-Action Model，世界-动作模型）",
+      def: "同时预测“物理世界未来视觉状态变化”和“机器人动作序列”的基础模型。由于物理画面演化规律在人手与机械臂间共享，WAM 能更高效地从无动作标签的人类视频中迁移操作能力。",
+      url: "https://research.nvidia.com/labs/gear/gr00t-2/",
+      urlLabel: "参考：GR00T 2"
+    },
+    "fastwam": {
+      name: "Fast-WAM（免推理期画面生成的快速世界-动作模型）",
+      def: "一种改进的世界-动作模型设计：仅在训练阶段保留未来视频预测损失以学习物理规律，在推理阶段跳过耗时的视频生成直接输出动作块，将单步控制延迟压缩至约 190 毫秒。",
+      url: "https://github.com/yuantianyuan01/FastWAM",
+      urlLabel: "参考：Fast-WAM"
+    },
+    "lora": {
+      name: "LoRA（Low-Rank Adaptation，低秩适应微调）",
+      def: "一种参数高效微调方法：冻结原模型主干权重，在旁路插入少量可训练的低秩矩阵并通过梯度下降更新参数。它比全量重训快，但本质仍属于修改权重的训练过程，而非零梯度上下文学习。"
+    },
+    "dtw": {
+      name: "Smooth-DTW（平滑动态时间规整）",
+      def: "一种可微分的时序对齐算法，用于将速度节奏不同的人类示范视频（如人 3 秒拿起杯子）与机器人实时执行画面（如机器 7 秒拿起杯子）对齐到同一任务进度坐标上。",
+      url: "https://github.com/CGuangyan-BIT/HOST",
+      urlLabel: "参考：HOST"
+    },
+    "sft": {
+      name: "SFT（Supervised Fine-Tuning，有监督微调）",
+      def: "使用标注好的输入-目标动作对直接计算预测误差并更新模型权重的训练阶段。在本方案 Phase 1 中，用于把普通开源底座微调成懂得读取上下文示范的模型。"
+    },
+    "rl": {
+      name: "RL（Reinforcement Learning，强化学习）",
+      def: "让机器人在仿真环境中自主反复尝试，依据任务成败、进度推进与安全惩罚等奖励信号优化策略的训练方法，用于克服纯模仿学习中的误差累积。"
+    },
+    "grpo": {
+      name: "GRPO（Group Relative Policy Optimization，群体相对策略优化）",
+      def: "一种无需单独训练庞大价值网络（Critic）的在线强化学习算法：对同一初始状态并行采样多条执行轨迹，以组内相对得分高低作为优势信号更新策略，内存开销低、适合 GPU 并行仿真。",
+      url: "https://github.com/RLinf/RLinf",
+      urlLabel: "参考：RLinf"
+    },
+    "recap": {
+      name: "RECAP（优势条件强化学习）",
+      def: "Physical Intelligence 提出的离线/在线强化学习方法：将示范、自主试错与人类纠偏轨迹按结果优劣打上正负优势标签后直接作为条件喂回策略训练，训练稳定性高于传统在线强化学习。",
+      url: "https://www.pi.website/blog",
+      urlLabel: "参考：PI 博客"
+    },
+    "flowmatching": {
+      name: "Flow Matching（流匹配）",
+      def: "一种连续生成建模方法，通过学习将随机噪声平滑映射为连续机器人动作轨迹的速度场，相比离散动作分类具有更高的运动平滑度与精度。"
+    },
+    "dr": {
+      name: "Domain Randomization（域随机化）",
+      def: "在 3D 仿真训练中刻意大幅随机改变光照、桌面纹理、物体外观、摆放杂乱度与物理摩擦系数，使模型学会忽略表面视觉干扰，从而在迁移到真实环境时保持稳定。",
+      url: "https://robotwin-platform.github.io/",
+      urlLabel: "参考：RoboTwin 2.0"
+    },
+    "sim2real": {
+      name: "Sim2Real（Simulation-to-Real，仿真到现实迁移）",
+      def: "将在 3D 物理仿真环境中训练和验证好的机器人控制策略部署到真实物理机器人上的过程，核心挑战在于缩小仿真与现实之间的视觉纹理和接触力学差异。"
+    },
+    "bayes": {
+      name: "Implicit Bayesian Inference（隐式贝叶斯推断）",
+      def: "解释上下文学习的核心数学视角：模型将输入的示范上下文视为观测证据，在前向推理中隐式推断出当前任务最可能的潜在规则或参数分布，再据此生成符合该规则的动作。"
+    },
+    "induction": {
+      name: "Induction Heads（归纳头机制）",
+      def: "Anthropic 在 Transformer 机理研究中发现的特定注意力回路：当序列中反复出现 [A → B ... A] 模式时，模型在前向传播中自动检索历史里的 A 并复制/类推出对应的 B，是零梯度上下文学习涌现的关键电路基础。",
+      url: "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+      urlLabel: "参考：Anthropic Induction Heads"
+    },
+    "icil": {
+      name: "In-Context SFT / ICIL（上下文有监督模仿学习）",
+      def: "将同任务多条专家示范轨迹拼接到同一上下文中，并刻意屏蔽或弱化文本标签，通过标准监督损失训练模型学会“看前文示范、做当前动作”的方法。",
+      url: "https://ricl-vla.github.io",
+      urlLabel: "参考：RICL"
+    },
+    "icrl": {
+      name: "In-Context RL（上下文强化学习，ICRL / 算法蒸馏）",
+      def: "将“失败尝试 → 反馈/奖励 → 纠偏尝试 → 成功”的连续试错演化历史打包进上下文训练模型。部署后权重冻结，模型仅靠把当前失败经验放回上下文即可实现推理时自我改进。",
+      url: "https://arxiv.org/abs/2210.14215",
+      urlLabel: "参考：Algorithm Distillation"
+    },
+    "harness_icl": {
+      name: "ICL-Aware Physical Harness（上下文学习感知的物理运行时框架）",
+      def: "类比软件工程中的 Coding Agent Harness（如 Claude Code），专门围绕底层运动模型的有限上下文窗口设计的中间层：负责多模态技能封装、按进度检索装填上下文、闭环视觉/触觉校验及异常人工提问门控。"
+    },
+    "tactile": {
+      name: "Force-Tactile Profile（触觉与力觉包络）",
+      def: "记录抓取、插拔或擦拭等接触过程中正常的夹持力、腕部六维力矩范围与滑移特征的物理信号曲线。它补足纯视觉看不见接触力的盲区，同时用于控制精度与异常阻力告警。",
+      url: "https://arxiv.org/abs/2601.20321",
+      urlLabel: "参考：TaF-VLA"
+    },
+    "vulkan": {
+      name: "Headless Vulkan Rendering（无头 Vulkan 渲染）",
+      def: "在没有物理显示器的云端 Linux GPU 服务器上，直接通过 Vulkan 图形接口调用 GPU 硬件加速渲染仿真相机图像（RGB-D）。在无头节点运行 ManiSkill3/SAPIEN 时需配置 nvidia_icd.json。",
+      url: "https://github.com/haosulab/ManiSkill",
+      urlLabel: "参考：ManiSkill3"
+    },
+    "ablation": {
+      name: "Ablation Study（消融对照实验）",
+      def: "在保持其余条件完全不变的前提下，逐一关闭系统中的某个模块（例如去掉示范视频、去掉 RL 阶段或去掉触觉信号），通过对比评测指标变化来严格证明每个组件的真实贡献。"
+    },
+    "smplx": {
+      name: "SMPL-X / MANO（参数化 3D 人体与手部骨骼模型）",
+      def: "学术界与仿真引擎广泛使用的标准可动 3D 人体与精细多指手部模型，可在 ManiSkill3/SAPIEN 中渲染逼真的活人操作示范，用于生成跨人类-机器人异构本体训练与评测视频。"
+    }
+  };
+
+  const SOURCES = [
+    { name: "Anthropic · Induction Heads", url: "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html", desc: "揭示 Transformer 上下文学习的底层注意力回路机理（arXiv:2209.11895）。" },
+    { name: "Algorithm Distillation (ICLR)", url: "https://arxiv.org/abs/2210.14215", desc: "In-Context RL 奠基论文：通过学习强化学习跨回合试错演化史，使冻结模型在推理时从失败中自我改进。" },
+    { name: "Decision-Pretrained Transformer (DPT)", url: "https://arxiv.org/abs/2306.14892", desc: "NeurIPS 论文：证明离线有监督预训练同样可以涌现出在线上下文强化学习能力。" },
+    { name: "TaF-VLA / FAVLA / N0-VTLA", url: "https://arxiv.org/abs/2601.20321", desc: "2026 视觉-触觉-力觉 VLA/WAM 前沿：TaF-VLA (2601.20321)、FAVLA (2602.23648) 与 N0-VTLA (2607.23782) 证实触觉/力觉融合大幅提升接触任务精度与安全。" },
+    { name: "In-Context VLA & ICI-VLA & GPT-Policy", url: "https://arxiv.org/abs/2608.05738", desc: "2026 最新 ICL-VLA 论文集：In-Context VLA (2608.05738 工具调用与后训练)、ICI-VLA (2609.07581 时空对齐示范) 与 GPT-Policy (2609.19138 VLM 代理上下文控制)。" },
+    { name: "Skild AI · S1", url: "https://www.skild.ai/blogs/s1", desc: "权重冻结单视频 ICL 标杆：10 分钟未见长程任务步成功率 66%（语言提示 9%），单视频等效约 380 条遥操作。" },
+    { name: "Generalist AI · GEN-1.5", url: "https://generalistai.com/blog/gen-1.5", desc: "Physical Prompting 实证：3–12 秒示范零梯度平均 59%，5 分钟数据叠加 1–10 步梯度更新达 83%。" },
+    { name: "NVIDIA · GR00T 2", url: "https://research.nvidia.com/labs/gear/gr00t-2/", desc: "2B WAM 基础模型：50 项任务零样本 40%；1 条与 5 条示范经单卡 RTX 5090 约 30 分钟 LoRA 微调达 71% / 95%。" },
+    { name: "逐际动力 · LimX Dynamics", url: "https://www.limxdynamics.com", desc: "COSA 0.5 三层架构、Skill Factory 自动化训练产线、静态技能包分发与数据中心运维布局（含开源 FluxVLA：github.com/FluxVLA/FluxVLA）。" },
+    { name: "Physical Intelligence & openpi", url: "https://github.com/Physical-Intelligence/openpi", desc: "开源 π0 / π0.5 VLA 底座；官方博客（pi.website/blog）发布了 π0.7、MEM 双尺度记忆、RECAP 与 RLT 在线强化学习。" },
+    { name: "自变量等 · HOST", url: "https://github.com/CGuangyan-BIT/HOST", desc: "开源纯 ICL 全栈（arXiv:2607.20033 / HF 权重）：Qwen3-VL-8B Smooth-DTW 对齐 + Fast-WAM/Wan2.2，29s 视频 62%，旧技能保留 99%。" },
+    { name: "Fast-WAM", url: "https://github.com/yuantianyuan01/FastWAM", desc: "证实世界-动作模型训练期视频协同、推理期跳过画面生成可将单步延迟降至约 190 ms。" },
+    { name: "RICL (UPenn, CoRL)", url: "https://github.com/ricl-vla/ricl", desc: "基于 openpi π0-FAST 开源完整的检索式 ICL 后训练配方、DROID 权重与示范数据集（ricl-vla.github.io）。" },
+    { name: "StellaVLA & Instant Policy", url: "https://github.com/StellEdge-AI/StellaVLA", desc: "StellaVLA 以结构化示范与 KV 缓存实现 88 ms 推理；Instant Policy（github.com/vv19/instant_policy）以仿真伪示范 3D 图扩散实现 1-shot。" },
+    { name: "RoboTwin 2.0", url: "https://robotwin-platform.github.io/", desc: "开源双臂仿真与合成数据基准：含 700+ 桌面物品库与五维域随机化，已验证大幅提升真机 Sim2Real 迁移效果。" },
+    { name: "ManiSkill3 & RLinf", url: "https://github.com/haosulab/ManiSkill", desc: "单卡 30,000+ FPS GPU 并行视觉仿真器；配合 RLinf（github.com/RLinf/RLinf）支持对 VLA 模型直接做在线视觉强化学习。" },
+    { name: "NVIDIA Isaac Lab & RoboCasa", url: "https://github.com/isaac-sim/IsaacLab", desc: "Isaac Lab 3.0 用于高精度物理与 AIDC 机柜 OpenUSD 仿真；RoboCasa（robocasa.ai）提供长程家居场景资产。" },
+    { name: "Hugging Face LeRobot", url: "https://github.com/huggingface/lerobot", desc: "标准化低成本真机控制与开源数据集生态，适合 Stage 2 轻量桌面双臂快速接入。" },
+    { name: "千寻智能 Spirit AI", url: "https://www.spirit-ai.com/", desc: "Spirit v1.8 技术报告证实优化数据质量、多样性与配比可将所需预训练数据量压缩一个数量级。" }
+  ];
+
+  // Populate Term Dictionary & Source Table
+  const termTb = document.querySelector("#termTbl tbody");
+  Object.values(TERMS).forEach(t => {
+    const tr = document.createElement("tr");
+    const lk = t.url ? ` <a class="src" href="${t.url}" target="_blank" rel="noopener noreferrer">[${t.urlLabel} ↗]</a>` : "";
+    tr.innerHTML = `<td><strong>${t.name}</strong></td><td>${t.def}${lk}</td>`;
+    termTb.appendChild(tr);
+  });
+
+  const srcTb = document.querySelector("#srcTbl tbody");
+  SOURCES.forEach(s => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><strong>${s.name}</strong></td><td><a class="ext" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.url.replace(/^https?:\/\//, "").slice(0, 34)} ↗</a></td><td>${s.desc}</td>`;
+    srcTb.appendChild(tr);
+  });
+
+  // Navigation
+  const chaps = document.querySelectorAll(".chap");
+  const nbtns = document.querySelectorAll(".nav-btn");
+  const curLabel = document.getElementById("curLabel");
+  const sidebar = document.getElementById("sidebar");
+
+  function go(id, el = null) {
+    chaps.forEach(c => c.classList.toggle("active", c.id === id));
+    nbtns.forEach(b => b.classList.toggle("active", b.dataset.ch === id));
+    const act = document.getElementById(id);
+    if (act) curLabel.textContent = act.dataset.label;
+    sidebar.classList.remove("mob-open");
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  nbtns.forEach(b => b.addEventListener("click", () => go(b.dataset.ch)));
+  document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => go(b.dataset.goto)));
+  document.getElementById("mobBtn").addEventListener("click", () => sidebar.classList.toggle("mob-open"));
+
+  // Reading Mode
+  const mConcise = document.getElementById("mConcise");
+  const mFull = document.getElementById("mFull");
+  const dds = document.querySelectorAll(".dd");
+  function setMode(full) {
+    mConcise.classList.toggle("active", !full);
+    mFull.classList.toggle("active", full);
+    dds.forEach(d => d.classList.toggle("open", full));
+    toast(full ? "已展开技术规格与数据格式" : "已切换为主线精读模式");
+  }
+  mConcise.addEventListener("click", () => setMode(false));
+  mFull.addEventListener("click", () => setMode(true));
+  dds.forEach(d => d.querySelector(".dd-btn").addEventListener("click", () => d.classList.toggle("open")));
+
+  // Term Definition Popover
+  const pop = document.getElementById("pop");
+  document.addEventListener("click", e => {
+    const tEl = e.target.closest(".term");
+    if (tEl) {
+      e.stopPropagation();
+      const d = TERMS[tEl.dataset.term];
+      if (!d) return;
+      document.getElementById("popTag").textContent = "术语定义";
+      document.getElementById("popT").textContent = d.name;
+      document.getElementById("popS").textContent = d.def;
+      const pl = document.getElementById("popL");
+      if (d.url) {
+        pl.innerHTML = `<a class="ext" href="${d.url}" target="_blank" rel="noopener noreferrer">${d.urlLabel} ↗</a>`;
+        pl.style.display = "flex";
+      } else {
+        pl.style.display = "none";
+      }
+      pop.classList.add("vis");
+      const r = tEl.getBoundingClientRect();
+      const pw = pop.offsetWidth || 350, ph = pop.offsetHeight || 150;
+      let left = Math.max(12, Math.min(r.left - pw / 2 + r.width / 2, window.innerWidth - pw - 12));
+      let top = r.bottom + 8;
+      if (top + ph > window.innerHeight - 12) top = Math.max(12, r.top - ph - 8);
+      pop.style.left = left + "px"; pop.style.top = top + "px";
+    } else if (!e.target.closest("#pop")) {
+      pop.classList.remove("vis");
+    }
+  });
+  document.getElementById("popX").addEventListener("click", () => pop.classList.remove("vis"));
+
+  // Calculator
+  const cScene = document.getElementById("cScene"), cMode = document.getElementById("cMode"), cHw = document.getElementById("cHw"), calcOut = document.getElementById("calcOut");
+  function renderCalc() {
+    const s = cScene.value, m = cMode.value, h = cHw.value;
+    const simGpu = s === "desk"
+      ? (m === "part"
+        ? "仿真渲染卡（L4/L40S）180–270 GPU-Hours + 训练卡（A100 80GB/H100）400–580 GPU-Hours（合计 580–850 GPU-Hours）"
+        : "仿真渲染卡（L4/L40S）260–380 GPU-Hours + 训练卡（A100 80GB/H100）600–850 GPU-Hours（含并行多路线探索）")
+      : "仿真光追卡（L40S/RTX）350–500 GPU-Hours + 训练卡（A100 80GB/H100）650–950 GPU-Hours（含机柜高精度接触建模）";
+    const stage2Gpu = s === "desk"
+      ? "A100 80GB / H100 约 180–260 GPU-Hours（Sim2Real 域对齐与多轮回归）+ 1 台端侧实时推理工作站（RTX 5090 / Jetson Thor）"
+      : "A100 80GB / H100 约 350–500 GPU-Hours（精密插拔力控校准）+ 1 台端侧实时推理工作站";
+    const hwSpec = s === "aidc"
+      ? "高精度工业力控双臂 + 1:1 真实服务器机柜与光模块测试组件 + 腕部六维力传感 + 机房告警接入套件"
+      : (h === "lite"
+        ? "轻量桌面双臂平台（LeRobot 生态 SO-101 / Piper 级）+ 顶视/腕部 RGB-D 相机 + 第一视角手部示教组件 + IoT 传感套件"
+        : "准工业 6/7-DoF 双臂平台（ARX / 松灵级）+ 腕部六维力/触觉传感 + 1 kHz 安全阻抗限幅层 + 第一视角手部示教组件 + IoT 传感套件");
+    const staff = m === "part" ? "阶段一 1–2 名研发工程师（3–5 人月）→ 阶段二 2–3 名工程师（6–9 人月）" : "全程 3–4 名全职工程师（算法 + 仿真 + 控制/ROS2，18–24 人月）";
+    const risk = s === "desk" ? "可控（前 3 个月零硬件采购风险，通过 600 次基准考核后再启动 Stage 2）" : "较高（M1–M3 仿真可行，但 M4–M6 亚毫米插拔迁移周期长、场地准入受限）";
+    const tCls = s === "desk" ? "sage" : "ochre";
+    const note = s === "desk"
+      ? "推荐配置：先通过阶段一 580–850 GPU-Hours 跑完 600 次自动化评测与四幕活人同台仿真演示，验证跨异构本体 ICL 与异常自进化后再采购真机平台。"
+      : "若立项要求首期直接验证 AIDC 真机，建议先限定为大容错操作（扳动空气开关、按键复位、插拔带导向槽粗线），规避亚毫米裸插风险。";
+    calcOut.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px;">
+        <span class="tag ${tCls}">技术风险评估：${risk}</span>
+        <span class="tag accent">M3 评审门槛：600 次仿真评测全过线再立项采购硬件</span>
+      </div>
+      <p style="margin-bottom:6px;"><strong>阶段一（M1–M3 纯云端仿真）算力需求：</strong>${simGpu}</p>
+      <p style="margin-bottom:6px;"><strong>阶段二（M4–M6 真机迁移）算力需求：</strong>${stage2Gpu}</p>
+      <p style="margin-bottom:6px;"><strong>阶段二推荐硬件规格：</strong>${hwSpec}</p>
+      <p style="margin-bottom:6px;"><strong>研发人力配置：</strong>${staff}</p>
+      <p style="margin-bottom:0;color:var(--ochre);"><strong>立项建议：</strong>${note}</p>
+    `;
+  }
+  [cScene, cMode, cHw].forEach(x => x.addEventListener("change", renderCalc));
+  renderCalc();
+
+  // Search
+  const sIn = document.getElementById("searchInput"), sClr = document.getElementById("searchClr"), sDrop = document.getElementById("searchDrop");
+  const idx = [];
+  chaps.forEach(ch => {
+    ch.querySelectorAll("h1,h2,h4,p,li,td,.dd-body").forEach(el => {
+      const t = el.textContent.replace(/\s+/g, " ").trim();
+      if (t.length > 10) idx.push({ cid: ch.id, lbl: ch.dataset.label, el, t });
+    });
+  });
+  sIn.addEventListener("input", () => {
+    const q = sIn.value.trim();
+    sClr.style.display = q ? "block" : "none";
+    if (!q) { sDrop.style.display = "none"; return; }
+    const lq = q.toLowerCase(), res = [], seen = new Set();
+    for (const it of idx) {
+      const p = it.t.toLowerCase().indexOf(lq);
+      if (p !== -1 && !seen.has(it.t.slice(0, 50))) {
+        seen.add(it.t.slice(0, 50));
+        const st = Math.max(0, p - 22), en = Math.min(it.t.length, p + q.length + 42);
+        const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const snip = ((st > 0 ? "…" : "") + it.t.slice(st, en) + (en < it.t.length ? "…" : "")).replace(new RegExp(esc, "gi"), m => `<mark>${m}</mark>`);
+        res.push({ ...it, snip });
+        if (res.length >= 10) break;
+      }
+    }
+    sDrop.innerHTML = res.length ? res.map((r, i) => `<div class="sr-row" data-i="${i}"><div class="sr-ch">${r.lbl}</div><div class="sr-txt">${r.snip}</div></div>`).join("") : `<div class="sr-row"><div class="sr-txt">未找到 “${q}”</div></div>`;
+    sDrop.querySelectorAll(".sr-row[data-i]").forEach(n => {
+      n.addEventListener("click", () => {
+        const r = res[+n.dataset.i];
+        const dd = r.el.closest(".dd"); if (dd) dd.classList.add("open");
+        go(r.cid, r.el);
+        const ob = r.el.style.background; r.el.style.background = "#FDE6B8";
+        setTimeout(() => r.el.style.background = ob, 1500);
+        sDrop.style.display = "none";
+      });
+    });
+    sDrop.style.display = "block";
+  });
+  sClr.addEventListener("click", () => { sIn.value = ""; sClr.style.display = "none"; sDrop.style.display = "none"; });
+  document.addEventListener("click", e => { if (!e.target.closest(".sb-search")) sDrop.style.display = "none"; });
+
+  // Notebook
+  const KEY = "claude_style_ambient_icl_nb";
+  let qs = []; try { qs = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e) {}
+  const mask = document.getElementById("mask"), dr = document.getElementById("drawer"), nbCnt = document.getElementById("nbCount"), nbCtx = document.getElementById("nbCtx"), nbQ = document.getElementById("nbQ"), nbList = document.getElementById("nbList");
+  function renderNb() {
+    nbCnt.textContent = qs.length;
+    nbList.innerHTML = qs.length ? qs.map((x, i) => `<div class="nb-card"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent-dark);font-weight:700;margin-bottom:4px;"><span>${x.c}</span><button style="border:none;background:none;color:var(--ink-muted);cursor:pointer;" data-d="${i}">删除</button></div><div style="font-size:13.5px;font-weight:600;color:var(--ink);">${x.q}</div></div>`).join("") : `<div style="text-align:center;color:var(--ink-muted);padding:24px 8px;font-size:13px;">暂无疑问。点击各小节的「+ 疑问」，汇总后可一键复制为 Markdown。</div>`;
+    nbList.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { qs.splice(+b.dataset.d, 1); saveNb(); }));
+  }
+  function saveNb() { try { localStorage.setItem(KEY, JSON.stringify(qs)); } catch(e) {} renderNb(); }
+  function openNb(c = "") { nbCtx.value = c || curLabel.textContent; dr.classList.add("open"); mask.classList.add("open"); setTimeout(() => nbQ.focus(), 180); }
+  function closeNb() { dr.classList.remove("open"); mask.classList.remove("open"); }
+  document.getElementById("openNb").addEventListener("click", () => openNb());
+  document.getElementById("closeNb").addEventListener("click", closeNb);
+  mask.addEventListener("click", closeNb);
+  document.getElementById("topAddQ").addEventListener("click", () => openNb(curLabel.textContent));
+  document.querySelectorAll(".q-btn").forEach(b => b.addEventListener("click", () => openNb(b.dataset.ctx)));
+  document.getElementById("nbAdd").addEventListener("click", () => {
+    const q = nbQ.value.trim(); if (!q) return toast("请输入疑问内容");
+    qs.unshift({ c: nbCtx.value.trim() || curLabel.textContent, q }); nbQ.value = ""; saveNb(); toast("已加入疑问本");
+  });
+  document.getElementById("nbClr").addEventListener("click", () => { qs = []; saveNb(); toast("已清空"); });
+  document.getElementById("nbCopy").addEventListener("click", () => {
+    if (!qs.length) return toast("疑问本为空");
+    const md = ["## 主动式物理上下文学习执行报告 — 待讨论清单", "", ...qs.map((x, i) => `${i+1}. **[${x.c}]** ${x.q}`)].join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(() => toast("已复制 Markdown"));
+    else toast("请手动复制");
+  });
+
+  let tt;
+  function toast(m) {
+    const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show");
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+  renderNb();
+})();
+</script>
+</body>
+</html>
