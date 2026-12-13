@@ -42,18 +42,6 @@ menu:
       name: Blog
       url: /posts/
       weight: 3
-    - identifier: llm-infra
-      name: LLM Infra
-      url: https://mzf666.github.io/llm-infra/
-      weight: 4
-    - identifier: cli-agent
-      name: CLI Agent
-      url: https://mzf666.github.io/cli-agent/
-      weight: 5
-    - identifier: vla
-      name: VLA
-      url: https://mzf666.github.io/vla/
-      weight: 6
 
 markup:
   goldmark:
