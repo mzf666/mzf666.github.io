@@ -172,7 +172,7 @@
   .icl-tab.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
   .icl-tab .mini-sc { font-family: var(--mono); font-size: 11px; font-weight: 700; }
 
-  /* Video Box */
+  /* Video Box (Click-to-Play Facade — avoids browser concurrent decoder limits) */
   .media-box {
     position: relative; width: 100%; border-radius: 8px; overflow: hidden;
     background: #14171D; aspect-ratio: 996 / 616;
@@ -180,19 +180,66 @@
   .media-box video {
     width: 100%; height: 100%; object-fit: contain; display: block; background: #14171D;
   }
-  .media-box img.poster-only {
-    width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.42; filter: grayscale(25%);
+  .media-box img.poster-img {
+    width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
   }
-  .media-overlay {
+  .media-box:hover img.poster-img { filter: brightness(0.9); }
+  .play-facade {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; text-align: center; padding: 12px;
-    background: rgba(20, 23, 29, 0.56); color: #FAF9F5;
+    align-items: center; justify-content: center; gap: 6px;
+    background: linear-gradient(180deg, rgba(16,19,24,0.12) 0%, rgba(16,19,24,0.45) 100%);
+    cursor: pointer; border: none; width: 100%; height: 100%; color: #fff;
   }
-  .media-overlay .ov-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-  .media-overlay .ov-sub { font-size: 11.5px; color: #D5D2CA; max-width: 92%; line-height: 1.4; }
+  .play-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(217, 119, 87, 0.94); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; padding-left: 3px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.38); transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .play-facade:hover .play-circle { transform: scale(1.08); background: var(--accent-dark); }
+  .play-pill {
+    font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px;
+    background: rgba(16,19,24,0.78); color: #FAF9F5; letter-spacing: 0.02em;
+  }
+  .media-actions {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted);
+  }
+  .media-actions a {
+    color: var(--blue); text-decoration: none; font-weight: 600;
+  }
+  .media-actions a:hover { text-decoration: underline; color: var(--accent-dark); }
+  .video-err {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; padding: 14px;
+    background: rgba(20,23,29,0.88); color: #FAF9F5; text-align: center; font-size: 12px;
+  }
+  /* Distinct non-video diagnostic card for parse-failed model outputs */
+  .diag-box {
+    width: 100%; border-radius: 8px; border: 1.5px dashed #D2CCC0;
+    background: #F4F1EA; padding: 12px 13px; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 8px; min-height: 170px;
+  }
+  .diag-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 12px; font-weight: 700; color: #5B4E3C;
+  }
+  .diag-tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    background: #E8E3D8; color: #524B40;
+  }
+  .diag-explain { font-size: 12px; color: #4A463E; line-height: 1.48; }
+  .diag-snippet {
+    font-family: var(--mono); font-size: 11px; background: #23211C; color: #F0C4B4;
+    padding: 7px 9px; border-radius: 6px; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    word-break: break-all;
+  }
   .expand-btn {
-    position: absolute; top: 6px; right: 6px; z-index: 5;
-    background: rgba(20, 23, 29, 0.78); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+    position: absolute; top: 6px; right: 6px; z-index: 6;
+    background: rgba(20, 23, 29, 0.8); color: #fff; border: 1px solid rgba(255,255,255,0.24);
     border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 600; cursor: pointer;
   }
   .expand-btn:hover { background: var(--accent); border-color: var(--accent); }
@@ -276,14 +323,14 @@
         <h4>C3 标准规则示范（Layout A → 输入模型的 8 帧来源）</h4>
         <p>三杯倒茶入黄色茶洗 → 左侧竹垫叠杯（红底→绿中→紫顶）→ 蓝壶移右侧胡桃垫 → 废水倒垃圾桶 → 茶洗归位。</p>
         <div class="media-box">
-          <video controls playsinline preload="metadata" poster="posters/human_demo_C3.jpg" src="videos/human_demo_C3.mp4"></video>
+          <video controls playsinline preload="none" poster="posters/human_demo_C3.jpg" src="videos/human_demo_C3.mp4"></video>
         </div>
       </div>
       <div class="demo-card">
         <h4>C4 反事实反转示范（Layout A → 规则完全颠倒，防常识先验作弊）</h4>
         <p>三杯倒茶入黄色茶洗 → <strong>右侧胡桃垫</strong>叠杯（<strong>紫底→绿中→红顶</strong>）→ 蓝壶移<strong>左侧竹垫</strong> → 废水倒垃圾桶 → 茶洗归位。</p>
         <div class="media-box">
-          <video controls playsinline preload="metadata" poster="posters/human_demo_C4.jpg" src="videos/human_demo_C4.mp4"></video>
+          <video controls playsinline preload="none" poster="posters/human_demo_C4.jpg" src="videos/human_demo_C4.mp4"></video>
         </div>
       </div>
     </div>
@@ -371,29 +418,36 @@ function renderCellHTML(model, cell, isIclColumn) {
   if (cell.video) {
     const modalLabel = `${model.name} · ${cell.condition}`;
     mediaHtml = `
-      <div class="media-box">
+      <div class="media-box" data-video-src="${esc(cell.video)}" data-poster="${esc(cell.poster)}">
         <button class="expand-btn" data-src="${esc(cell.video)}" data-title="${esc(modalLabel)}" data-sub="${esc(cell.badge)}">放大 ⤢</button>
-        <video controls playsinline preload="metadata" poster="${esc(cell.poster)}" src="${esc(cell.video)}"></video>
+        <img class="poster-img" src="${esc(cell.poster)}" alt="${esc(modalLabel)}" loading="lazy">
+        <button class="play-facade" type="button" aria-label="播放视频">
+          <span class="play-circle">▶</span>
+          <span class="play-pill">点击播放 · 1.0× 原速实拍</span>
+        </button>
+      </div>
+      <div class="media-actions">
+        <span>点击画面即播（按需加载，不抢带宽）</span>
+        <a href="${esc(cell.video)}" target="_blank" rel="noopener">新窗口直开 MP4 ↗</a>
       </div>
     `;
   } else if (cell.has_physics) {
     mediaHtml = `
-      <div class="media-box">
-        <img class="poster-only" src="${esc(cell.poster)}" alt="Layout B">
-        <div class="media-overlay">
-          <div class="ov-title">🎬 物理仿真与打分已完成 · 视频渲染中</div>
-          <div class="ov-sub">MuJoCo 零吸附物理执行与 Genesis DFSPH 流体打分已全部跑完（见上方真实得分与里程碑）；Blender 1.0× 实拍视频正在后台渲染并自动更新至此链接。</div>
-        </div>
+      <div class="diag-box">
+        <div class="diag-head"><span>🎬 视频渲染中</span><span class="diag-tag">物理已打分</span></div>
+        <div class="diag-explain">MuJoCo 零吸附物理执行与 Genesis DFSPH 流体打分已完成，视频正在渲染中。</div>
       </div>
     `;
   } else {
+    const snippet = (cell.raw_text || '（模型空输出）').replace(/\s+/g, ' ').slice(0, 150);
     mediaHtml = `
-      <div class="media-box">
-        <img class="poster-only" src="${esc(cell.poster)}" alt="Layout B untouched">
-        <div class="media-overlay">
-          <div class="ov-title">⛔ 模型输出非法指令 · 机械臂未启动</div>
-          <div class="ov-sub">被测模型本身未能生成合法动作计划（<code>${esc(cell.parse_status)}</code>），属模型能力失败而非仿真器或 GPU 故障，桌面保持初始 Layout B 未动。</div>
+      <div class="diag-box">
+        <div class="diag-head">
+          <span>🚫 无执行视频（模型考砸，非网页故障）</span>
+          <span class="diag-tag">${esc(cell.parse_status)}</span>
         </div>
+        <div class="diag-explain">该模型在此条件下<strong>未能输出合法的 JSON 动作指令</strong>，机械臂从未启动，因此不存在执行录像。原始输出片段：</div>
+        <div class="diag-snippet">${esc(snippet)}</div>
       </div>
     `;
   }
@@ -478,6 +532,44 @@ function renderMatrix() {
       </div>
     `;
   }).join('');
+
+  // Bind lazy click-to-play video facade (mounts <video> only on click, pauses others, handles network retry)
+  function mountVideoInBox(box) {
+    const src = box.dataset.videoSrc;
+    const poster = box.dataset.poster;
+    if (!src) return;
+    // Pause any other playing inline videos to keep browser media decoders light
+    matrixBody.querySelectorAll('video').forEach(v => { try { v.pause(); } catch(e) {} });
+    const expandBtn = box.querySelector('.expand-btn');
+    box.innerHTML = '';
+    if (expandBtn) box.appendChild(expandBtn);
+    const v = document.createElement('video');
+    v.controls = true;
+    v.playsInline = true;
+    v.autoplay = true;
+    v.preload = 'auto';
+    if (poster) v.poster = poster;
+    v.src = src;
+    v.addEventListener('error', () => {
+      const err = document.createElement('div');
+      err.className = 'video-err';
+      err.innerHTML = `<div>视频加载受阻（可能是网络波动）</div><div style="display:flex;gap:8px;"><button class="chip" type="button">↻ 重试加载</button><a class="chip" href="${esc(src)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink);">新窗口打开 MP4 ↗</a></div>`;
+      err.querySelector('button').addEventListener('click', () => {
+        err.remove();
+        v.src = src + '?r=' + Date.now();
+        v.load();
+        v.play().catch(() => {});
+      });
+      box.appendChild(err);
+    });
+    box.appendChild(v);
+    v.play().catch(() => {});
+  }
+
+  matrixBody.querySelectorAll('.media-box[data-video-src]').forEach(box => {
+    const trigger = box.querySelector('.play-facade');
+    if (trigger) trigger.addEventListener('click', () => mountVideoInBox(box));
+  });
 
   // Bind in-cell C3/C4 tabs
   matrixBody.querySelectorAll('.icl-tab').forEach(btn => {
