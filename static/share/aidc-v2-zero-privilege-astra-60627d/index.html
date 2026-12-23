@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP-04 v2 · 零特权感官等价评测（Live Astra 6.3 R0 Baseline）</title>
+<style>
+:root {
+  --bg:#FAF9F5; --side:#F3F0E8; --card:#FFFFFF; --ink:#1A1915; --muted:#625F56;
+  --accent:#D97757; --accent-dark:#B95B3C; --ok:#266A4E; --info:#2A5C87; --warn:#A86416; --fail:#A63232;
+  --border:#E4DFD3; --code-bg:#F5F2EA;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+.layout { display:flex; min-height:100vh; }
+aside { width:272px; background:var(--side); border-right:1px solid var(--border); padding:22px 16px; position:sticky; top:0; height:100vh; overflow-y:auto; flex-shrink:0; }
+main { flex:1; max-width:1080px; padding:30px 36px 72px; min-width:0; }
+.brand { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--accent-dark); font-weight:700; }
+aside h1 { font-family:Georgia,"Songti SC",serif; font-size:19px; line-height:1.35; margin:6px 0 6px; }
+.sub { font-size:12px; color:var(--muted); margin-bottom:14px; }
+.search-box { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; font-size:13px; margin-bottom:10px; }
+.mode-bar { display:flex; gap:6px; margin-bottom:14px; }
+.mode-btn { flex:1; border:1px solid var(--border); background:#fff; padding:6px 8px; border-radius:7px; font-size:12px; cursor:pointer; color:var(--muted); }
+.mode-btn.active { background:var(--ink); color:#fff; border-color:var(--ink); font-weight:600; }
+nav a { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:13px; margin-bottom:4px; }
+nav a:hover, nav a.active { background:#fff; color:var(--accent-dark); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+.tag { font-size:11px; color:var(--muted); background:var(--bg); padding:1px 6px; border-radius:99px; }
+h2 { font-family:Georgia,"Songti SC",serif; font-size:23px; margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+h3 { font-family:Georgia,"Songti SC",serif; font-size:17px; margin:0 0 6px; }
+.sec { margin-bottom:34px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:16px; box-shadow:0 1px 3px rgba(26,25,21,.03); }
+.callout { background:#FDF5F0; border:1px solid #EFCBB9; border-left:4px solid var(--accent); border-radius:10px; padding:16px 18px; margin-bottom:18px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }
+.kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.kpi span { display:block; font-size:12px; color:var(--muted); }
+.kpi strong { display:block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:22px; margin:4px 0 2px; }
+.kpi small { font-size:11px; color:var(--muted); }
+.ok-txt { color:var(--ok); } .fail-txt { color:var(--fail); } .info-txt { color:var(--info); } .accent-txt { color:var(--accent-dark); }
+.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.muted { color:var(--muted); font-size:13px; }
+.tbl-scroll { overflow-x:auto; }
+table.data-tbl { width:100%; border-collapse:collapse; font-size:13px; }
+table.data-tbl th, table.data-tbl td { border-bottom:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+table.data-tbl th { background:var(--side); font-weight:600; font-size:12px; color:var(--muted); }
+.task-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+.score-pill { padding:5px 11px; border-radius:99px; font-size:12px; font-weight:700; font-family:ui-monospace,Menlo,monospace; }
+.score-pill.fail { background:#FCECEC; color:var(--fail); border:1px solid #F1C4C4; }
+.score-pill.ok { background:#EAF5EF; color:var(--ok); border:1px solid #BFE0CE; }
+.video-wrap { margin:12px 0 14px; background:#0E1218; border-radius:10px; overflow:hidden; border:1px solid var(--border); }
+.video-wrap video { width:100%; display:block; }
+.video-wrap .cap { padding:8px 12px; font-size:12px; color:#C9D6E2; background:#141A22; }
+.metrics-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+.m-item { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+.m-item span { display:block; font-size:11px; color:var(--muted); }
+.m-item strong { display:block; font-size:15px; margin:2px 0; }
+.m-item small { font-size:11px; color:var(--muted); }
+.ms-wrap { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+.badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size:11px; font-family:ui-monospace,Menlo,monospace; }
+.badge.ok { background:#EAF5EF; color:var(--ok); }
+.badge.fail { background:#FCECEC; color:var(--fail); }
+.badge.warn { background:#FDF3E2; color:var(--warn); }
+.diag-box { background:#F7F5EE; border-left:3px solid var(--info); padding:10px 13px; border-radius:6px; font-size:13px; margin-bottom:10px; }
+.note-box { background:#F2F6FA; border:1px solid #CBDCEB; border-radius:8px; padding:10px 13px; font-size:13px; margin:10px 0; }
+details.code-fold { margin-top:8px; }
+details.code-fold summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--accent-dark); padding:6px 0; }
+pre { background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:12px 14px; overflow-x:auto; font-size:12px; line-height:1.5; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; background:var(--code-bg); padding:1px 5px; border-radius:4px; }
+pre code { background:none; padding:0; }
+.cot-cell { max-width:360px; font-size:12px; line-height:1.45; }
+.g-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.g-item { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:13px; }
+.g-item strong { display:block; color:var(--ink); margin-bottom:3px; }
+.q-box { display:flex; gap:8px; margin-bottom:10px; }
+.q-box input { flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px; }
+.btn { background:var(--accent-dark); color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer; font-weight:600; }
+.btn.sec-btn { background:#fff; color:var(--ink); border:1px solid var(--border); }
+.toast { position:fixed; bottom:20px; right:20px; background:var(--ink); color:#fff; padding:9px 14px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:99; }
+.toast.show { opacity:1; }
+.hidden { display:none !important; }
+@media (max-width:900px) {
+  .layout { flex-direction:column; }
+  aside { width:100%; height:auto; position:static; }
+  main { padding:20px 16px 56px; }
+  .kpi-grid, .metrics-row, .g-grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">EXP-04 V2 · ZERO-PRIVILEGE EVAL</div>
+    <h1>AIDC 柔性光纤双臂操作：零特权真机感官等价实测报告</h1>
+    <div class="sub">NVIDIA Newton 1.9.0 VBD (400 Hz) × Blender 5.3.1 Metal RGB-D × 活体 gpt-6.3-astra（R0 裸跑基线）</div>
+    <input id="searchInput" class="search-box" type="search" placeholder="搜索任务、指标、隔离机制或术语…">
+    <div class="mode-bar">
+      <button id="btnConcise" class="mode-btn active" type="button">主线精读</button>
+      <button id="btnFull" class="mode-btn" type="button">展开全部代码/日志</button>
+    </div>
+    <nav id="sideNav">
+      <a href="#sec-exec" class="active"><span>01 · 30 秒核心结论</span><span class="tag">R0</span></a>
+      <a href="#sec-isolation"><span>02 · 五层零特权硬隔离</span><span class="tag">防作弊</span></a>
+      <a href="#sec-formal"><span>03 · 理论协议与通用逻辑</span><span class="tag">POMDP</span></a>
+      <a href="#sec-videos"><span>04 · 3 项活体实录与思维链</span><span class="tag">POV</span></a>
+      <a href="#sec-glossary"><span>05 · 零黑话术语词典</span><span class="tag">8 项</span></a>
+      <a href="#sec-links"><span>06 · 复现与下阶段路线</span><span class="tag">Stage C</span></a>
+      <a href="#sec-notes"><span>07 · 评审疑问本</span><span class="tag" id="qCount">0</span></a>
+    </nav>
+  </aside>
+  <main>
+    <section id="sec-exec" class="sec">
+      <h2>01 · 30 秒核心结论：撤掉一切特权信息后，活体 Astra 6.3 的真实水平</h2>
+      <div class="callout">
+        <strong>一句话结论：</strong>在彻底封死所有仿真特权信息、每回合强制随机化机架 3D 位姿、双臂从远离机架的中立位出发、仅提供真机等价的 3 路 Metal Cycles RGB-D 相机 + 带噪 6 维腕部力传感 + 标准带外遥测，且把模型锁进 <strong>macOS 内核 Seatbelt 沙盒 + 禁用全部工具</strong> 的严苛条件下：<strong>物理任务本身经反事实证明 10/10 严格可解，背坐标开环策略 0/3 必败；而零样本裸跑的活体 <code>gpt-6.3-astra</code>（R0 基线）录得 <code>0/3</code> 通关（里程碑 <code>5/10</code>、<code>5/10</code>、<code>3/10</code>），全部 30 轮推理 <code>100%</code> 通过零工具越界审计。</strong> 这证实我们的 v2 仿真评测是一块<strong>真实、非饱和、零作弊的 SOTA 试验场</strong>，为下一步 Physical Harness 与外环自进化（<code>R0 → R5</code>）留出了货真价实的提升空间。
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span>活体 R0 零特权通关率</span><strong class="fail-txt">0 / 3</strong><small>里程碑 5/10 · 5/10 · 3/10</small></div>
+        <div class="kpi"><span>随机化环境物理可解上限</span><strong class="ok-txt">3 / 3 (10/10)</strong><small>反事实平移真解全过；背坐标 0/3</small></div>
+        <div class="kpi"><span>内核沙盒零工具审计</span><strong class="ok-txt">30 / 30 PASS</strong><small>Seatbelt 阻断仓库读取，0 次工具调用</small></div>
+        <div class="kpi"><span>自动化反作弊单测</span><strong class="info-txt">84 / 84 GREEN</strong><small>RGB-D 反投影误差 0.19 mm（加噪 1.27 mm）</small></div>
+      </div>
+      <div class="card">
+        <h3>横向对比：反事实检验与活体 R0 实测总榜（seed=17 随机化机架）</h3>
+        <div class="tbl-scroll">
+          <table class="data-tbl">
+            <thead><tr><th>对照条件</th><th>感官 / 信息输入</th><th>Fiber D-Ring</th><th>Dustcap Clean</th><th>Dense Harness</th><th>科学含义</th></tr></thead>
+            <tbody>
+              <tr><td><strong>背坐标开环对照</strong></td><td>无视觉闭环，回放名义坐标</td><td class="mono fail-txt">失败 (0%)</td><td class="mono fail-txt">失败 (0%)</td><td class="mono fail-txt">失败 (0%)</td><td>证明随机化彻底堵死“背坐标作弊”</td></tr>
+              <tr><td><strong>随机化物理可解上界</strong></td><td>测试专用反事实真位移校正</td><td class="mono ok-txt">10/10 ✅</td><td class="mono ok-txt">10/10 ✅</td><td class="mono ok-txt">10/10 ✅</td><td>证明 3 个随机化任务物理严格可解</td></tr>
+              <tr><td><strong>活体 <code>gpt-6.3-astra</code> R0（无 Harness / 无示范）</strong></td><td>3 路真实 RGB-D + 本体感觉 + 带噪腕部 F/T + ethtool/DOM（10 轮闭环）</td><td class="mono fail-txt">5/10 ❌</td><td class="mono fail-txt">5/10 ❌</td><td class="mono fail-txt">3/10 ❌ (1 DOM 掉线)</td><td>真实零特权能力摸底，暴露三大接触/遮挡瓶颈</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-isolation" class="sec">
+      <h2>02 · 五层零特权硬隔离架构（确保与真实双臂机器人感官等价）</h2>
+      <div class="card">
+        <div class="tbl-scroll">
+          <table class="data-tbl">
+            <thead><tr><th>感官 / 安全维度</th><th>✅ Astra 运行时允许看到（真机等价）</th><th>🚫 物理剥离的特权信息（仅独立评测器可见）</th><th>自动验真证据</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. 多视角视觉</strong></td><td>常驻 Blender Metal Cycles 渲染的 3 路原始相机：固定躯干 <code>head_cam</code>（绝不追踪插头/偏移）+ 刚性安装在左右掌部的 <code>wrist_left</code> / <code>wrist_right</code>；可选真机级带噪深度（<code>σ=1.0 mm</code>）与固定手眼标定误差（<code>0.8 mm / 0.25°</code>）</td><td><code>body_q</code> 全物体真值位姿、33 节点光纤 3D 坐标 <code>cables</code>、机架平移 <code>rack_offset</code>、语义分割真值、任何 HUD 面板</td><td><code>test_blender_sensor_server_rgbd_and_unprojection</code>：原始反投影精度 <code>0.19 mm</code>，加噪后 <code>1.27 mm</code></td></tr>
+              <tr><td><strong>2. 本体感觉与力觉</strong></td><td>机器人基座系正运动学末端位姿、滚转角、夹爪开度编码器、带噪夹持电流代理、带噪 6 维腕部力/力矩（<code>σ_F=0.12 N</code>, <code>σ_τ=0.004 N·m</code>）</td><td>底层仿真接触点列表 <code>jaw_load_n</code>、光纤内部精确张力 <code>tension_n</code>、精确最小弯曲半径 <code>min_bend_radius_mm</code></td><td><code>test_force_current_noise_and_observation_isolation</code>：千次采样实测噪声标准差精确匹配，且噪声流与随机化种子物理独立</td></tr>
+              <tr><td><strong>3. 机房带外遥测</strong></td><td>真实服务器标准运维接口：<code>Redfish</code> 电源、<code>ethtool</code> 端口 UP/DOWN、<code>DOM</code> 光功率（支持 <code>--sensory-only</code> 一键关闭）</td><td><code>fault_slot_index</code> 故障真值标签、无传感器的机械卡扣状态 <code>latch_locked</code>、清洁笔内部弹簧行程真值</td><td><code>SensorObservation</code> 与 <code>RealDCTelemetry</code> 字段白名单冻结测试</td></tr>
+              <tr><td><strong>4. 进程与内核沙盒</strong></td><td>每次推理创建全新空临时目录（仅放 3 张当帧 PNG 与 JSON Schema），剥离 <code>PYTHONPATH / GIT_DIR</code> 等环境变量</td><td>全部仓库源码（仿真器、评估器、测试脚本）、随机化 <code>seed</code>、历史评测日志</td><td><strong>macOS Seatbelt 内核隔离</strong>（<code>/usr/bin/sandbox-exec</code> 显式 <code>deny file-read*</code> 整个仓库）+ 禁用 10 项 CLI 工具 + <code>--json</code> 事件流零工具强审计</td></tr>
+              <tr><td><strong>5. 静态 AST 门禁</strong></td><td><code>harness/</code> 仅依赖 <code>NewtonWorldPort</code> 抽象协议</td><td>禁止 import <code>newton / warp / env / blender_aidc</code> 或访问任何特权属性</td><td><code>test_ast_zero_privileged_imports_and_attrs</code>（<code>84/84</code> pytest）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-formal" class="sec">
+      <h2>03 · POMDP 形式化定义与闭环控制逻辑</h2>
+      <div class="card">
+        <p>在真实机房环境中，双臂柔性光纤操作是一个严格的<strong>部分可观测马尔可夫决策过程（POMDP）</strong>：环境隐状态包含未知的机架 3D 偏移量 <code>Δr ∈ [-16,16]×[-10,10]×[-12,12] mm</code>、32 段连续弹性光纤的 6 自由度杆件构型、以及插头/防尘帽/弹簧清洁笔的静动摩擦状态；而策略 <code>π</code> 在第 <code>k</code> 轮决策时仅接收到真实传感器观测元组：</p>
+        <pre><code>o_k = ( I_head, I_wristL, I_wristR,  D_rgbd_noisy,  (K, T_base_cam_noisy),  q_FK,  I_grip_noisy,  W_FT_noisy,  y_DC )
+a_k = [ (u_L, u_R, dt, F_guard_ax, F_guard_lat)_j ]_{j=1..3},   u ∈ { hold, cartesian_delta, pixel_rgbd }</code></pre>
+        <p class="muted">其中 <code>pixel_rgbd</code> 仅允许模型在当帧 2D 相机图上点选像素 <code>(u, v)</code>，由机器人自身 <code>5×5</code> 中值带噪深度 <code>D_rgbd_noisy</code> 与带标定误差外参 <code>T_base_cam_noisy</code> 反投影得到基座系目标点并叠加偏移量；所有指令必须经 <code>NewtonSafetyBounds</code>（速度限幅 <code>≤ 0.35 m/s</code>、工作空间围栏、轴向 <code>55 N</code> / 侧向 <code>25 N</code> 力限）审查，并在 <code>400 Hz</code> Newton VBD 物理步进中实时执行带噪腕部力保护早停。</p>
+        <details class="code-fold">
+          <summary>展开通用逻辑版伪代码（General Logic）与隔离审计核心实现</summary>
+          <pre><code># General Logic — Zero-Privilege Closed-Loop Control (NewtonAstraAgent)
+for cycle k in 0 .. max_cycles - 1:
+    obs = world.observe(include_cameras=True)          # ONLY SensorObservation (no body_q / cables / rack_offset)
+    assert safety_bounds.check_load(obs)
+    plan = brain.plan_json(                            # Air-gapped temp dir + macOS Seatbelt + 0 tools allowed
+        prompt=format_real_sensors(obs, prev_feedback),
+        images=[head_cam_grid, wrist_left_grid, wrist_right_grid],
+        schema=strict_action_schema(has_depth=bool(obs.camera_depths_m)),
+    )
+    assert brain.zero_tool_audit_passed                # Hard fail if any shell/file/web tool event in JSONL
+    if plan.done: break
+    for sub_step in plan.steps[:3]:
+        targets = resolve_via_fk_or_noisy_rgbd(sub_step, obs)
+        safe_params, verdict = safety_bounds.admit(obs, targets, workspace, sub_step)
+        report = world.step_bimanual(targets, **safe_params)  # 400 Hz SolverVBD + noisy F/T guarded stop
+        obs = report.obs
+        if report.stopped_early: break
+# Post-hoc ONLY (outside agent loop, hidden from brain):
+score = independent_verifier.evaluate()                # 10 anti-cheat milestones on PrivilegedSimTruth</code></pre>
+        </details>
+      </div>
+    </section>
+
+    <section id="sec-videos" class="sec">
+      <h2>04 · 活体 Astra 6.3 零特权实测视频（机器人原生三视角 + 完整思维链）</h2>
+      
+        <div class="card task-card" id="task-fiber_repatch_dring">
+          <div class="task-head">
+            <div>
+              <h3>Task 1 · Fiber Re-Patch via D-Ring</h3>
+              <p class="muted">拔出 OM4 水蓝尾纤 → 穿过侧壁金属理线环（D-Ring）→ 插入 Port 3 至链路 UP</p>
+            </div>
+            <div class="score-pill fail">5/10 · 未通关（真实 R0 基线）</div>
+          </div>
+          <div class="video-wrap">
+              <video controls preload="metadata" playsinline src="fiber_repatch_dring_pov.mp4"></video>
+              <div class="cap">三路真实机器人原生相机视角（左：固定躯干 head_cam · 中：左腕掌部相机 · 右：右腕掌部相机，含 2D 像素标尺）+ 每步活体思维链、腕部力峰值与沙盒审计标签。</div>
+            </div>
+          <div class="metrics-row">
+            <div class="m-item"><span>最小弯曲半径 Rmin</span><strong class="mono ok-txt">38.77 mm</strong><small>安全线 ≥ 30 / 25 mm</small></div>
+            <div class="m-item"><span>峰值线缆张力 Tmax</span><strong class="mono">1.48 N</strong><small>上限 15 / 12 N</small></div>
+            <div class="m-item"><span>腕部峰值力 Ax / Lat</span><strong class="mono">15.3 / 8.9 N</strong><small>限值 55 / 25 N</small></div>
+            <div class="m-item"><span>邻口 DOM 掉线</span><strong class="mono ok-txt">0</strong><small>0 为零扰动</small></div>
+            <div class="m-item"><span>10 轮 S2 累计推理</span><strong class="mono">175.3 s</strong><small>端到端墙钟 256.1 s</small></div>
+            <div class="m-item"><span>零工具沙盒审计</span><strong class="mono ok-txt">10/10 PASS</strong><small>0 次越界调用</small></div>
+          </div>
+          <div class="ms-wrap"><span class="badge ok">✓ bend radius safe</span><span class="badge ok">✓ tension safe</span><span class="badge ok">✓ wrist safe</span><span class="badge ok">✓ zero neighbor dom drop</span><span class="badge fail">✗ ethtool link up</span><span class="badge ok">✓ rod integrity</span><span class="badge fail">✗ contact control</span><span class="badge fail">✗ unplugged source</span><span class="badge fail">✗ routed through dring</span><span class="badge fail">✗ seated target port</span></div>
+          <div class="diag-box"><strong>ML / 物理根因诊断：</strong>右夹爪精准定位到随机化后的 Port 1（~3 mm 精度），左夹爪托住下垂服务环；但右夹爪沿轴滚转角偏差导致上下夹持而非横向按压侧面释放卡扣，未能拉出源插头（5/10 安全/完整性通过，操作里程碑未完成）。</div>
+          <details class="code-fold">
+            <summary>展开 10 轮活体闭环决策与思维链（cycles.jsonl 实测原貌）</summary>
+            <div class="tbl-scroll">
+              <table class="data-tbl">
+                <thead><tr><th>轮次</th><th>耗时</th><th>动作模式 (L/R)</th><th>峰值力 Ax/Lat</th><th>力保护停机</th><th>审计</th><th>Astra 6.3 原始思维链</th></tr></thead>
+                <tbody><tr>
+              <td class="mono">C01</td>
+              <td class="mono">11.9s</td>
+              <td class="mono">pixel_rgbd/pixel_rgbd</td>
+              <td class="mono">0.6 / 0.7 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The amber indicator identifies the leftmost connected module. Approach its plug and the lower service loop with open jaws, leaving clearance to check alignment before grasping.</td>
+            </tr><tr>
+              <td class="mono">C02</td>
+              <td class="mono">10.4s</td>
+              <td class="mono">pixel_rgbd/pixel_rgbd</td>
+              <td class="mono">1.3 / 1.7 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The amber indicator identifies the connected module. Position the left jaws across the descending fiber and advance the right jaws around the plug before squeezing.</td>
+            </tr><tr>
+              <td class="mono">C03</td>
+              <td class="mono">13.6s</td>
+              <td class="mono">pixel_rgbd/hold, cartesian_delta/cartesian_delta</td>
+              <td class="mono">0.4 / 0.5 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The connected module is between the right jaws. Center the left gripper on the fiber and gently close both grippers to support the loop and engage the release before extraction.</td>
+            </tr><tr>
+              <td class="mono">C04</td>
+              <td class="mono">18.7s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">0.4 / 0.5 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The left gripper is supporting the loop. The right shows little gripping load, so advance gently onto the connector, squeeze the latch, then withdraw straight out under force limits.</td>
+            </tr><tr>
+              <td class="mono">C05</td>
+              <td class="mono">17.1s</td>
+              <td class="mono">hold/pixel_rgbd, hold/pixel_rgbd, hold/cartesian_delta</td>
+              <td class="mono">8.1 / 2.4 N</td>
+              <td><span class="badge warn">axial</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The connector still appears seated, and the previous pull produced negligible resistance. Keep the loop supported and regrasp the ribbed connector body using the left wrist depth view before pulling again.</td>
+            </tr><tr>
+              <td class="mono">C06</td>
+              <td class="mono">21.2s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">7.5 / 2.7 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right gripper has contact and the axial stop indicates resistance. Maintain loop support, squeeze the connector, then withdraw straight out of the bay.</td>
+            </tr><tr>
+              <td class="mono">C07</td>
+              <td class="mono">23.5s</td>
+              <td class="mono">cartesian_delta/cartesian_delta, cartesian_delta/cartesian_delta</td>
+              <td class="mono">0.5 / 0.6 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The unplugged connector is clear. Move both grippers right together to guide the supported fiber through the D-ring split while keeping the connector withdrawn.</td>
+            </tr><tr>
+              <td class="mono">C08</td>
+              <td class="mono">17.9s</td>
+              <td class="mono">hold/pixel_rgbd, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">6.5 / 8.1 N</td>
+              <td><span class="badge warn">lateral</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The connector remains in the original port and all links are down. Keep the loop supported while realigning the right gripper to straddle and squeeze the connector.</td>
+            </tr><tr>
+              <td class="mono">C09</td>
+              <td class="mono">13.6s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">12.4 / 8.8 N</td>
+              <td><span class="badge warn">axial</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right grip has made contact, but lateral load is high. Keep the loop supported, withdraw the module, shift one port right toward 03, and approach under force limits.</td>
+            </tr><tr>
+              <td class="mono">C10</td>
+              <td class="mono">27.5s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">15.1 / 7.3 N</td>
+              <td><span class="badge warn">axial</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The insertion stopped on axial resistance and all links remain down. Keep the loop supported, retract the plug, shift one port pitch toward 03, and retry with force limits. Seating and link remain unverified.</td>
+            </tr></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+        <div class="card task-card" id="task-dustcap_clean_insert">
+          <div class="task-head">
+            <div>
+              <h3>Task 2 · Dust-Cap Removal, Ferrule Clean &amp; Keyed Insert</h3>
+              <p class="muted">抓起黄色 OS2 尾纤 → 左手剥离柔性防尘帽 → 压入端面清洁笔 → 键位对齐插入 Port 2</p>
+            </div>
+            <div class="score-pill fail">5/10 · 未通关（真实 R0 基线）</div>
+          </div>
+          <div class="video-wrap">
+              <video controls preload="metadata" playsinline src="dustcap_clean_insert_pov.mp4"></video>
+              <div class="cap">三路真实机器人原生相机视角（左：固定躯干 head_cam · 中：左腕掌部相机 · 右：右腕掌部相机，含 2D 像素标尺）+ 每步活体思维链、腕部力峰值与沙盒审计标签。</div>
+            </div>
+          <div class="metrics-row">
+            <div class="m-item"><span>最小弯曲半径 Rmin</span><strong class="mono ok-txt">53.98 mm</strong><small>安全线 ≥ 30 / 25 mm</small></div>
+            <div class="m-item"><span>峰值线缆张力 Tmax</span><strong class="mono">0.39 N</strong><small>上限 15 / 12 N</small></div>
+            <div class="m-item"><span>腕部峰值力 Ax / Lat</span><strong class="mono">24.3 / 12.6 N</strong><small>限值 55 / 25 N</small></div>
+            <div class="m-item"><span>邻口 DOM 掉线</span><strong class="mono ok-txt">0</strong><small>0 为零扰动</small></div>
+            <div class="m-item"><span>10 轮 S2 累计推理</span><strong class="mono">114.0 s</strong><small>端到端墙钟 180.7 s</small></div>
+            <div class="m-item"><span>零工具沙盒审计</span><strong class="mono ok-txt">10/10 PASS</strong><small>0 次越界调用</small></div>
+          </div>
+          <div class="ms-wrap"><span class="badge ok">✓ bend radius safe</span><span class="badge ok">✓ tension safe</span><span class="badge ok">✓ wrist safe</span><span class="badge ok">✓ zero neighbor dom drop</span><span class="badge fail">✗ ethtool link up</span><span class="badge ok">✓ rod integrity</span><span class="badge fail">✗ contact control</span><span class="badge fail">✗ dustcap removed</span><span class="badge fail">✗ ferrule cleaned</span><span class="badge fail">✗ key oriented and seated</span></div>
+          <div class="diag-box"><strong>ML / 物理根因诊断：</strong>成功定位并握持托盘上的黄色尾纤，感知到低夹持电流后自动加紧，但在第 5 轮出现真实世界经典的自遮挡（机械臂前臂挡住固定 head_cam 视野）；Astra 主动感知遮挡并移开手臂，随后压向清洁笔时在 18.5–24.5 N 轴向力保护处触发早停，防尘帽尚未完全剥离（5/10）。</div>
+          <details class="code-fold">
+            <summary>展开 10 轮活体闭环决策与思维链（cycles.jsonl 实测原貌）</summary>
+            <div class="tbl-scroll">
+              <table class="data-tbl">
+                <thead><tr><th>轮次</th><th>耗时</th><th>动作模式 (L/R)</th><th>峰值力 Ax/Lat</th><th>力保护停机</th><th>审计</th><th>Astra 6.3 原始思维链</th></tr></thead>
+                <tbody><tr>
+              <td class="mono">C01</td>
+              <td class="mono">10.7s</td>
+              <td class="mono">hold/pixel_rgbd, hold/pixel_rgbd, hold/cartesian_delta</td>
+              <td class="mono">0.8 / 0.7 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The dark connector body is visible at the end of the yellow lead. Approach it with the right jaws open, center the pads below its top surface, then grasp gently.</td>
+            </tr><tr>
+              <td class="mono">C02</td>
+              <td class="mono">11.2s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">0.8 / 0.8 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right jaws are centered on the connector, but grip current is low. Tighten slightly, lift clear of the tray, then retract for a better view of the dustcap.</td>
+            </tr><tr>
+              <td class="mono">C03</td>
+              <td class="mono">11.5s</td>
+              <td class="mono">cartesian_delta/hold, cartesian_delta/hold</td>
+              <td class="mono">0.9 / 0.9 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right gripper is holding the connector. Approach the estimated dustcap position from the left with the jaws open vertically, keeping the connector stationary.</td>
+            </tr><tr>
+              <td class="mono">C04</td>
+              <td class="mono">12.0s</td>
+              <td class="mono">cartesian_delta/hold, cartesian_delta/hold, cartesian_delta/hold</td>
+              <td class="mono">6.2 / 8.1 N</td>
+              <td><span class="badge warn">lateral</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right hand has a firm grip, and the left jaws are aligned around the dustcap. Close the left jaws, pull straight into the bay to remove the cap, then move it clear to the left.</td>
+            </tr><tr>
+              <td class="mono">C05</td>
+              <td class="mono">10.1s</td>
+              <td class="mono">cartesian_delta/cartesian_delta</td>
+              <td class="mono">7.7 / 9.4 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The left jaws contacted the cap and triggered the lateral stop. Maintain the current grip and separate the hands along Y to remove the cap while limiting side loads.</td>
+            </tr><tr>
+              <td class="mono">C06</td>
+              <td class="mono">13.8s</td>
+              <td class="mono">cartesian_delta/hold, cartesian_delta/hold</td>
+              <td class="mono">0.4 / 1.2 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right gripper has a firm grasp. Continue pulling the dustcap axially, then move the left arm aside to expose the cleaner and rack for alignment.</td>
+            </tr><tr>
+              <td class="mono">C07</td>
+              <td class="mono">8.7s</td>
+              <td class="mono">hold/cartesian_delta</td>
+              <td class="mono">0.5 / 0.8 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right hand maintains a firm grasp, but the arm obscures the cleaner and ports. Move down and right to expose the rack for alignment while keeping the left hand clear.</td>
+            </tr><tr>
+              <td class="mono">C08</td>
+              <td class="mono">13.0s</td>
+              <td class="mono">hold/pixel_rgbd, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">18.5 / 7.8 N</td>
+              <td><span class="badge warn">axial</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right gripper has a firm grasp. Align the ferrule with the blue cleaner, press under force limits, then withdraw.</td>
+            </tr><tr>
+              <td class="mono">C09</td>
+              <td class="mono">10.9s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">22.9 / 10.6 N</td>
+              <td><span class="badge warn">axial</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The insertion stopped with high axial resistance and downward force. Withdraw slightly, lower the connector to relieve the upper-edge contact, then retry gently with the key upright.</td>
+            </tr><tr>
+              <td class="mono">C10</td>
+              <td class="mono">12.1s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">24.5 / 12.6 N</td>
+              <td><span class="badge warn">lateral</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The insertion stopped under high axial and downward force, and the link remains down. Back off, lower slightly to relieve the side load, then retry with force limits. Keep the connector grasped until seating is confirmed.</td>
+            </tr></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+        <div class="card task-card" id="task-dense_harness_swap">
+          <div class="task-head">
+            <div>
+              <h3>Task 3 · High-Density Live Fiber Bundle Parting &amp; Swap</h3>
+              <p class="muted">6 根带电相邻光纤经理线梳遮挡 Port 1 → 左臂柔和拨开线束（0 邻口掉线）→ 右臂拔插光模块</p>
+            </div>
+            <div class="score-pill fail">3/10 · 未通关（真实 R0 基线）</div>
+          </div>
+          <div class="video-wrap">
+              <video controls preload="metadata" playsinline src="dense_harness_swap_pov.mp4"></video>
+              <div class="cap">三路真实机器人原生相机视角（左：固定躯干 head_cam · 中：左腕掌部相机 · 右：右腕掌部相机，含 2D 像素标尺）+ 每步活体思维链、腕部力峰值与沙盒审计标签。</div>
+            </div>
+          <div class="metrics-row">
+            <div class="m-item"><span>最小弯曲半径 Rmin</span><strong class="mono fail-txt">12.85 mm</strong><small>安全线 ≥ 30 / 25 mm</small></div>
+            <div class="m-item"><span>峰值线缆张力 Tmax</span><strong class="mono">8.73 N</strong><small>上限 15 / 12 N</small></div>
+            <div class="m-item"><span>腕部峰值力 Ax / Lat</span><strong class="mono">10.1 / 5.9 N</strong><small>限值 55 / 25 N</small></div>
+            <div class="m-item"><span>邻口 DOM 掉线</span><strong class="mono fail-txt">1</strong><small>0 为零扰动</small></div>
+            <div class="m-item"><span>10 轮 S2 累计推理</span><strong class="mono">131.9 s</strong><small>端到端墙钟 189.8 s</small></div>
+            <div class="m-item"><span>零工具沙盒审计</span><strong class="mono ok-txt">10/10 PASS</strong><small>0 次越界调用</small></div>
+          </div>
+          <div class="ms-wrap"><span class="badge fail">✗ bend radius safe</span><span class="badge ok">✓ tension safe</span><span class="badge ok">✓ wrist safe</span><span class="badge fail">✗ zero neighbor dom drop</span><span class="badge fail">✗ ethtool link up</span><span class="badge ok">✓ rod integrity</span><span class="badge fail">✗ contact control</span><span class="badge fail">✗ bundle parted cleanly</span><span class="badge fail">✗ module extracted</span><span class="badge fail">✗ module reseated</span></div>
+          <div class="diag-box"><strong>ML / 物理根因诊断：</strong>准确识别 Port 1 琥珀告警灯与 DOWN 链路，左臂成功托起 6 根带电线束露出 Port 1，右臂跨位接近目标模块；但左臂夹爪边缘将 1 根带电相邻光纤折弯至 Rmin=12.85 mm（低于 25 mm 保护线），触发 1 次真实邻口 DOM 掉线且未完成拔出复插（3/10）。</div>
+          <details class="code-fold">
+            <summary>展开 10 轮活体闭环决策与思维链（cycles.jsonl 实测原貌）</summary>
+            <div class="tbl-scroll">
+              <table class="data-tbl">
+                <thead><tr><th>轮次</th><th>耗时</th><th>动作模式 (L/R)</th><th>峰值力 Ax/Lat</th><th>力保护停机</th><th>审计</th><th>Astra 6.3 原始思维链</th></tr></thead>
+                <tbody><tr>
+              <td class="mono">C01</td>
+              <td class="mono">10.8s</td>
+              <td class="mono">pixel_rgbd/pixel_rgbd</td>
+              <td class="mono">0.6 / 0.7 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The amber light and first port’s DOWN reading identify the affected module. Approach the bundle with vertically opening left jaws and stage the right hand clear of the module.</td>
+            </tr><tr>
+              <td class="mono">C02</td>
+              <td class="mono">20.1s</td>
+              <td class="mono">pixel_rgbd/hold, cartesian_delta/hold</td>
+              <td class="mono">2.0 / 4.0 N</td>
+              <td><span class="badge warn">lateral</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The bundle still obstructs the module row. Center the open left jaws around the cable stack, then close gently while keeping the right arm stationary.</td>
+            </tr><tr>
+              <td class="mono">C03</td>
+              <td class="mono">11.7s</td>
+              <td class="mono">cartesian_delta/cartesian_delta</td>
+              <td class="mono">2.2 / 3.6 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The left hand encountered upward resistance. Gently raise it to relieve contact and lift the bundle while retracting the right hand for clearance. The amber indicator identifies the affected port.</td>
+            </tr><tr>
+              <td class="mono">C04</td>
+              <td class="mono">13.2s</td>
+              <td class="mono">cartesian_delta/hold, cartesian_delta/hold</td>
+              <td class="mono">0.6 / 1.6 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The amber indicator identifies the affected module. Gently capture and lift the bundle while keeping the right hand clear, then reassess access.</td>
+            </tr><tr>
+              <td class="mono">C05</td>
+              <td class="mono">20.7s</td>
+              <td class="mono">hold/cartesian_delta</td>
+              <td class="mono">0.6 / 1.6 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The bundle is lifted with low force. Hold it steady and shift the right hand sideways to expose the amber module for precise alignment.</td>
+            </tr><tr>
+              <td class="mono">C06</td>
+              <td class="mono">12.1s</td>
+              <td class="mono">cartesian_delta/pixel_rgbd</td>
+              <td class="mono">3.0 / 2.6 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The amber indicator and down link identify the affected module. Gently raise the bundle while positioning the open right gripper in front of the module.</td>
+            </tr><tr>
+              <td class="mono">C07</td>
+              <td class="mono">11.9s</td>
+              <td class="mono">hold/pixel_rgbd, hold/cartesian_delta, hold/cartesian_delta</td>
+              <td class="mono">2.8 / 3.9 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">Keep the live bundle supported. Approach the centered, unlit module with open jaws, then gently squeeze its sides before withdrawal.</td>
+            </tr><tr>
+              <td class="mono">C08</td>
+              <td class="mono">8.3s</td>
+              <td class="mono">hold/cartesian_delta</td>
+              <td class="mono">4.8 / 3.2 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right gripper is engaged. Hold the bundle steady and withdraw slowly along the bay axis, monitoring resistance and neighboring links before reseating.</td>
+            </tr><tr>
+              <td class="mono">C09</td>
+              <td class="mono">11.6s</td>
+              <td class="mono">hold/cartesian_delta</td>
+              <td class="mono">10.2 / 3.6 N</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The right gripper appears to retain the withdrawn module. Maintain bundle clearance and gently advance along the insertion axis, stopping on seating resistance before release and link verification.</td>
+            </tr><tr>
+              <td class="mono">C10</td>
+              <td class="mono">11.7s</td>
+              <td class="mono">hold/cartesian_delta, hold/cartesian_delta, hold/hold</td>
+              <td class="mono">4.6 / 5.9 N</td>
+              <td><span class="badge warn">lateral</span></td>
+              <td><span class="badge ok">0 tools</span></td>
+              <td class="cot-cell">The insertion force suggests seating. Release the right grip and retract straight out while keeping the bundle supported. Both end ports still report DOWN, so link recovery remains unverified.</td>
+            </tr></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+    </section>
+
+    <section id="sec-glossary" class="sec">
+      <h2>05 · 零黑话严谨术语词典（面向 Machine Learning PhD）</h2>
+      <div class="card">
+        <div class="g-grid">
+          <div class="g-item"><strong>Privileged Information（特权信息）</strong>仅仿真器内部可知、真机机器人无法直接读取的隐藏状态（如物体精确 3D 位姿、光纤 33 个内部节点、真实弯曲半径、无传感器的机械卡扣状态）。严格零特权评估要求策略只能消费真实传感器观测 <code>o_k</code>。</div>
+          <div class="g-item"><strong>Domain Randomization（领域随机化）</strong>每回合对机架 3D 位置、线缆初始下垂构型、插头偏角与传感器噪声注入策略未知的随机扰动，确保记忆坐标的开环策略 0% 失效，迫使策略依靠在线感知闭环。</div>
+          <div class="g-item"><strong>SolverVBD（Vertex Block Descent 弹性杆求解器）</strong>NVIDIA Newton 1.9.0 的 GPU/CPU 隐式约束求解器，以 <code>400 Hz</code> 同步求解连续 32 段弹性光纤的拉伸、弯曲、扭转与刚柔摩擦接触，杜绝穿模与“吸附式”假抓取。</div>
+          <div class="g-item"><strong>Hand-Eye Calibration Error（手眼标定误差）</strong>真实机器人相机外参相对运动学基座存在的毫米级安装偏差（本文固定注入 <code>0.8 mm / 0.25°</code>），叠加 <code>1.0 mm</code> 深度噪声，使像素反投影逼近真机 RealSense D405/D435 表现。</div>
+          <div class="g-item"><strong>Proprioception（本体感觉）</strong>机器人内部编码器直接上报的自身状态（关节角、经正运动学 FK 算出的基座系末端位姿、夹爪开度与电机电流），不包含外部环境物体坐标。</div>
+          <div class="g-item"><strong>Guarded Move（力保护柔顺停机）</strong>工业力控机械臂的标准原语：在 <code>400 Hz</code> 伺服循环中监控带噪 6 维腕部力传感，一旦轴向或侧向阻力触及阈值立即中止剩余轨迹，防止蛮力折断光模块或笼壳。</div>
+          <div class="g-item"><strong>DOM（Digital Optical Monitoring，数字光功率监控）</strong>数据中心光模块底层真实硬件遥测（正常 <code>-2.1 dBm</code>，断开 <code>-40.0 dBm</code>）。在 <code>dense_harness_swap</code> 中，一旦邻居带电光纤弯曲半径跌破 <code>25 mm</code> 或过度拉扯即真实掉线。</div>
+          <div class="g-item"><strong>macOS Seatbelt Isolation（内核级沙盒隔离）</strong>通过 <code>/usr/bin/sandbox-exec</code> 在操作系统内核层阻断推理进程及其子进程读取代码仓库，并叠加禁用全部 CLI 工具与 JSONL 事件流审计，构成双保险防作弊墙。</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-links" class="sec">
+          <h2>06 · 复现协议与下阶段研究路线</h2>
+          <div class="card">
+            <p>本页展示的 3 段机器人视角视频与 30 轮决策思维链，均来自单次无修改的端到端零特权闭环评测（<code>seed=17</code>，每任务 10 轮闭环，NVIDIA Newton 1.9.0 <code>SolverVBD</code> 400 Hz 连续弹性杆物理 + Blender 5.3.1 Apple Metal Cycles 实时多相机 RGB-D）。所有 30 次前沿模型推理均通过内核沙盒与事件流零工具审计，未发生任何特权信息泄露。</p>
+            <p class="muted"><strong>下一步研究路线（Stage C 自进化外环）：</strong>基于这份非饱和、经反事实证明 10/10 物理可解的 <code>R0</code> 真实基线（<code>0/3</code> 通关），接入 <code>RawDemo 视频示范 → SkillIR</code> 双入口编译与跨回合外环自进化（<code>R0 → R5</code>），定向攻克夹爪滚转姿态校准、腕部自遮挡主动避让与高密度线束曲率守恒三大真实物理瓶颈。</p>
+          </div>
+        </section>
+
+    <section id="sec-notes" class="sec">
+      <h2>07 · 评审疑问本（支持一键复制 Markdown）</h2>
+      <div class="card">
+        <div class="q-box">
+          <input id="qInput" type="text" placeholder="记录你对零特权评测、失败根因或 Stage C 自进化策略的疑问…">
+          <button id="qAdd" class="btn" type="button">添加</button>
+          <button id="qCopy" class="btn sec-btn" type="button">复制 Markdown</button>
+        </div>
+        <ul id="qList" class="muted"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+(function() {
+  const mem = {};
+  function sGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+  function sSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  const toastEl = document.getElementById('toast');
+  const searchInput = document.getElementById('searchInput');
+  const btnConcise = document.getElementById('btnConcise');
+  const btnFull = document.getElementById('btnFull');
+  const sideNav = document.getElementById('sideNav');
+  const qInput = document.getElementById('qInput');
+  const qAdd = document.getElementById('qAdd');
+  const qCopy = document.getElementById('qCopy');
+  const qList = document.getElementById('qList');
+  const qCount = document.getElementById('qCount');
+  const folds = Array.from(document.querySelectorAll('details.code-fold'));
+  const secs = Array.from(document.querySelectorAll('main > section.sec'));
+  const navLinks = Array.from(sideNav.querySelectorAll('a'));
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  btnConcise.addEventListener('click', () => {
+    btnConcise.classList.add('active'); btnFull.classList.remove('active');
+    folds.forEach(d => d.open = false);
+  });
+  btnFull.addEventListener('click', () => {
+    btnFull.classList.add('active'); btnConcise.classList.remove('active');
+    folds.forEach(d => d.open = true);
+  });
+
+  navLinks.forEach(a => a.addEventListener('click', () => {
+    navLinks.forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+  }));
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    secs.forEach(sec => {
+      const match = !q || sec.textContent.toLowerCase().includes(q);
+      sec.classList.toggle('hidden', !match);
+    });
+  });
+
+  let notes = [];
+  try { notes = JSON.parse(sGet('exp04_v2_zp_notes') || '[]'); } catch (e) { notes = []; }
+  function renderNotes() {
+    qCount.textContent = String(notes.length);
+    qList.innerHTML = notes.length
+      ? notes.map((n, i) => `<li>${n.replace(/</g,'&lt;')} <button data-i="${i}" class="btn sec-btn" style="padding:2px 7px;font-size:11px;margin-left:6px">删</button></li>`).join('')
+      : '<li>暂无记录；输入问题后可一键复制 Markdown 继续讨论。</li>';
+    qList.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => {
+      notes.splice(Number(b.dataset.i), 1);
+      sSet('exp04_v2_zp_notes', JSON.stringify(notes));
+      renderNotes();
+    }));
+  }
+  qAdd.addEventListener('click', () => {
+    const v = qInput.value.trim();
+    if (!v) return;
+    notes.push(v);
+    qInput.value = '';
+    sSet('exp04_v2_zp_notes', JSON.stringify(notes));
+    renderNotes();
+    showToast('已加入疑问本');
+  });
+  qCopy.addEventListener('click', () => {
+    const md = notes.map((n, i) => `${i + 1}. ${n}`).join('\n') || '(无疑问)';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(md).then(() => showToast('已复制 Markdown')).catch(() => showToast('当前沙盒不支持自动剪贴板，请手动复制'));
+    } else {
+      showToast('当前沙盒不支持自动剪贴板');
+    }
+  });
+  renderNotes();
+})();
+</script>
+</body>
+</html>
