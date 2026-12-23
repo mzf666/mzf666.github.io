@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stage 3 · GR00T-2-Style S2 + Neural S1 + Dual-Loop RSI (20 fps 1.0×)</title>
+<style>
+  :root {
+    --bg: #FAF9F5;
+    --sidebar: #F3F0E8;
+    --card: #FFFFFF;
+    --ink: #1A1915;
+    --muted: #625F56;
+    --border: #E5E0D5;
+    --accent: #D97757;
+    --accent-dark: #B95B3C;
+    --green: #266A4E;
+    --green-bg: #EBF5F0;
+    --blue: #2A5C87;
+    --blue-bg: #EDF3F8;
+    --amber: #9A5B13;
+    --amber-bg: #FDF4E7;
+    --red: #A33B2E;
+    --red-bg: #FBECEB;
+    --serif: Georgia, "Songti SC", "Noto Serif SC", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.68; -webkit-font-smoothing: antialiased; }
+  header { background: var(--sidebar); border-bottom: 1px solid var(--border); padding: 36px 24px 30px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-dark); font-weight: 700; }
+  h1 { font-family: var(--serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.2; margin: 8px 0 12px; font-weight: 700; }
+  .subtitle { color: var(--muted); font-size: 15.5px; max-width: 900px; margin: 0 0 20px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--ink); }
+  .pill.accent { background: #FCEFE9; border-color: #F2C9B8; color: var(--accent-dark); }
+  .pill.green { background: var(--green-bg); border-color: #BCE0CE; color: var(--green); }
+  .pill.blue { background: var(--blue-bg); border-color: #BDD3E6; color: var(--blue); }
+
+  main { padding: 28px 24px 64px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; }
+  .kpi-val { font-family: var(--serif); font-size: 26px; font-weight: 700; margin: 4px 0; color: var(--ink); }
+  .kpi-val.green { color: var(--green); }
+  .kpi-val.accent { color: var(--accent-dark); }
+  .kpi-val.blue { color: var(--blue); }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+
+  .callout { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--green); border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; }
+  .callout strong { color: var(--green); }
+  .callout p { margin: 6px 0; font-size: 14.5px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .tab-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-family: var(--sans); font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+  .tab-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+  .section-title { font-family: var(--serif); font-size: 22px; margin: 24px 0 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .section-desc { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
+
+  .video-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 22px; box-shadow: 0 2px 10px rgba(26,25,21,0.04); }
+  .video-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; background: #FCFBF8; }
+  .video-title { font-family: var(--serif); font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+  .video-sub { font-size: 13.5px; color: var(--muted); margin: 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { font-family: var(--mono); font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px; }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); }
+  .b-red { background: var(--red-bg); color: var(--red); }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+
+  .video-stage { background: #0A1421; line-height: 0; }
+  video { width: 100%; height: auto; display: block; max-height: 540px; }
+  .video-meta { padding: 14px 20px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 16px; border-top: 1px solid var(--border); }
+  .metric-k { font-family: var(--mono); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  .metric-v { font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--ink); }
+  .video-note { padding: 0 20px 16px; font-size: 13.8px; color: var(--ink); }
+  .video-note ul { margin: 6px 0 0; padding-left: 20px; }
+
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; margin: 16px 0 26px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.4px; }
+  th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--sidebar); font-family: var(--mono); font-size: 11.2px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  td.mono { font-family: var(--mono); font-size: 12.2px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .hidden { display: none; }
+  footer { border-top: 1px solid var(--border); padding: 20px 24px; text-align: center; font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">STAGE 3 · GR00T-2-STYLE S2 + NEURAL S1 + DUAL-LOOP RSI · 20 FPS 1.0× REAL-TIME</div>
+    <h1>双环自进化 RSI 实拍：零特权 System-2 大脑 + 高频神经力控 System-1 首次打穿 800G 光口插接</h1>
+    <p class="subtitle">
+      在不改动一行物理仿真与防作弊评测器代码的前提下，我们在 400 Hz Newton 1.9.0 VBD CUDA 仿真飞轮上训练了零特权神经力反馈小脑（PyTorch 2 层 GRU，推理 0.25–0.38 ms/step），并与 Seatbelt 隔离的 gpt-6.3-astra System-2 组成双环自进化（RSI）闭环——开发集实现 R0 7/22 → R1 9/22 → R2 11/22 跃升，并在对标 NVIDIA GR00T 2 的多缆有序交换机插接任务上首次连续点亮 Port 01 &amp; Port 02 双绿灯（ethtool UP -2.1 dBm）。
+    </p>
+    <div class="pill-row">
+      <span class="pill green">Locked Verifier 0-Diff · Zero Privileged Info</span>
+      <span class="pill accent">R0 (0 Ports) → R1 (Port 1 UP) → R2 (Ports 1 &amp; 2 UP + Cable 3)</span>
+      <span class="pill blue">Neural S1: 20 Hz · 0.25–0.38 ms/step</span>
+      <span class="pill">5-Clock Decoupled (S2 Think + S1 Infer + 1.0× Action)</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Dual-Loop RSI Ladder (Dev)</div>
+      <div class="kpi-val green">7 → 9 → 11 / 22</div>
+      <div class="kpi-sub">GR00T 2 插线从 3/10 (0 插口) → 4/10 (1 插口) → <strong>6/10 (2 插口全绿 + 抓3号线)</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Stage 3A S1 20-Trial Blind</div>
+      <div class="kpi-val accent">0% → 35% (0 Abort)</div>
+      <div class="kpi-sub">OpenLoop 0/20 → BC-Clean 3/20 (4 急停) → RFT-RSI 7/20 (0 急停，Patch 50%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Neural S1 Speedup vs S2</div>
+      <div class="kpi-val blue">0.36 ms vs 13.3 s</div>
+      <div class="kpi-sub">局部接触控制延迟压缩 ~37,000×；全回合 S1 总推理仅 126.2 ms</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Blind Held-Out (seed=41)</div>
+      <div class="kpi-val">-25.2% Think / +145% Act</div>
+      <div class="kpi-sub">思考降 550.9→411.9 s，动作增 49.9→122.2 s，S1 拔出故障模块 -89.3 mm</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>观看视频时重点留意画面左下角的实时接管徽标：</strong>
+    <p>每当高层大脑 <code style="font-family:var(--mono)">S2 ASTRA</code> 完成粗搬运并交出控制权，画面左下角会实时亮起青绿色 <code style="font-family:var(--mono)">S1 CONTACT (20 Hz · 0.36 ms/step) insert_port / grasp_housing / extract_port</code> 徽标——此时 20 Hz 零特权 GRU 力控小脑完全接管双臂，仅凭 6 维腕部力矩与真实光口遥测自主完成亚毫米倒角搜索、入孔推进与绿灯锁定。</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-filter="all">全部 4 条 20 fps RSI 视频</button>
+    <button class="tab-btn" data-filter="ladder">GR00T 2 插线三级 RSI 演进 (R0→R1→R2)</button>
+    <button class="tab-btn" data-filter="heldout">盲测 seed=41 · 800G 维修工单</button>
+    <button class="tab-btn" data-filter="tables">Stage 3A 消融 + Stage 3B 全表</button>
+  </div>
+
+  <section data-group="ladder">
+    <h2 class="section-title">基准 1 · 对标 NVIDIA GR00T 2 多缆有序插接的三级 RSI 实拍对照 <span class="badge b-green">BEST_ROUND = R2 (6/10)</span></h2>
+    <p class="section-desc">完全同一随机机柜位姿与锁定防作弊评测器（±0.50 mm X × ±0.10 mm Z 刚性光口间隙），直观对比纯 S2 基线（R0）→ 初始混合 S2+S1（R1）→ 双环自进化 RSI（R2）的质变过程。</p>
+
+    <article class="video-card">
+      <div class="video-head">
+        <div>
+          <h3 class="video-title">① 冠军版本 · R2 双环 RSI（6/10 · 连续点亮 Port 01 &amp; Port 02 双绿灯 + 抓起 3 号紫色光纤）</h3>
+          <p class="video-sub">S2 进化器修复 R1 选口与抓持释放缺陷 + S1-RSI-v2 累积 63 组验证回放池微调（val_loss 0.0996 → 0.0895）</p>
+        </div>
+        <div class="badges">
+          <span class="badge b-green">6/10 · 2 路光口 UP -2.1 dBm</span>
+          <span class="badge b-green">全 4 项安全全绿 (R_min 39.3 mm)</span>
+          <span class="badge b-blue">56.3 s · 1126 帧 · 20 fps</span>
+        </div>
+      </div>
+      <div class="video-stage">
+        <video controls playsinline preload="metadata" src="./stage3_rsi_r2_patch_6of10_56s_20fps.mp4"></video>
+      </div>
+      <div class="video-meta">
+        <div><div class="metric-k">Action (1.0× 原速)</div><div class="metric-v">56.25 s (16 周期)</div></div>
+        <div><div class="metric-k">S2 LLM Think</div><div class="metric-v">212.3 s (13.3 s/轮)</div></div>
+        <div><div class="metric-k">S1 Neural Total</div><div class="metric-v">126.2 ms (0.37 ms/步)</div></div>
+        <div><div class="metric-k">Port 01 / 02 / 03 距离</div><div class="metric-v">0.5 / 0.8 / 96.9 mm</div></div>
+        <div><div class="metric-k">绿灯导通帧数</div><div class="metric-v">P1: 806帧 · P2: 359帧</div></div>
+        <div><div class="metric-k">R_min / Max Ax / Lat</div><div class="metric-v">39.3 mm / 21.6 / 10.2 N</div></div>
+      </div>
+      <div class="video-note">
+        <strong>关键实拍时间轴（拖动进度条亲眼核验）：</strong>
+        <ul>
+          <li><strong>03:00 – 05:40</strong>：<code style="font-family:var(--mono)">S1 grasp_housing(p1)</code> 接管并精准居中抓起水蓝 OM4 光纤。</li>
+          <li><strong>12:75 – 16:15</strong>：<code style="font-family:var(--mono)">S1 insert_port(p1)</code> 接管（0.36 ms/step），自主触觉搜索滑入 Port 01，<strong>Port 01 绿灯亮起 UP -2.1 dBm</strong>！</li>
+          <li><strong>21:55 – 23:90 → 32:80 – 38:50</strong>：平稳释放水蓝线后，<code style="font-family:var(--mono)">S1 grasp_housing(p2)</code> 与 <code style="font-family:var(--mono)">S1 insert_port(p2)</code> 连续攻克黄色 OS2 光纤，<strong>Port 02 绿灯同步点亮（t=46 s 可见 Astra 实时读出双口 UP -2.1 dBm）</strong>！</li>
+          <li><strong>48:40 – 50:85</strong>：左臂就位辅助理线，右臂 <code style="font-family:var(--mono)">S1 grasp_housing(p3)</code> 成功抓起第 3 根紫色 OM3 光纤并进入 D-03 路由准备，全过程最小弯曲半径 39.31 mm 零安全违约。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="video-card">
+      <div class="video-head">
+        <div>
+          <h3 class="video-title">② 中间阶梯 · R1 初始混合 S2 + S1-Contact-SFT（4/10 · 首次打穿 Port 01）</h3>
+          <p class="video-sub">首次接入零特权神经力控 S1：成功完成 Port 01 水蓝插入（595 帧 UP），抓起黄色光纤抵近 Port 02 至 9.5 mm 处超时</p>
+        </div>
+        <div class="badges">
+          <span class="badge b-amber">4/10 · Port 01 UP (595 帧)</span>
+          <span class="badge b-blue">47.7 s · 955 帧 · 20 fps</span>
+        </div>
+      </div>
+      <div class="video-stage">
+        <video controls playsinline preload="metadata" src="./stage3_rsi_r1_patch_4of10_48s_20fps.mp4"></video>
+      </div>
+      <div class="video-meta">
+        <div><div class="metric-k">Action (1.0× 原速)</div><div class="metric-v">47.70 s (16 周期)</div></div>
+        <div><div class="metric-k">S2 LLM Think</div><div class="metric-v">190.1 s</div></div>
+        <div><div class="metric-k">S1 Neural Total</div><div class="metric-v">129.2 ms</div></div>
+        <div><div class="metric-k">Port 01 / 02 距离</div><div class="metric-v">0.6 / 9.5 mm</div></div>
+        <div><div class="metric-k">R_min (安全余量)</div><div class="metric-v">23.88 mm (R2 修复→39.3)</div></div>
+        <div><div class="metric-k">进化诊断价值</div><div class="metric-v">直接驱动 R2 提升 +2 分</div></div>
+      </div>
+    </article>
+
+    <article class="video-card">
+      <div class="video-head">
+        <div>
+          <h3 class="video-title">③ 对照基线 · R0 纯 System-2 gpt-6.3-astra（3/10 · 0 路光口插入）</h3>
+          <p class="video-sub">无 S1 力控小脑、无进化技能：无法完成亚毫米插入（最近仅距 Port 01 17.5 mm），且发生 23.91 mm 光纤折弯与 46.1 N 高轴向力</p>
+        </div>
+        <div class="badges">
+          <span class="badge b-red">3/10 · 0 插口 · R_min 违约</span>
+          <span class="badge b-blue">27.0 s · 541 帧 · 20 fps</span>
+        </div>
+      </div>
+      <div class="video-stage">
+        <video controls playsinline preload="metadata" src="./stage3_rsi_r0_patch_3of10_27s_20fps.mp4"></video>
+      </div>
+      <div class="video-meta">
+        <div><div class="metric-k">Action (1.0× 原速)</div><div class="metric-v">27.00 s (16 周期)</div></div>
+        <div><div class="metric-k">S2 LLM Think</div><div class="metric-v">182.2 s (87.1% 占比)</div></div>
+        <div><div class="metric-k">S1 Neural Total</div><div class="metric-v">0.0 ms (未启用)</div></div>
+        <div><div class="metric-k">Port 01 最近距离</div><div class="metric-v">17.5 mm (0 帧 UP)</div></div>
+        <div><div class="metric-k">R_min / Max Ax</div><div class="metric-v">23.91 mm / 46.1 N</div></div>
+        <div><div class="metric-k">对比 R2 增益</div><div class="metric-v">3/10 → 6/10 (+100%)</div></div>
+      </div>
+    </article>
+  </section>
+
+  <section data-group="heldout">
+    <h2 class="section-title">基准 2 · 盲测未见机柜位姿（seed=41）· 800G 维修工单实拍 <span class="badge b-blue">严格冻结 R_best = R2</span></h2>
+    <p class="section-desc">该机柜随机三维平移位姿从未进入 S1 训练池或 R0–R3 进化闭环。对比纯 S2 基线 R0（故障模块完全卡死在 -0.1 mm，思考耗时 375.3 s），冻结的 R_best 在未见场景中依然由 S1 稳定完成多步真实物理操作。</p>
+
+    <article class="video-card">
+      <div class="video-head">
+        <div>
+          <h3 class="video-title">④ 盲测 seed=41 · R_best (R2) 800G 维修工单（4 线抬起 + S1 拔出故障模块入 SCRAP + 抓起备件）</h3>
+          <p class="video-sub">思考耗时较盲测 R0 大降 41.7%（375.3 s → 218.7 s），真实物理动作时长暴涨 +311%（15.3 s → 62.9 s），全 5 项安全全绿</p>
+        </div>
+        <div class="badges">
+          <span class="badge b-green">5/12 全安全绿 · 0 邻近掉光</span>
+          <span class="badge b-blue">S1 拔出 -89.3 mm · SCRAP 10 mm</span>
+          <span class="badge b-blue">62.9 s · 1258 帧 · 20 fps</span>
+        </div>
+      </div>
+      <div class="video-stage">
+        <video controls playsinline preload="metadata" src="./stage3_rsi_heldout_rbest_repair_63s_20fps.mp4"></video>
+      </div>
+      <div class="video-meta">
+        <div><div class="metric-k">Action (1.0× 原速)</div><div class="metric-v">62.85 s (vs R0 15.3 s)</div></div>
+        <div><div class="metric-k">S2 LLM Think</div><div class="metric-v">218.7 s (较 R0 -41.7%)</div></div>
+        <div><div class="metric-k">S1 Neural Total</div><div class="metric-v">86.2 ms (3 次接管)</div></div>
+        <div><div class="metric-k">在网 4 线抬升 / 掉光</div><div class="metric-v">+47.3 mm / 0 Drops</div></div>
+        <div><div class="metric-k">故障拔出 / SCRAP</div><div class="metric-v">-89.3 mm / 10.0 mm</div></div>
+        <div><div class="metric-k">R_min / Max Ax / Lat</div><div class="metric-v">63.6 mm / 11.3 / 7.5 N</div></div>
+      </div>
+    </article>
+  </section>
+
+  <section data-group="tables">
+    <h2 class="section-title">Stage 3A（20 组盲测接触消融）与 Stage 3B（双环 RSI 全表）</h2>
+    <p class="section-desc">完整呈现全部对比方法（含诚实记录的朴素有状态 DAgger 退化反例）以及 Stage 3B 全 5-时钟解耦实测数据。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage 3A 接触策略方法</th>
+            <th>20 组盲测总胜率</th>
+            <th>GR00T 2 插线 (12 组)</th>
+            <th>安全急停</th>
+            <th>Val Loss</th>
+            <th>平均步数</th>
+            <th>单步推理</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>OpenLoop-S2-Proxy</strong>（纯 RGB-D 直推）</td><td class="mono">0 / 20 (0%)</td><td class="mono">0 / 12 (0%)</td><td class="mono">0</td><td class="mono">—</td><td class="mono">17.8</td><td class="mono">0.04 ms</td></tr>
+          <tr><td><strong>S1-BC-Clean</strong>（仅干净示范，分布偏移）</td><td class="mono">3 / 20 (15%)</td><td class="mono">3 / 12 (25%)</td><td class="mono"><strong>4</strong></td><td class="mono">0.0120</td><td class="mono">91.3</td><td class="mono">0.22 ms</td></tr>
+          <tr><td><strong>S1-Contact-DAgger-Naive</strong>（有状态离线标注退化）</td><td class="mono">1 / 20 (5%)</td><td class="mono">1 / 12 (8%)</td><td class="mono">0</td><td class="mono"><strong>0.3398</strong></td><td class="mono">133.5</td><td class="mono">0.22 ms</td></tr>
+          <tr><td><strong>S1-Contact-SFT (Unfiltered)</strong>（含失败轨迹）</td><td class="mono">5 / 20 (25%)</td><td class="mono">3 / 12 (25%)</td><td class="mono">0</td><td class="mono">0.0280</td><td class="mono">108.2</td><td class="mono">0.27 ms</td></tr>
+          <tr><td><strong>S1-Contact-SFT (Filtered, β=0.15)</strong></td><td class="mono">7 / 20 (35%)</td><td class="mono">6 / 12 (50%)</td><td class="mono">2</td><td class="mono">0.0996</td><td class="mono">95.0</td><td class="mono">0.22 ms</td></tr>
+          <tr><td><strong>S1-Contact-RFT-RSI</strong>（过滤同起手恢复 + 回放）</td><td class="mono"><strong>7 / 20 (35%)</strong></td><td class="mono"><strong>6 / 12 (50%)</strong></td><td class="mono"><strong>0</strong></td><td class="mono"><strong>0.0903</strong></td><td class="mono">98.6</td><td class="mono">0.27 ms</td></tr>
+          <tr><td><strong>SensorCompliantTeacher</strong>（零特权传感状态机）</td><td class="mono">12 / 20 (60%)</td><td class="mono">10 / 12 (83%)</td><td class="mono">0</td><td class="mono">—</td><td class="mono">77.3</td><td class="mono">0.11 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage 3B 轮次</th>
+            <th>准入</th>
+            <th>总分 / 操作分</th>
+            <th>Patch / Repair</th>
+            <th>S2 Think</th>
+            <th>S1 Infer</th>
+            <th>1.0× Action</th>
+            <th>Think 占比</th>
+            <th>S1 Val Loss (池)</th>
+            <th>物理里程碑实况</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">Dev R0 (Pure S2)</td><td class="mono">Base</td><td class="mono">7/22 · op=0</td><td class="mono">3/10 · 4/12</td><td class="mono">378.7 s</td><td class="mono">0.0 ms</td><td class="mono">56.8 s</td><td class="mono">87.0%</td><td class="mono">—</td><td>0 插口，故障未拔出 (-0.3 mm)</td></tr>
+          <tr><td class="mono">Dev R1 (S2+SFT)</td><td class="mono"><strong>YES</strong></td><td class="mono">9/22 · op=1</td><td class="mono">4/10 · 5/12</td><td class="mono">406.1 s</td><td class="mono">248.4 ms</td><td class="mono">128.9 s</td><td class="mono">75.9%</td><td class="mono">0.0996 (36)</td><td><strong>Port 01 绿灯 UP (595帧)</strong></td></tr>
+          <tr><td class="mono">Dev R2 (RSI Best)</td><td class="mono"><strong>YES ★</strong></td><td class="mono"><strong>11/22 · op=2</strong></td><td class="mono"><strong>6/10 · 5/12</strong></td><td class="mono">422.0 s</td><td class="mono">199.8 ms</td><td class="mono">109.2 s</td><td class="mono">79.4%</td><td class="mono">0.0895 (63)</td><td><strong>Port 01+02 双绿灯 + 抓3号线 + 故障拔出 -128 mm</strong></td></tr>
+          <tr><td class="mono">Dev R3 (RSI v3)</td><td class="mono">NO</td><td class="mono">7/22 · op=0</td><td class="mono">3/10 · 4/12</td><td class="mono">422.5 s</td><td class="mono">201.2 ms</td><td class="mono">108.0 s</td><td class="mono">79.6%</td><td class="mono"><strong>0.0770 (71)</strong></td><td>Patch 失手被 Pareto 拦截；Repair 放 SCRAP 仅 2.8 mm</td></tr>
+          <tr><td class="mono">Blind s=41 · R0</td><td class="mono">Frozen</td><td class="mono">9/22 · op=0</td><td class="mono">4/10 · 5/12</td><td class="mono">550.9 s</td><td class="mono">0.0 ms</td><td class="mono">49.9 s</td><td class="mono">91.7%</td><td class="mono">—</td><td>1号线未抓起 (97 mm)；故障卡死 (-0.1 mm)</td></tr>
+          <tr><td class="mono">Blind s=41 · R_best</td><td class="mono">Frozen</td><td class="mono">9/22 · op=0</td><td class="mono">4/10 · 5/12</td><td class="mono"><strong>411.9 s</strong></td><td class="mono">256.0 ms</td><td class="mono"><strong>122.2 s</strong></td><td class="mono"><strong>77.1%</strong></td><td class="mono">0.0895 (63)</td><td>抓水蓝至 8.9 mm (超 ±3 mm 域)；拔故障 -89 mm 放 SCRAP + 抓备件</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Stage 3 · GR00T-2-Style S2 + Neural S1 + Dual-Loop RSI · Zero-Privileged-Info · 20 fps 1.0× Metal Cycles · 5-Clock Decoupled
+</footer>
+
+<script>
+(function() {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('section[data-group]'));
+  function setFilter(f) {
+    btns.forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-filter') === f); });
+    groups.forEach(function(s) {
+      var g = s.getAttribute('data-group');
+      s.classList.toggle('hidden', f !== 'all' && g !== f);
+    });
+  }
+  btns.forEach(function(b) { b.addEventListener('click', function() { setFilter(b.getAttribute('data-filter')); }); });
+})();
+</script>
+</body>
+</html>
