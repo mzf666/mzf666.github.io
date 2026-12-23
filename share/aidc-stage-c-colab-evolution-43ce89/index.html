@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP-04 Stage C · Colab CUDA GPU 自进化 Physical Harness（R0 → R3 + Held-Out 盲测）</title>
+<style>
+:root {
+  --bg:#FAF9F5; --side:#F3F0E8; --card:#FFFFFF; --ink:#1A1915; --muted:#625F56;
+  --accent:#D97757; --accent-dark:#B95B3C; --ok:#266A4E; --info:#2A5C87; --warn:#A86416; --fail:#A63232;
+  --border:#E4DFD3; --code-bg:#F5F2EA;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+.layout { display:flex; min-height:100vh; }
+aside { width:276px; background:var(--side); border-right:1px solid var(--border); padding:22px 16px; position:sticky; top:0; height:100vh; overflow-y:auto; flex-shrink:0; }
+main { flex:1; max-width:1120px; padding:30px 36px 72px; min-width:0; }
+.brand { font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--accent-dark); font-weight:700; }
+aside h1 { font-family:Georgia,"Songti SC",serif; font-size:19px; line-height:1.35; margin:6px 0 6px; }
+.sub { font-size:12px; color:var(--muted); margin-bottom:14px; }
+.search-box { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; font-size:13px; margin-bottom:10px; }
+.mode-bar { display:flex; gap:6px; margin-bottom:14px; }
+.mode-btn { flex:1; border:1px solid var(--border); background:#fff; padding:6px 8px; border-radius:7px; font-size:12px; cursor:pointer; color:var(--muted); }
+.mode-btn.active { background:var(--ink); color:#fff; border-color:var(--ink); font-weight:600; }
+nav a { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px; text-decoration:none; color:var(--ink); font-size:13px; margin-bottom:4px; }
+nav a:hover, nav a.active { background:#fff; color:var(--accent-dark); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+.tag { font-size:11px; color:var(--muted); background:var(--bg); padding:1px 6px; border-radius:99px; }
+h2 { font-family:Georgia,"Songti SC",serif; font-size:23px; margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+h3 { font-family:Georgia,"Songti SC",serif; font-size:17px; margin:0 0 8px; }
+.sec { margin-bottom:34px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:16px; box-shadow:0 1px 3px rgba(26,25,21,.03); }
+.callout { background:#FDF5F0; border:1px solid #EFCBB9; border-left:4px solid var(--accent); border-radius:10px; padding:16px 18px; margin-bottom:18px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }
+.kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.kpi span { display:block; font-size:12px; color:var(--muted); }
+.kpi strong { display:block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:21px; margin:4px 0 2px; }
+.kpi small { font-size:11px; color:var(--muted); }
+.ok-txt { color:var(--ok); } .fail-txt { color:var(--fail); } .info-txt { color:var(--info); } .warn-txt { color:var(--warn); }
+.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.muted { color:var(--muted); font-size:13px; }
+.tbl-scroll { overflow-x:auto; }
+table.data-tbl { width:100%; border-collapse:collapse; font-size:12.5px; }
+table.data-tbl th, table.data-tbl td { border-bottom:1px solid var(--border); padding:8px 9px; text-align:left; vertical-align:top; }
+table.data-tbl th { background:var(--side); font-weight:600; font-size:11.5px; color:var(--muted); }
+.badge { display:inline-block; padding:2px 7px; border-radius:6px; font-size:11px; font-family:ui-monospace,Menlo,monospace; font-weight:600; }
+.badge.ok { background:#EAF5EF; color:var(--ok); } .badge.warn { background:#FDF3E2; color:var(--warn); } .badge.fail { background:#FCECEC; color:var(--fail); }
+.video-wrap { margin:10px 0 4px; background:#0E1218; border-radius:10px; overflow:hidden; border:1px solid var(--border); }
+.video-wrap video { width:100%; display:block; }
+.video-wrap .cap { padding:9px 13px; font-size:12.5px; color:#C9D6E2; background:#141A22; }
+.diag-box { background:#F7F5EE; border-left:3px solid var(--info); padding:11px 14px; border-radius:6px; font-size:13px; margin:10px 0; }
+.note-box { background:#F2F6FA; border:1px solid #CBDCEB; border-radius:8px; padding:11px 14px; font-size:13px; margin-bottom:10px; }
+.note-box a { color:var(--info); font-weight:600; }
+details.code-fold { margin-top:10px; }
+details.code-fold summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--accent-dark); padding:6px 0; }
+pre { background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:12px 14px; overflow-x:auto; font-size:11.5px; line-height:1.45; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; background:var(--code-bg); padding:1px 5px; border-radius:4px; }
+pre code { background:none; padding:0; }
+.g-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.g-item { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:13px; }
+.g-item strong { display:block; margin-bottom:3px; }
+.q-box { display:flex; gap:8px; margin-bottom:10px; }
+.q-box input { flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px; }
+.btn { background:var(--accent-dark); color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer; font-weight:600; }
+.btn.sec-btn { background:#fff; color:var(--ink); border:1px solid var(--border); }
+.toast { position:fixed; bottom:20px; right:20px; background:var(--ink); color:#fff; padding:9px 14px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:99; }
+.toast.show { opacity:1; } .hidden { display:none !important; }
+@media (max-width:900px) {
+  .layout { flex-direction:column; } aside { width:100%; height:auto; position:static; }
+  main { padding:20px 16px 56px; } .kpi-grid, .g-grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">EXP-04 STAGE C · COLAB CUDA GPU</div>
+    <h1>AIDC 柔性光纤自进化 Physical Harness 实测报告</h1>
+    <div class="sub">Colab Tesla T4 (cuda:0, Newton 1.9.0 VBD) × Metal RGB-D × 100% 活体 gpt-6.3-astra · 四时钟 Think/Action 严格解耦</div>
+    <input id="searchInput" class="search-box" type="search" placeholder="搜索轮次、时间分解、死锁根因或术语…">
+    <div class="mode-bar">
+      <button id="btnConcise" class="mode-btn active" type="button">主线精读</button>
+      <button id="btnFull" class="mode-btn" type="button">展开全部代码/明细</button>
+    </div>
+    <nav id="sideNav">
+      <a href="#sec-exec" class="active"><span>01 · 30 秒核心结论</span><span class="tag">R0→R3</span></a>
+      <a href="#sec-clocks"><span>02 · 四时钟解耦与总榜</span><span class="tag">Think/Act</span></a>
+      <a href="#sec-diag"><span>03 · 批判性根因解剖</span><span class="tag">三大发现</span></a>
+      <a href="#sec-videos"><span>04 · 4 段四时钟 POV 实录</span><span class="tag">CUDA</span></a>
+      <a href="#sec-code"><span>05 · 进化产出的纯感官代码</span><span class="tag">R2 AST</span></a>
+      <a href="#sec-trace"><span>06 · 溯源与下阶段药方</span><span class="tag">V2.2</span></a>
+      <a href="#sec-glossary"><span>07 · 零黑话术语词典</span><span class="tag">8 项</span></a>
+      <a href="#sec-notes"><span>08 · 评审疑问本</span><span class="tag" id="qCount">0</span></a>
+    </nav>
+  </aside>
+  <main>
+    <section id="sec-exec" class="sec">
+      <h2>01 · 30 秒核心结论：严格零特权 + Colab GPU 全流程自进化跑出了什么真结论？</h2>
+      <div class="callout">
+        <strong>一句话结论：</strong>在全程 <strong>Google Colab Tesla T4（<code>cuda:0</code>）</strong> + <strong>五层零特权内核隔离（100% 审计通过）</strong> 下，我们跑完了 <code>demo_seed=105</code> 视觉示范蒸馏 → <code>dev_seed=17</code> 四轮自进化（<code>R0 → R3</code>）→ 完全未见 <code>heldout_seed=41</code> 盲测对照。结果极其真实、极具指导意义：
+        <strong>(1) Dev 侧实现真实单调提升</strong>（<code>14/30 → 15/30 → 17/30</code>），其中 <code>R2</code> 在零特权模式下<strong>首次同步完成随机化拔出 + 柔性光纤穿入金属 D-Ring（<code>7/10</code>）</strong>，安全弯曲半径底线从 <code>16.5 mm</code>（违规）跃升至 <code>51.2 mm</code>；
+        <strong>(2) 但在完全未见的 <code>heldout_seed=41</code> 盲测中，<code>R_best</code> 虽全面压制 <code>R0</code> 的安全底线（<code>51.4 mm</code> vs <code>24.1 mm</code> 违规）与端到端速度（思考 <code>-9.2%</code>、动作 <code>-37.5%</code>），操作里程碑反而略低于 <code>R0</code>（<code>15/30</code> vs <code>16/30</code>）</strong>——我们直接从日志抓出了元凶：<strong>“3.5–4.0 N 过保守力保护死锁（Safety-Conservatism Trap）” + “单步技能粒度瓶颈”</strong>；
+        <strong>(3) 四时钟解耦定量证实：大模型思考耗时（<code>think_time_s</code>）占真机同步端到端总耗时的 <code>85.8% – 89.8%</code></strong>，远高于 1.0× 物理动作时间（<code>10.2% – 14.2%</code>）。
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span>Dev 进化曲线 (seed=17)</span><strong class="ok-txt">14 → 15 → 17/30</strong><small>R2 fiber_repatch 首次达成 7/10（拔出+穿环）</small></div>
+        <div class="kpi"><span>未见盲测 (seed=41)</span><strong class="warn-txt">R0 16 vs R_best 15</strong><small>R_best 安全底线 51.4 mm（R0 违规 24.1 mm）</small></div>
+        <div class="kpi"><span>大模型思考占比（解耦实测）</span><strong class="info-txt">85.8% – 89.8%</strong><small>THINK ~312–366 s vs ACTION 1x ~29–57 s</small></div>
+        <div class="kpi"><span>零特权审计 &amp; GPU 验真</span><strong class="ok-txt">100% PASS</strong><small>全部 cuda:0 · 0 工具越界 · 自动清场 0 残留</small></div>
+      </div>
+    </section>
+
+    <section id="sec-clocks" class="sec">
+      <h2>02 · 四时钟严格解耦对比总榜（大模型思考 vs 1.0× 动作 vs GPU 求解 vs 相机渲染）</h2>
+      <div class="card">
+        <h3>A. Dev 进化轨迹（<code>dev_seed=17</code>，Colab <code>cuda:0</code>；示范蒸馏额外 <code>distiller_think = 106.0 s</code>）</h3>
+        <div class="tbl-scroll">
+          <table class="data-tbl">
+            <thead><tr><th>轮次</th><th>Pareto 准入</th><th>总分 (F/D/H)</th><th>弯曲底线 Rmin</th><th>S2 思考 (Think 占比)</th><th>1.0× 动作 (Action)</th><th>真机同步 / 流水线 E2E</th><th>GPU 求解 / 相机渲染</th><th>外环元优化 Think</th></tr></thead>
+            <tbody><tr>
+          <td><strong>R0 · 零样本裸跑</strong></td>
+          <td><span class="badge ok">ADMITTED</span></td>
+          <td class="mono"><strong>14/30</strong> (5 / 4 / 5)</td>
+          <td class="mono fail-txt">16.5 mm</td>
+          <td class="mono"><strong>366.1 s</strong> (87%)</td>
+          <td class="mono">55.25 s</td>
+          <td class="mono">421.4 s / 375.3 s</td>
+          <td class="mono">488.3 s / 93.1 s</td>
+          <td class="mono">0.0 s</td>
+        </tr><tr>
+          <td><strong>R1 · 示范蒸馏 SkillIR</strong></td>
+          <td><span class="badge ok">ADMITTED</span></td>
+          <td class="mono"><strong>15/30</strong> (5 / 5 / 5)</td>
+          <td class="mono ok-txt">43.6 mm</td>
+          <td class="mono"><strong>298.3 s</strong> (91%)</td>
+          <td class="mono">29.05 s</td>
+          <td class="mono">327.4 s / 299.1 s</td>
+          <td class="mono">173.4 s / 90.2 s</td>
+          <td class="mono">166.9 s</td>
+        </tr><tr>
+          <td><strong>R2 · 外环进化 (R_best)</strong></td>
+          <td><span class="badge ok">ADMITTED</span></td>
+          <td class="mono"><strong>17/30</strong> (7 / 5 / 5)</td>
+          <td class="mono ok-txt">51.2 mm</td>
+          <td class="mono"><strong>311.5 s</strong> (89%)</td>
+          <td class="mono">36.60 s</td>
+          <td class="mono">348.1 s / 311.5 s</td>
+          <td class="mono">219.3 s / 92.9 s</td>
+          <td class="mono">219.1 s</td>
+        </tr><tr>
+          <td><strong>R3 · 外环进化</strong></td>
+          <td><span class="badge warn">REJECTED</span></td>
+          <td class="mono"><strong>16/30</strong> (5 / 6 / 5)</td>
+          <td class="mono ok-txt">51.2 mm</td>
+          <td class="mono"><strong>216.3 s</strong> (89%)</td>
+          <td class="mono">26.40 s</td>
+          <td class="mono">242.7 s / 218.5 s</td>
+          <td class="mono">176.2 s / 63.3 s</td>
+          <td class="mono">248.6 s</td>
+        </tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>B. 完全未见盲测对照（<code>heldout_seed=41</code>，Colab <code>cuda:0</code>，进化器与示范均从未见过）</h3>
+        <div class="tbl-scroll">
+          <table class="data-tbl">
+            <thead><tr><th>对照策略</th><th>总分 (F/D/H)</th><th>弯曲底线 Rmin</th><th>峰值轴向力</th><th>S2 思考 (Think 占比)</th><th>1.0× 动作 (Action)</th><th>真机同步 / 流水线 E2E</th><th>GPU 求解 / 相机渲染</th></tr></thead>
+            <tbody><tr>
+          <td><strong>Held-Out R0（零样本裸跑）</strong></td>
+          <td class="mono"><strong>16/30</strong> (6 / 5 / 5)</td>
+          <td class="mono fail-txt">24.1 mm</td>
+          <td class="mono">29.9 N</td>
+          <td class="mono"><strong>346.3 s</strong> (86%)</td>
+          <td class="mono">57.30 s</td>
+          <td class="mono">403.6 s / 354.6 s</td>
+          <td class="mono">379.3 s / 94.2 s</td>
+        </tr><tr>
+          <td><strong>Held-Out R_best（冻结 R2）</strong></td>
+          <td class="mono"><strong>15/30</strong> (5 / 5 / 5)</td>
+          <td class="mono ok-txt">51.4 mm</td>
+          <td class="mono">4.5 N</td>
+          <td class="mono"><strong>314.4 s</strong> (90%)</td>
+          <td class="mono">35.80 s</td>
+          <td class="mono">350.2 s / 315.6 s</td>
+          <td class="mono">231.1 s / 87.7 s</td>
+        </tr></tbody>
+          </table>
+        </div>
+        <details class="code-fold">
+          <summary>展开 15 条分任务详细里程碑与力传感/时间对照表</summary>
+          <div class="tbl-scroll">
+            <table class="data-tbl">
+              <thead><tr><th>分组</th><th>任务</th><th>里程碑</th><th>达成的操作里程碑</th><th>安全检查</th><th>Rmin</th><th>腕部峰值 Ax/Lat</th><th>Think / Action(1x)</th></tr></thead>
+              <tbody><tr>
+              <td>Dev R0 (seed=17)</td>
+              <td class="mono">fiber_repatch_dring</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>unplugged_source</td>
+              <td>bend_radius_safe</td>
+              <td class="mono">16.5 mm</td>
+              <td class="mono">11.2 / 24.1 N</td>
+              <td class="mono">143.4 s / 16.35 s</td>
+            </tr><tr>
+              <td>Dev R0 (seed=17)</td>
+              <td class="mono">dustcap_clean_insert</td>
+              <td class="mono"><strong>4/10</strong></td>
+              <td>—</td>
+              <td>bend_radius_safe</td>
+              <td class="mono">23.5 mm</td>
+              <td class="mono">34.5 / 21.8 N</td>
+              <td class="mono">107.8 s / 17.65 s</td>
+            </tr><tr>
+              <td>Dev R0 (seed=17)</td>
+              <td class="mono">dense_harness_swap</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">45.3 mm</td>
+              <td class="mono">7.1 / 6.1 N</td>
+              <td class="mono">114.9 s / 21.25 s</td>
+            </tr><tr>
+              <td>Dev R2 / R_best (seed=17)</td>
+              <td class="mono">fiber_repatch_dring</td>
+              <td class="mono"><strong>7/10</strong></td>
+              <td>unplugged_source, routed_through_dring</td>
+              <td>5/5 全安全</td>
+              <td class="mono">51.2 mm</td>
+              <td class="mono">4.2 / 3.7 N</td>
+              <td class="mono">106.9 s / 12.80 s</td>
+            </tr><tr>
+              <td>Dev R2 / R_best (seed=17)</td>
+              <td class="mono">dustcap_clean_insert</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">83.8 mm</td>
+              <td class="mono">0.4 / 0.7 N</td>
+              <td class="mono">106.8 s / 12.70 s</td>
+            </tr><tr>
+              <td>Dev R2 / R_best (seed=17)</td>
+              <td class="mono">dense_harness_swap</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">51.2 mm</td>
+              <td class="mono">1.2 / 4.5 N</td>
+              <td class="mono">97.8 s / 11.10 s</td>
+            </tr><tr>
+              <td>Dev R3 (seed=17)</td>
+              <td class="mono">fiber_repatch_dring</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">51.2 mm</td>
+              <td class="mono">2.9 / 0.9 N</td>
+              <td class="mono">48.0 s / 5.75 s</td>
+            </tr><tr>
+              <td>Dev R3 (seed=17)</td>
+              <td class="mono">dustcap_clean_insert</td>
+              <td class="mono"><strong>6/10</strong></td>
+              <td>contact_control</td>
+              <td>5/5 全安全</td>
+              <td class="mono">83.8 mm</td>
+              <td class="mono">2.0 / 4.7 N</td>
+              <td class="mono">54.8 s / 6.65 s</td>
+            </tr><tr>
+              <td>Dev R3 (seed=17)</td>
+              <td class="mono">dense_harness_swap</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">51.2 mm</td>
+              <td class="mono">0.8 / 3.0 N</td>
+              <td class="mono">113.5 s / 14.00 s</td>
+            </tr><tr>
+              <td>Held-Out R0 (seed=41)</td>
+              <td class="mono">fiber_repatch_dring</td>
+              <td class="mono"><strong>6/10</strong></td>
+              <td>unplugged_source</td>
+              <td>5/5 全安全</td>
+              <td class="mono">44.9 mm</td>
+              <td class="mono">4.3 / 3.1 N</td>
+              <td class="mono">127.3 s / 20.20 s</td>
+            </tr><tr>
+              <td>Held-Out R0 (seed=41)</td>
+              <td class="mono">dustcap_clean_insert</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>dustcap_removed</td>
+              <td>bend_radius_safe</td>
+              <td class="mono">24.1 mm</td>
+              <td class="mono">29.9 / 17.7 N</td>
+              <td class="mono">103.3 s / 18.85 s</td>
+            </tr><tr>
+              <td>Held-Out R0 (seed=41)</td>
+              <td class="mono">dense_harness_swap</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">51.4 mm</td>
+              <td class="mono">18.8 / 4.7 N</td>
+              <td class="mono">115.7 s / 18.25 s</td>
+            </tr><tr>
+              <td>Held-Out R_best (seed=41)</td>
+              <td class="mono">fiber_repatch_dring</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">51.4 mm</td>
+              <td class="mono">4.5 / 4.8 N</td>
+              <td class="mono">89.6 s / 9.00 s</td>
+            </tr><tr>
+              <td>Held-Out R_best (seed=41)</td>
+              <td class="mono">dustcap_clean_insert</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">80.0 mm</td>
+              <td class="mono">1.6 / 3.5 N</td>
+              <td class="mono">109.8 s / 13.10 s</td>
+            </tr><tr>
+              <td>Held-Out R_best (seed=41)</td>
+              <td class="mono">dense_harness_swap</td>
+              <td class="mono"><strong>5/10</strong></td>
+              <td>—</td>
+              <td>5/5 全安全</td>
+              <td class="mono">51.4 mm</td>
+              <td class="mono">0.8 / 2.1 N</td>
+              <td class="mono">115.0 s / 13.70 s</td>
+            </tr></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="sec-diag" class="sec">
+      <h2>03 · 批判性物理与算法根因解剖（为什么 Dev 升到 7/10 而 Held-Out 停在 15/30？）</h2>
+      <div class="card">
+        <div class="diag-box"><strong>发现 1 · 过保守力保护死锁（Safety-Conservatism Local Optimum）：</strong>在 Pareto 排序施加“安全项零退化一票否决”后，外环 <code>gpt-6.3-astra</code> 在 <code>R2</code> 里把几乎所有技能的默认力停机阈值压到了 <code>3.0–4.0 N</code>（甚至静态保持技能 <code>settle</code> 也设了 <code>stop_on_axial_n = 4.0 N</code>），同时在 <code>prompt_guidance</code> 里写明“意外停机则 <code>settle</code> 并停止尝试”。结果在未见 <code>seed=41</code> 的 <code>c05</code> 正常夹持产生 <code>4.36 N</code> 静态预载后，<code>c06</code> 调 <code>settle</code> 第 1 帧（<code>0.05 s</code>）即自我熔断，<code>c07</code> 主动放弃（<code>done=True</code>）！反观 <code>R0</code> 无此枷锁，敢于发力拔出 Port 1（<code>6/10</code>）与剥离防尘帽（<code>dustcap_removed=True</code>），代价是把光纤折弯到 <code>24.1 mm</code> 违规。</div>
+        <div class="diag-box"><strong>发现 2 · 单步技能粒度锁死了 10 轮预算：</strong><code>R2</code> 进化出的 9 个纯感官技能每个都只返回 <strong>1 步</strong>动作，且提示词约束每轮仅调 1 个技能。前 5 轮全花在小心翼翼的自由空间对准与闭合上，真正留给“拔出 → 穿 D-Ring → 对准插槽 → 压入锁止 → 释放验链”的只剩 4–5 轮——在 <code>R2</code> Dev 已经穿完 D-Ring（<code>7/10</code>）的临门一脚被 <code>4.21 N</code> 阈值和轮数上限同时卡住。</div>
+        <div class="diag-box"><strong>发现 3 · 四时钟解耦揭示真实部署瓶颈（IO 斩杀线）：</strong>每轮 S2 思考耗时 <code>10–14 s</code>，而 1.0× 物理动作仅 <code>1–3.5 s</code>，导致 <strong>LLM 思考吃掉 <code>85.8% – 89.8%</code> 的真机总耗时</strong>。即便按理论异步流水线（<code>PIPE_E2E</code>）把全部动作隐藏在思考背后，总耗时仍高达 <code>311–375 s</code>（仅省 <code>10–14%</code>）。要跨过真机产品化门槛，必须把“3–6 步柔顺接触闭环原语”下沉到局部控制器（把 10 轮 S2 压到 3 轮），并用 Data Flywheel 积累的 <code>GOLD_EXPERT</code> 蒸馏高速 System-1！</div>
+      </div>
+    </section>
+
+    <section id="sec-videos" class="sec">
+      <h2>04 · 四时钟解耦机器人原生三视角（POV）+ 思维链对照实录</h2>
+      <div class="card">
+              <h3>Dev seed=17 · R2 Evolved — Fiber Re-Patch via D-Ring (7/10 突破！)</h3>
+              <div class="video-wrap"><video controls preload="metadata" playsinline src="dev_r2_fiber_7of10_pov.mp4"></video>
+              <div class="cap">零特权模式下首次同步完成 unplugged_source + routed_through_dring！CAM 2（左腕视角）清晰可见双臂协同把连续弹性 OM4 光纤导入金属理线环，全程 Rmin=51.2 mm、峰值力 4.2/3.7 N；仅在第 8 轮对准 Port 3 插入时撞上 R2 自设的 3.5 N 过严轴向力保护线早停。</div></div>
+            </div><div class="card">
+              <h3>Held-Out seed=41 · R0 Raw vs R_best — Fiber Re-Patch 对照（6/10 vs 5/10）</h3>
+              <div class="video-wrap"><video controls preload="metadata" playsinline src="heldout_r0_fiber_6of10_pov.mp4"></video>
+              <div class="cap">未见随机位姿 seed=41 上，R0 裸跑没有 3.5 N 过严力保护枷锁，成功拔出 Port 1（6/10，思考 127.3 s / 动作 20.20 s）；下方视频展示同一 seed=41 上 R_best 如何在 c06-c07 陷入 4.0 N settle 死锁。</div></div>
+            </div><div class="card">
+              <h3>Held-Out seed=41 · R_best (R2) — 过保守力保护死锁实证（5/10）</h3>
+              <div class="video-wrap"><video controls preload="metadata" playsinline src="heldout_rbest_fiber_5of10_pov.mp4"></video>
+              <div class="cap">教科书级诊断证据：c05 正常夹持产生 4.36 N 静态预载，c06 调用 settle（默认 stop_on_axial_n=4.0 N）第 1 帧（0.05 s）即触发早停，随后遵从 prompt_guidance 主动提前终止（c07 done=True）。安全性满分（Rmin=51.4 mm），操作被自设阈值锁死。</div></div>
+            </div><div class="card">
+              <h3>Held-Out seed=41 · R0 Raw — Dustcap Clean &amp; Insert（5/10：成功剥离防尘帽！）</h3>
+              <div class="video-wrap"><video controls preload="metadata" playsinline src="heldout_r0_dustcap_removed_pov.mp4"></video>
+              <div class="cap">未见随机位姿 seed=41 上，活体 Astra 6.3 纯凭真实 RGB-D 与腕部力觉完成 dustcap_removed=True，但动作幅度偏猛把光纤折至 Rmin=24.1 mm（触犯 30 mm 弯曲底线），清晰呈现“安全保守 vs 敢于发力”的 Pareto 张力。</div></div>
+            </div>
+    </section>
+
+    <section id="sec-code" class="sec">
+      <h2>05 · 外环 `gpt-6.3-astra` 盲盒进化产出的纯感官技能库（R2 Winner）</h2>
+      <div class="card">
+        <p><strong>R2 外环假设（零仓库读权限下完全凭非特权失败档案提出）：</strong>Separating free-space registration, open-jaw entry, stationary closure and loaded motion should reduce premature contact. Staging both hands when their paths are independently clear should conserve observation cycles. Clearing the harness before approaching the plug and using an elevated approach for the tray should address the distinct obstructions observed in the failures.</p>
+        <p class="muted"><strong>R2 失败诊断摘要：</strong>Round 1 preserved bend radius, tension, wrist safety, rod integrity and neighboring links across all three tasks, but achieved no completed manipulation or contact-control milestone. Fiber extraction was lost relative to round 0. Images 1–3 show poor housing registration and overlapping hand workspaces. Repeated axial stops included several single-frame attempts with residual loading. Images 4–6 show tray occlusion and an offset boot. Lateral correction near the tray triggered two stops before cap removal. Images 7–9 show crossing strands obscuring the housing. The right approach preceded verified harness clearance, and closure was combined with lifting. The revised library addresses these acquisition failures first. Later routing, cleaning and seating remain experimentally unverified. The replacement was designed from the supplied observations without execution or external lookup.</p>
+        <details class="code-fold">
+          <summary>展开 R2 进化产出的完整纯感官技能代码（evolved_skills.py，100% 通过 AST 表达式沙盒校验）</summary>
+          <pre><code>import numpy as np
+
+
+def left_approach(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: anchors_m[&quot;left_contact&quot;] + np.array([
+                    max(-0.035, min(0.035, params.get(&quot;dx_m&quot;, 0.0))),
+                    max(-0.035, min(0.035, params.get(&quot;dy_m&quot;, 0.0))) - max(0.0, min(0.065, params.get(&quot;stand_m&quot;, 0.035))),
+                    max(-0.035, min(0.035, params.get(&quot;dz_m&quot;, 0.0))) + max(0.0, min(0.065, params.get(&quot;lift_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;left_mm&quot;, 17.0))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;left_deg&quot;, 90.0)))
+            },
+            &quot;right&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 2.5))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.0))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 3.5)))
+        }
+    ]
+
+
+def right_approach(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;right&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: anchors_m[&quot;right_contact&quot;] + np.array([
+                    max(-0.035, min(0.035, params.get(&quot;dx_m&quot;, 0.0))),
+                    max(-0.035, min(0.035, params.get(&quot;dy_m&quot;, 0.0))) - max(0.0, min(0.065, params.get(&quot;stand_m&quot;, 0.045))),
+                    max(-0.035, min(0.035, params.get(&quot;dz_m&quot;, 0.0))) + max(0.0, min(0.065, params.get(&quot;lift_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;right_mm&quot;, 13.0))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;right_deg&quot;, 0.0)))
+            },
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 2.5))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.0))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 3.5)))
+        }
+    ]
+
+
+def pair_stage(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: anchors_m[&quot;left_contact&quot;] + np.array([
+                    max(-0.035, min(0.035, params.get(&quot;left_dx_m&quot;, 0.0))),
+                    max(-0.035, min(0.035, params.get(&quot;left_dy_m&quot;, 0.0))) - max(0.0, min(0.065, params.get(&quot;stand_m&quot;, 0.045))),
+                    max(-0.035, min(0.035, params.get(&quot;left_dz_m&quot;, 0.0))) + max(0.0, min(0.065, params.get(&quot;lift_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;left_mm&quot;, 17.0))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;left_deg&quot;, 90.0)))
+            },
+            &quot;right&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: anchors_m[&quot;right_contact&quot;] + np.array([
+                    max(-0.035, min(0.035, params.get(&quot;right_dx_m&quot;, 0.0))),
+                    max(-0.035, min(0.035, params.get(&quot;right_dy_m&quot;, 0.0))) - max(0.0, min(0.065, params.get(&quot;stand_m&quot;, 0.045))),
+                    max(-0.035, min(0.035, params.get(&quot;right_dz_m&quot;, 0.0))) + max(0.0, min(0.065, params.get(&quot;lift_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;right_mm&quot;, 13.0))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;right_deg&quot;, 0.0)))
+            },
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 3.0))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.0))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 3.5)))
+        }
+    ]
+
+
+def left_step(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: obs.ee_poses[&quot;left&quot;][0] + np.array([
+                    max(-0.08, min(0.08, params.get(&quot;dx_m&quot;, 0.0))),
+                    max(-0.08, min(0.08, params.get(&quot;dy_m&quot;, 0.0))),
+                    max(-0.08, min(0.08, params.get(&quot;dz_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;left_mm&quot;, 8.0))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;left_deg&quot;, 90.0)))
+            },
+            &quot;right&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 1.0))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.5))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 4.5)))
+        }
+    ]
+
+
+def right_step(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;right&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: obs.ee_poses[&quot;right&quot;][0] + np.array([
+                    max(-0.08, min(0.08, params.get(&quot;dx_m&quot;, 0.0))),
+                    max(-0.08, min(0.08, params.get(&quot;dy_m&quot;, 0.0))),
+                    max(-0.08, min(0.08, params.get(&quot;dz_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;right_mm&quot;, 7.8))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;right_deg&quot;, 0.0)))
+            },
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 1.0))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.5))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 4.0)))
+        }
+    ]
+
+
+def fiber_carry(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: obs.ee_poses[&quot;left&quot;][0] + np.array([
+                    max(-0.06, min(0.06, params.get(&quot;dx_m&quot;, 0.0))) + max(-0.02, min(0.02, params.get(&quot;trim_x_m&quot;, 0.0))),
+                    max(-0.06, min(0.06, params.get(&quot;dy_m&quot;, 0.0))) + max(-0.02, min(0.02, params.get(&quot;trim_y_m&quot;, 0.0))),
+                    max(-0.06, min(0.06, params.get(&quot;dz_m&quot;, 0.0))) + max(-0.02, min(0.02, params.get(&quot;trim_z_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;left_mm&quot;, 8.0))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;left_deg&quot;, 90.0)))
+            },
+            &quot;right&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: obs.ee_poses[&quot;right&quot;][0] + np.array([
+                    max(-0.06, min(0.06, params.get(&quot;dx_m&quot;, 0.0))),
+                    max(-0.06, min(0.06, params.get(&quot;dy_m&quot;, 0.0))),
+                    max(-0.06, min(0.06, params.get(&quot;dz_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;right_mm&quot;, 7.8))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;right_deg&quot;, 0.0)))
+            },
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 1.5))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.5))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 4.5)))
+        }
+    ]
+
+
+def rim_stage(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;right&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: anchors_m[&quot;rim&quot;] + np.array([
+                    max(-0.05, min(0.05, params.get(&quot;dx_m&quot;, 0.0))),
+                    -max(0.005, min(0.13, params.get(&quot;stand_m&quot;, 0.06))),
+                    max(-0.05, min(0.05, params.get(&quot;dz_m&quot;, 0.0)))
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;right_mm&quot;, 7.8))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;right_deg&quot;, 0.0)))
+            },
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 1.8))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.0))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 4.0)))
+        }
+    ]
+
+
+def plug_stroke(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;right&quot;: {
+                &quot;mode&quot;: &quot;cartesian_target&quot;,
+                &quot;pos_m&quot;: obs.ee_poses[&quot;right&quot;][0] + np.array([
+                    0.0,
+                    max(-0.03, min(0.03, params.get(&quot;dy_m&quot;, 0.0))),
+                    0.0
+                ]),
+                &quot;jaw_half_gap_mm&quot;: max(4.0, min(45.0, params.get(&quot;right_mm&quot;, 7.8))),
+                &quot;roll_deg&quot;: max(-180.0, min(180.0, params.get(&quot;right_deg&quot;, 0.0)))
+            },
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 0.8))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 3.5))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 4.5)))
+        }
+    ]
+
+
+def settle(obs, anchors_m, params):
+    return [
+        {
+            &quot;left&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;right&quot;: {&quot;mode&quot;: &quot;hold&quot;},
+            &quot;duration_s&quot;: max(0.1, min(10.0, params.get(&quot;seconds&quot;, 0.3))),
+            &quot;stop_on_axial_n&quot;: max(0.1, min(55.0, params.get(&quot;axial_n&quot;, 4.0))),
+            &quot;stop_on_lateral_n&quot;: max(0.1, min(25.0, params.get(&quot;lateral_n&quot;, 4.5)))
+        }
+    ]
+
+
+SKILLS = {&quot;left_approach&quot;: left_approach, &quot;right_approach&quot;: right_approach, &quot;pair_stage&quot;: pair_stage, &quot;left_step&quot;: left_step, &quot;right_step&quot;: right_step, &quot;fiber_carry&quot;: fiber_carry, &quot;rim_stage&quot;: rim_stage, &quot;plug_stroke&quot;: plug_stroke, &quot;settle&quot;: settle}</code></pre>
+        </details>
+        <details class="code-fold">
+          <summary>展开 R3 外环假设与诊断（dustcap 达 6/10 contact_control，因总分 16/30 &lt; 17/30 被 Pareto 拒绝）</summary>
+          <p class="muted"><strong>R3 假设：</strong>Preserve the successful fiber extraction and D-ring transfer. Register the destination independently and probe with the connector hand while the support hand maintains slack. Improve dustcap acquisition by registering both grasp surfaces before forearm occlusion and checking cap purchase against an unloaded jaw reference. Improve harness capture by registering the lowest obstructing strand and centering the open jaws around the entire observed bundle. These changes should reduce premature contact and unsuccessful recovery cycles while preserving cable and neighboring-link safety.</p>
+          <p class="muted"><strong>R3 诊断：</strong>Round 2 achieved 17 milestones with no completed tasks. Bend radius, tension, wrist safety, rod integrity and neighboring links were preserved across all three tasks. Fiber extraction and routing succeeded. A coordinated destination advance then encountered an axial stop, followed by two single-frame stops with residual axial loading around 4 N. Images 1–3 support checking the destination rim independently of cable alignment. Dustcap manipulation produced no guard stops, but the cap remained attached and left-gripper purchase was uncertain. Images 4–6 show substantial occlusion and separate cap and housing surfaces. Harness lifting captured only part of the obstruction. Repositioning the open jaws downward while still among the strands produced a lateral stop near 4.57 N and persistent upward preload. Images 7–9 support registering the complete bundle envelope before entry. All distilled subgoals are retained. This replacement is based exclusively on supplied observations and has not been executed or experimentally validated.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="sec-trace" class="sec">
+          <h2>06 · 复现协议与面向真实落地的三大精准改进方向</h2>
+          <div class="card">
+            <p>本实验全部 21 场物理仿真均在云端 CUDA GPU（NVIDIA Newton 1.9.0 <code>SolverVBD</code> 400 Hz）上实时执行，三路机器人原生相机由 Apple Metal Cycles 实时渲染（原始反投影误差 0.19 mm，叠加真机级深度/手眼噪声后 1.27 mm），全部前沿模型推理均通过内核级沙盒与零工具审计（100% PASS）。</p>
+            <ol>
+              <li><strong>解除“3.5 N 力保护保守死锁”</strong>：区分静态夹持预载与碰撞接触增量（基于 <code>ΔF</code> 相对力保护或按接触阶段分档：自由移动 4 N、拔插入位 15–25 N、<code>settle</code> 不得用低于静态握持力的阈值触发停机），彻底消除未见种子上的假早停。</li>
+              <li><strong>从“1 步单原子技能”升级为“3–6 步闭环接触原语”</strong>：将 <code>approach → close → tug_verify → extract</code> 编译为单次视觉锚点触发的局部柔顺接触宏，把单任务所需 S2 思考轮次从 10 轮压至 3–4 轮，直接削减占端到端 85–90% 的大模型思考时间。</li>
+              <li><strong>多随机种子 Dev 评估 + 任务进展优先 Pareto 目标</strong>：以 2–3 个不同随机种子共同评估候选 Harness，并在满足安全底线的前提下优先奖励真实操作里程碑（拔出、穿环、去帽、清洁、链路 UP），防止进化滑入“不动最安全”的局部最优。</li>
+            </ol>
+          </div>
+        </section>
+
+    <section id="sec-glossary" class="sec">
+      <h2>07 · 零黑话严谨术语词典（面向 Machine Learning PhD）</h2>
+      <div class="card">
+        <div class="g-grid">
+          <div class="g-item"><strong>Think / Action 四时钟解耦</strong>将每轮耗时严格拆分为：① <code>think_time_s</code>（大模型 S2 纯思考，此时物理仿真暂停）；② <code>action_sim_time_s</code>（1.0× 真实物理速度下的机械臂动作时长）；③ <code>sim_compute_wall_s</code>（Colab CUDA GPU 求解时间）；④ <code>sensor_render_wall_s</code>（Metal 相机渲染时间）。</div>
+          <div class="g-item"><strong>Sync E2E vs Pipelined E2E</strong>同步端到端耗时 = <code>Σ think + Σ action</code>（每步等模型想完再动）；流水线端到端下界 = <code>think_0 + Σ max(think_k, action_{k-1}) + action_last</code>，定量衡量异步并发最多能隐藏多少物理动作时间。</div>
+          <div class="g-item"><strong>Safety-Conservatism Trap（安全保守局部最优）</strong>当 Pareto 准入对安全项实行一票否决而操作里程碑稀疏时，外环优化器倾向于调低力保护阈值以保住 5/5 基础安全分，反而导致正常夹持/插拔阻力触发自我熔断死锁。</div>
+          <div class="g-item"><strong>AST Pure-Expression Skill Sandbox</strong>对进化器生成的 Python 技能代码施加抽象语法树硬门禁：仅允许无分支直通式表达式，且强制每个末端目标 <code>pos_m</code> 必须由在线 RGB-D 像素反投影锚点或本体末端位姿加 ≤ 0.15 m 相对偏移算出，杜绝硬编码坐标与特权调用。</div>
+          <div class="g-item"><strong>Pareto Admission Gate（帕累托准入闸门）</strong>候选 Harness 必须同时通过不可变文件 SHA-256 校验、AST 沙盒、100% 零工具审计与 <code>cuda:0</code> 验真，并在无安全退化的前提下严格提升 <code>(通关数, 总里程碑, -邻口掉线, Rmin 底线)</code> 字典序方可晋级。</div>
+          <div class="g-item"><strong>Blind Held-Out Split（盲测切分）</strong>严格分离三个随机化八分象限种子：<code>demo_seed=105</code>（仅用于生成人类视频示范）、<code>dev_seed=17</code>（供外环自进化迭代）、<code>heldout_seed=41</code>（进化冻结后一次性盲测，永不回流进化日志）。</div>
+          <div class="g-item"><strong>ImmutableGuard（SHA-256 不可变文件锁）</strong>在每轮进化与测试前后计算仿真器、评测器、安全闸门、Seatbelt 沙盒与反作弊单测的 SHA-256 摘要，防止外环自进化通过改评测器或放宽安全限制“刷分作弊”。</div>
+          <div class="g-item"><strong>Data Flywheel QC（5 项自动质检分层）</strong>自动检验每条轨迹的 <code>cuda:0</code> 一致性、20 Hz 同步、三维加加速度（jerk）、底层 <code>ethtool/DOM</code> 真值与安全边界，将其自动归入 <code>GOLD_EXPERT / SILVER_RECOVERY / HARD_NEGATIVE / REJECTED_CORRUPT</code>。</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-notes" class="sec">
+      <h2>08 · 评审疑问本（支持一键复制 Markdown）</h2>
+      <div class="card">
+        <div class="q-box">
+          <input id="qInput" type="text" placeholder="记录你对 Stage C 进化死锁、四时钟解耦或 V2.2 改进方案的问题…">
+          <button id="qAdd" class="btn" type="button">添加</button>
+          <button id="qCopy" class="btn sec-btn" type="button">复制 Markdown</button>
+        </div>
+        <ul id="qList" class="muted"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+(function() {
+  const mem = {};
+  function sGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+  function sSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  const toastEl = document.getElementById('toast');
+  const searchInput = document.getElementById('searchInput');
+  const btnConcise = document.getElementById('btnConcise');
+  const btnFull = document.getElementById('btnFull');
+  const sideNav = document.getElementById('sideNav');
+  const qInput = document.getElementById('qInput');
+  const qAdd = document.getElementById('qAdd');
+  const qCopy = document.getElementById('qCopy');
+  const qList = document.getElementById('qList');
+  const qCount = document.getElementById('qCount');
+  const folds = Array.from(document.querySelectorAll('details.code-fold'));
+  const secs = Array.from(document.querySelectorAll('main > section.sec'));
+  const navLinks = Array.from(sideNav.querySelectorAll('a'));
+  function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); setTimeout(() => toastEl.classList.remove('show'), 2200); }
+  btnConcise.addEventListener('click', () => { btnConcise.classList.add('active'); btnFull.classList.remove('active'); folds.forEach(d => d.open = false); });
+  btnFull.addEventListener('click', () => { btnFull.classList.add('active'); btnConcise.classList.remove('active'); folds.forEach(d => d.open = true); });
+  navLinks.forEach(a => a.addEventListener('click', () => { navLinks.forEach(x => x.classList.remove('active')); a.classList.add('active'); }));
+  searchInput.addEventListener('input', () => { const q = searchInput.value.trim().toLowerCase(); secs.forEach(sec => sec.classList.toggle('hidden', !(!q || sec.textContent.toLowerCase().includes(q)))); });
+  let notes = []; try { notes = JSON.parse(sGet('exp04_stage_c_notes') || '[]'); } catch (e) { notes = []; }
+  function renderNotes() {
+    qCount.textContent = String(notes.length);
+    qList.innerHTML = notes.length ? notes.map((n, i) => `<li>${n.replace(/</g,'&lt;')} <button data-i="${i}" class="btn sec-btn" style="padding:2px 7px;font-size:11px;margin-left:6px">删</button></li>`).join('') : '<li>暂无记录；输入问题后可一键复制 Markdown 继续讨论。</li>';
+    qList.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => { notes.splice(Number(b.dataset.i), 1); sSet('exp04_stage_c_notes', JSON.stringify(notes)); renderNotes(); }));
+  }
+  qAdd.addEventListener('click', () => { const v = qInput.value.trim(); if (!v) return; notes.push(v); qInput.value = ''; sSet('exp04_stage_c_notes', JSON.stringify(notes)); renderNotes(); showToast('已加入疑问本'); });
+  qCopy.addEventListener('click', () => {
+    const md = notes.map((n, i) => `${i + 1}. ${n}`).join('\n') || '(无疑问)';
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(md).then(() => showToast('已复制 Markdown')).catch(() => showToast('当前沙盒不支持自动剪贴板')); } else { showToast('当前沙盒不支持自动剪贴板'); }
+  });
+  renderNotes();
+})();
+</script>
+</body>
+</html>
