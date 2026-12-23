@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXP-04 Stage C · 丝滑 20 fps 原速双视角实拍（Colab CUDA GPU × 活体 Astra 6.3）</title>
+<style>
+:root{--bg:#FAF9F5;--side:#F3F0E8;--card:#FFF;--ink:#1A1915;--muted:#625F56;--accent:#D97757;--accent-d:#B95B3C;--ok:#266A4E;--info:#2A5C87;--border:#E4DFD3}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 64px}
+.kicker{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-d);font-weight:700}
+h1{font-family:Georgia,"Songti SC",serif;font-size:27px;margin:6px 0 8px}
+.lead{color:var(--muted);font-size:14px;margin:0 0 22px}
+.callout{background:#FDF5F0;border:1px solid #EFCBB9;border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:22px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(26,25,21,.04)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:19px;margin:0}
+.pill{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#EAF5EF;color:var(--ok)}
+.pill.warn{background:#FDF3E2;color:#A86416}
+.vwrap{background:#0E1218;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+video{width:100%;display:block}
+.cap{padding:10px 14px;font-size:13px;color:#D4E0EA;background:#141A22}
+.meta{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">EXP-04 STAGE C · PLAN A · SMOOTH 20 FPS 1.0x REAL-TIME CYCLES</div>
+  <h1>Stage C 活体零特权双臂操控：20 fps 丝滑连续原速双视角实拍</h1>
+  <p class="lead">物理轨迹 100% 由云端 CUDA GPU（NVIDIA Newton 1.9.0 400 Hz 弹性杆 VBD）实时解算，经 Apple Metal Cycles 逐帧渲染为 20 fps 1.0× 连续平滑视频；底部同步解耦显示机械臂 1.0× 动作时钟（ACTION）与大模型思考时钟（LLM THINK）及实时思维链。</p>
+  <div class="callout">
+    <strong>关于之前 0.5 fps 截图版与本页 20 fps 连续版的区别：</strong>此前页面仅把 10 个决策瞬间拼成了 0.5 fps 幻灯片；本页则是对云端 CUDA GPU 完整物理轨迹逐帧渲染出的 <strong>真正 20 fps 丝滑连续运动</strong>（左：冷通道第三人称全景，右：机架端口微距特写 + 工程 HUD，底栏：逐帧同步的四时钟与 Astra 实时思维链）。
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <h2>01 · Dev seed=17 · R2 外环进化（7/10 突破：零特权拔出 + 柔性穿入金属 D-Ring）</h2>
+      <span class="pill">257 帧 · 12.85 s @ 20 fps · Rmin 51.2 mm</span>
+    </div>
+    <div class="vwrap">
+      <video controls preload="metadata" playsinline src="dev_r2_fiber_7of10_20fps.mp4"></video>
+      <div class="cap">全程无特权信息、零工具越界。可清晰看到双臂平稳协同拔出随机化后的 Port 1 光模块，并由左臂托住连续 OM4 光纤导入右侧金属 D-Ring（unplugged_source + routed_through_dring 双达成）；最后在 Port 3 入口触及 R2 自设的 3.5 N 过严轴向力保护线早停。</div>
+    </div>
+    <div class="meta"><span>ACTION 1.0x: 12.80 s</span><span>LLM THINK: 106.9 s</span><span>SYNC E2E: 119.7 s</span><span>Ax/Lat: 4.2 / 3.7 N</span><span>DOM drops: 0</span></div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <h2>02 · Held-Out 未见盲测 seed=41 · R0 零样本裸跑（6/10：拔出源模块）</h2>
+      <span class="pill warn">405 帧 · 20.25 s @ 20 fps · Rmin 44.9 mm</span>
+    </div>
+    <div class="vwrap">
+      <video controls preload="metadata" playsinline src="heldout_r0_fiber_6of10_20fps.mp4"></video>
+      <div class="cap">完全未见随机机架位姿（seed=41）上的 R0 裸跑对照：无 3.5 N 保守枷锁，成功拔出 Port 1 光模块，但动作路径较冗余（动作时长 20.20 s，思考 127.3 s），未准确穿入 D-Ring。</div>
+    </div>
+    <div class="meta"><span>ACTION 1.0x: 20.20 s</span><span>LLM THINK: 127.3 s</span><span>SYNC E2E: 147.5 s</span><span>Ax/Lat: 4.3 / 3.1 N</span><span>DOM drops: 0</span></div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <h2>03 · Held-Out 未见盲测 seed=41 · R_best / R2（5/10：过保守 4.0 N 力保护死锁实证）</h2>
+      <span class="pill warn">181 帧 · 9.05 s @ 20 fps · Rmin 51.4 mm</span>
+    </div>
+    <div class="vwrap">
+      <video controls preload="metadata" playsinline src="heldout_rbest_fiber_5of10_20fps.mp4"></video>
+      <div class="cap">同一未见 seed=41 上的冻结 R2 对比：前 5 轮平稳安全（Rmin 51.4 mm），第 6 轮正常握持产生 4.36 N 静态预载后触发 settle 的 4.0 N 绝对阈值首帧熔断并提前终止——该诊断直接驱动下一阶段（Plan B / Stage C v2.2）的 ΔF 相对力保护与 3–6 步柔顺接触宏升级。</div>
+    </div>
+    <div class="meta"><span>ACTION 1.0x: 9.00 s</span><span>LLM THINK: 89.6 s</span><span>SYNC E2E: 98.6 s</span><span>Ax/Lat: 4.5 / 4.8 N</span><span>DOM drops: 0</span></div>
+  </div>
+</div>
+</body>
+</html>
