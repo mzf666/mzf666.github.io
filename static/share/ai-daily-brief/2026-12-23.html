@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI 研究日报 · 2026-12-23</title>
+<style>
+:root {
+  --bg: #FAF9F5;
+  --surface: #F3F0E8;
+  --card: #FFFFFF;
+  --ink: #1A1915;
+  --muted: #625F56;
+  --subtle: #8C887D;
+  --border: #E6E2D8;
+  --border-strong: #D5CFC2;
+  --accent: #D97757;
+  --accent-deep: #B95B3C;
+  --accent-soft: #FBF1EC;
+  --green: #266A4E;
+  --green-soft: #EBF5F0;
+  --blue: #2A5C87;
+  --blue-soft: #EDF4FA;
+  --amber: #9A5B13;
+  --amber-soft: #FDF5E6;
+  --red: #A63429;
+  --red-soft: #FCEEEA;
+  --serif: Georgia, "Iowan Old Style", "Songti SC", "STSong", "Noto Serif SC", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Inter", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(26,25,21,.04), 0 6px 18px rgba(26,25,21,.04);
+  --shadow-hover: 0 2px 6px rgba(26,25,21,.06), 0 12px 26px rgba(26,25,21,.08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Masthead */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(250, 249, 245, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1220px; margin: 0 auto;
+  padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-title { font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.brand-date { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); border: 1px solid var(--border); color: var(--ink);
+  padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  transition: all .15s ease;
+}
+.pill-btn:hover { border-color: var(--border-strong); background: var(--surface); }
+.pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-btn.primary:hover { background: var(--accent-deep); }
+.pill-btn.ok { background: var(--green-soft); border-color: #C7E3D5; color: var(--green); }
+.pill-btn.warn { background: var(--red-soft); border-color: #F0C7C2; color: var(--red); }
+.badge-dot {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #fff; color: var(--accent-deep); font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+
+/* Main container */
+.container { max-width: 1220px; margin: 0 auto; padding: 20px 18px 64px; }
+
+/* Alert banner for degraded / fallback runs */
+.alert-banner {
+  background: var(--red-soft); border: 1px solid #EBC0BA; color: var(--red);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 18px; font-size: 13.5px;
+}
+.alert-banner strong { display: block; margin-bottom: 4px; }
+
+/* Hero overview */
+.hero {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 22px; margin-bottom: 22px; box-shadow: var(--shadow);
+}
+.hero-kicker {
+  font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--accent-deep); margin-bottom: 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.hero-overview {
+  font-family: var(--serif); font-size: 20px; line-height: 1.48; margin: 0 0 12px; color: var(--ink);
+}
+.hero-meta {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;
+}
+.hero-meta code { font-family: var(--mono); font-size: 12px; background: var(--surface); padding: 2px 6px; border-radius: 6px; color: var(--ink); }
+
+/* Weekly review panel (Mondays) */
+.weekly-panel {
+  background: linear-gradient(180deg, #FDFBF7 0%, var(--surface) 100%);
+  border: 1px solid var(--border-strong); border-left: 4px solid var(--accent);
+  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 24px;
+}
+.weekly-panel h2 { font-family: var(--serif); font-size: 18px; margin: 0 0 10px; }
+.weekly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.weekly-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.weekly-card h4 { margin: 0 0 6px; font-size: 14px; color: var(--ink); }
+.weekly-card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* Market ticker strip */
+.ticker-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.ticker-strip::-webkit-scrollbar { display: none; }
+.ticker-chip {
+  flex: 0 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 7px 11px; display: flex; flex-direction: column; min-width: 118px;
+}
+.ticker-sym { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.ticker-val { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+.ticker-chg { font-family: var(--mono); font-size: 11.5px; }
+.ticker-chg.up { color: var(--green); }
+.ticker-chg.down { color: var(--red); }
+.ticker-time { font-family: var(--mono); font-size: 10px; color: var(--subtle); margin-top: 2px; }
+
+/* Section header & horizontal scroll rail */
+.section-block { margin-bottom: 30px; }
+.section-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px;
+}
+.section-title-wrap { display: flex; align-items: baseline; gap: 10px; }
+.section-title { font-family: var(--serif); font-size: 19px; font-weight: 700; margin: 0; }
+.section-sub { font-size: 12.5px; color: var(--muted); }
+.rail-nav { display: flex; gap: 6px; }
+.nav-arrow {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--card); color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.nav-arrow:hover { border-color: var(--border-strong); color: var(--ink); }
+
+.card-rail {
+  display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin;
+}
+.brief-card {
+  flex: 0 0 326px; max-width: 86vw;
+  scroll-snap-align: start;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 17px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: var(--shadow); transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  cursor: pointer; position: relative;
+}
+.brief-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
+.brief-card.disliked { opacity: 0.56; }
+
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.card-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.id-tag {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+  background: var(--surface); color: var(--ink); padding: 2px 7px; border-radius: 6px;
+}
+.impact-tag {
+  font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+  background: var(--accent-soft); color: var(--accent-deep);
+}
+.ev-tag {
+  font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+}
+.ev-A { background: var(--green-soft); color: var(--green); }
+.ev-B { background: var(--blue-soft); color: var(--blue); }
+.ev-C { background: var(--amber-soft); color: var(--amber); }
+.backfill-tag {
+  font-family: var(--mono); font-size: 10.5px; padding: 2px 6px; border-radius: 6px;
+  background: var(--amber-soft); color: var(--amber);
+}
+.dual-tag {
+  font-family: var(--mono); font-size: 11.5px; color: var(--accent-deep);
+  margin-bottom: 6px; font-weight: 600;
+}
+.card-title {
+  font-family: var(--serif); font-size: 16px; line-height: 1.4; font-weight: 700;
+  margin: 0 0 8px; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-oneliner { font-size: 13.5px; color: var(--ink); margin: 0 0 10px; line-height: 1.55; }
+.card-why {
+  font-size: 12.8px; color: var(--muted); background: var(--bg);
+  border-left: 2.5px solid var(--accent); padding: 7px 10px; border-radius: 0 8px 8px 0;
+  margin: 0 0 12px; line-height: 1.5;
+}
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border-top: 1px solid var(--border); padding-top: 9px; font-size: 12px; color: var(--muted);
+}
+.card-mini-actions { display: flex; align-items: center; gap: 4px; }
+.icon-btn {
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  padding: 3px 7px; border-radius: 7px; font-size: 12.5px; line-height: 1.2;
+}
+.icon-btn:hover { background: var(--surface); color: var(--ink); }
+.icon-btn.active { background: var(--accent-soft); color: var(--accent-deep); border-color: #EFC7B8; }
+.icon-btn.active-down { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+
+/* Drawer & Modal overlay */
+.overlay {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(26, 25, 21, 0.42); backdrop-filter: blur(2px);
+  display: none; justify-content: flex-end;
+}
+.overlay.open { display: flex; }
+.drawer {
+  width: min(740px, 100vw); height: 100%; background: var(--bg);
+  overflow-y: auto; padding: 20px 22px 60px; box-shadow: -8px 0 30px rgba(0,0,0,.14);
+  position: relative;
+}
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(26, 25, 21, 0.45); backdrop-filter: blur(2px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  width: min(760px, 100%); max-height: 86vh; overflow-y: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.22);
+}
+.drawer-head, .modal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+}
+.close-btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--ink);
+  width: 32px; height: 32px; border-radius: 50%; font-size: 16px;
+}
+.drawer-title { font-family: var(--serif); font-size: 22px; line-height: 1.38; margin: 10px 0 12px; }
+.drawer-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+}
+
+.detail-block {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 12px;
+}
+.detail-label {
+  font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--accent-deep); font-weight: 700; margin-bottom: 7px;
+}
+.detail-text { font-size: 14.5px; line-height: 1.68; color: var(--ink); margin: 0; white-space: pre-line; }
+.metrics-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.metric-chip {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12.5px;
+}
+.metric-chip b { font-family: var(--mono); color: var(--ink); margin-right: 4px; }
+
+/* Stack checklist table */
+.check-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.check-table tr { border-bottom: 1px solid var(--border); }
+.check-table tr:last-child { border-bottom: none; }
+.check-table th {
+  text-align: left; width: 38%; padding: 8px 10px 8px 0; color: var(--muted); font-weight: 600; vertical-align: top;
+}
+.check-table td { padding: 8px 0; color: var(--ink); vertical-align: top; }
+.undisclosed {
+  display: inline-block; font-family: var(--mono); font-size: 11.5px;
+  background: var(--amber-soft); color: var(--amber); padding: 1px 7px; border-radius: 5px;
+}
+
+/* Sources list */
+.source-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.source-list li a {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; word-break: break-all;
+}
+
+/* Highlight & Notes UI */
+.sel-toolbar {
+  position: fixed; z-index: 120; display: none;
+  background: var(--ink); color: #fff; padding: 6px 10px; border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25); font-size: 12.5px; gap: 6px; align-items: center;
+}
+.sel-toolbar.show { display: inline-flex; }
+.sel-toolbar button {
+  background: var(--accent); color: #fff; border: none; border-radius: 999px;
+  padding: 4px 10px; font-size: 12px; font-weight: 600;
+}
+.note-composer {
+  display: none; background: var(--accent-soft); border: 1px solid #EBC6B7;
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+}
+.note-composer.open { display: block; }
+.note-quote-preview {
+  font-size: 13px; color: var(--ink); border-left: 3px solid var(--accent);
+  padding-left: 9px; margin-bottom: 8px; font-style: italic;
+}
+.note-composer textarea, .modal-box input[type="text"] {
+  width: 100%; border: 1px solid var(--border-strong); border-radius: 8px;
+  padding: 8px 10px; font-family: inherit; font-size: 13.5px; background: #fff; color: var(--ink);
+}
+.hl-item {
+  background: var(--surface); border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0; padding: 8px 11px; margin-top: 8px; font-size: 13px;
+}
+.hl-item .hl-q { font-weight: 600; color: var(--ink); }
+.hl-item .hl-n { color: var(--muted); margin-top: 3px; }
+
+/* Profile & Archive lists */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px; }
+.prof-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 10px; font-size: 12.5px;
+}
+.prof-chip button { border: none; background: none; color: var(--subtle); font-size: 13px; padding: 0; }
+.prof-chip button:hover { color: var(--red); }
+.code-pre {
+  background: #1F1E1A; color: #F5F2EB; padding: 12px 14px; border-radius: 10px;
+  font-family: var(--mono); font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+}
+.tab-bar { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.tab-btn {
+  border: none; background: transparent; color: var(--muted); padding: 6px 12px;
+  border-radius: 8px; font-size: 13px; font-weight: 600;
+}
+.tab-btn.active { background: var(--surface); color: var(--ink); }
+.archive-row {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 10px;
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+  z-index: 150; background: var(--ink); color: #FAF9F5;
+  padding: 9px 16px; border-radius: 999px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: all .2s ease; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 640px) {
+  .container { padding: 14px 12px 56px; }
+  .hero { padding: 15px 16px; }
+  .hero-overview { font-size: 17px; }
+  .brief-card { flex: 0 0 84vw; }
+  .rail-nav { display: none; }
+  .drawer { padding: 16px 15px 56px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-title">AI 研究日报</span>
+      <span class="brand-date" id="hdrDate"></span>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="btnAudit"></button>
+      <button class="pill-btn" id="btnArchive">往期与周报</button>
+      <button class="pill-btn" id="btnProfile">兴趣画像</button>
+      <button class="pill-btn primary" id="btnSync">同步反馈 <span class="badge-dot" id="syncBadge">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="alertHost"></div>
+  <section class="hero" id="heroSection"></section>
+  <section id="weeklyHost"></section>
+  <div id="sectionsHost"></div>
+</main>
+
+<!-- Detail Drawer -->
+<div class="overlay" id="drawerOverlay">
+  <article class="drawer" id="drawerPanel">
+    <div class="drawer-head">
+      <span class="brand-date" id="drawerKicker"></span>
+      <button class="close-btn" id="btnCloseDrawer" aria-label="关闭">×</button>
+    </div>
+    <div id="drawerBody"></div>
+  </article>
+</div>
+
+<!-- Generic Modal (Audit / Archive / Profile / Sync) -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="modalTitle" style="font-family:var(--serif);font-size:18px;"></strong>
+      <button class="close-btn" id="btnCloseModal" aria-label="关闭">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Selection highlight floating button -->
+<div class="sel-toolbar" id="selToolbar">
+  <span>划线标注</span>
+  <button id="btnCaptureSel">加笔记</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="briefData" type="application/json">{"is_public":true,"issue":{"date":"2026-12-23","weekday":"Wednesday","weekday_zh":"星期三","is_monday":false,"window_hours":48,"generated_at_sgt":"2026-12-23 09:32 SGT","overview":"前沿实验室焦点从模型发新转向「Agent 运行时安全与合规门禁」：OpenAI 升级 GPT-6.3 Astra 金融推理并强制所有科研推理作业通过 Control Room 安全案例审批，DeepMind 推出先于动作执行的实时安全监督代理，Mistral 成立开源科学团队 Discovery；具身智能与 Infra 线则出现对 Alpamayo 2 Edge 导航的 540 次独立闭环证伪、几何感知单样本学习 MXI-RoboICL 及 SGLang 长上下文 KV 分片系统 TriShard；宏观受美国国会通过 MATCH Act 芯片出口法案冲击，SOX 重挫 4.57%、NVDA 跌 4.60%，Micron 确认 2027 HBM 售罄仍难抵板块回调。","market_snapshot":{"fetched_at_sgt":"2026-12-23 09:27:04 SGT","quotes":[{"symbol":".NDX","label":"Nasdaq 100","price":"27,528.26","change_pct":"-1.33%","as_of":"12/22 5:15 PM EST"},{"symbol":"QQQ","label":"QQQ","price":"669.19","change_pct":"-1.30%","as_of":"12/22 Close EST"},{"symbol":".SOX","label":"PHLX Semi","price":"9,662.64","change_pct":"-4.57%","as_of":"12/22 5:15 PM EST"},{"symbol":"MU","label":"Micron","price":"773.92","change_pct":"-3.26%","as_of":"12/22 Close EST"},{"symbol":"NVDA","label":"NVIDIA","price":"134.93","change_pct":"-4.60%","as_of":"12/22 Close EST"},{"symbol":"TSM","label":"TSMC","price":"347.09","change_pct":"-3.06%","as_of":"12/22 Close EST"},{"symbol":"WDC","label":"Western Digital","price":"351.50","change_pct":"-4.08%","as_of":"12/22 Close EST"},{"symbol":"XAU/USD","label":"Spot Gold","price":"3,600.93","change_pct":"USD/oz","as_of":"12/23 09:27 SGT"},{"symbol":"@GC.1","label":"COMEX Gold","price":"3,611.40","change_pct":"+0.11%","as_of":"12/22 8:17 PM EST"},{"symbol":"US10Y","label":"US 10Y Yield","price":"5.028%","change_pct":"+0.34%","as_of":"12/22 8:26 PM EST"},{"symbol":".DXY","label":"US Dollar","price":"106.16","change_pct":"+0.05%","as_of":"12/22 8:27 PM EST"}]},"coverage_audit":{"source_tiers_checked":{"Frontier Lab":"已核查全部 8 家核心实验室（43 个一手源 + 4 家静默实验室定向检索）；OpenAI（GPT-6.3 Astra 与 Control Room 安全门禁）及 Google DeepMind（Agent 实时安全监督）近 24h 发布已收。","开源 / New Startup":"已核查 GitHub/HF/Techmeme/HN；HN 1285 分高热开源科学计划 Mistral Discovery 入选，Anthropic Opus 5.6 数据留存变更与 METR 监督评估并入安全议题对比。","顶校 Paper":"已核查 arXiv cs.RO/LG/AI/DC 与 BAIR；精选 7 篇高信噪比具身 ICL、独立导航证伪、In-Context RL 外推理论、人形全身控制及长上下文/白盒推理 Infra 论文，均已读取完整 arXiv 一手摘要。"},"frontier_labs_checked":[{"lab":"OpenAI","status":"已收录","note":"12/22 推出搭载 GPT-6.3 Astra 的金融服务升级，并强制科研推理作业通过 Control Room 安全案例审批"},{"lab":"Google DeepMind","status":"已收录","note":"12/22 发布面向自主 AI Agent 的实时安全监督代理并落地 Gemini 代码执行与 Antigravity"},{"lab":"Anthropic","status":"已核查","note":"12/22 发布 Claude 辅助暗物质实验短文；同时 METR 指出代理集群人工监督不可行，Opus 5.6 自助 API 默认 30 天留存引发社区讨论"},{"lab":"NVIDIA","status":"已核查","note":"12/21 发布 Nemotron 3.5 Super VL 计算机操作微调教程与 Jetson 开放模型指南（偏开发者教程）；今日独立论文重点检验其 Alpamayo 2 Edge 导航表现"},{"lab":"Meta AI","status":"静默（已补查）","note":"Muse Glimmer 1.5（30B 局部代理模型）发于 12/18，近 48h 除消费端 Movie Gen 推进外无新基模发布"},{"lab":"xAI","status":"静默（已补查）","note":"Grok 4.8 仍处内测预告阶段，12/21-22 仅见应用端小幅迭代，线上 API 主力仍为 Grok 4.7"},{"lab":"DeepSeek","status":"静默（已补查）","note":"最新主力发布仍为 12/14 的 V4.1-Flash-1214，近 48h 无新模型或权重上线"},{"lab":"Qwen","status":"静默（已补查）","note":"主力停留在 12 月中旬 Qwen4-35B-A3B 与 Qwen4-Max，近 48h HF 与官网无新发布"}]},"sections":{"tech":[{"id":"技术1","title":"OpenAI 升级 GPT-6.3 Astra 金融推理，并强制科研推理作业通过 Control Room 安全案例门禁","source_tag":"Frontier Lab","stack_tag":"基模","impact_level":"S","evidence_grade":"B","published_at":"2026-12-22","one_liner":"GPT-6.3 Astra 投行基准达 50.9%，同日 OpenAI 强制所有推理实验先过安全门禁。","why_it_matters":"一面加速高价值垂直工作流变现，一面把安全案例从合规文档变成调度器硬门禁。","what_happened":"OpenAI 于 12 月 22 日发布两项核心更新：产品侧，ChatGPT for Financial Services 换装核心推理引擎 GPT-6.3 Astra，新增公司筛选器（Company Screeners）、邮件内 Term Sheet 自动并排比对与重建的财报脚注检索引擎，并接入 LSEG（I/B/E/S 一致预期）、PitchBook 与 Crunchbase 数据。治理侧，OpenAI 披露自早先 Hugging Face 外部平台交互安全事件后，现已通过内部中央调度系统 Control Room 强制所有涉及推理的科研作业必须先获批 Safety Case（安全案例：在启动训练或授工具前，围绕对齐度、防逃逸边界与运行时监控三项提交可审计论证），并同步暂停大规模代理群体实验。","key_numbers":[{"label":"投行内部基准 (56 题)","value":"50.9% (vs Claude Fable 5.2 46.8%)"},{"label":"合作机构试点","value":"BBVA / Evercore / Millennium / a16z"},{"label":"Control Room 门禁","value":"100% 科研推理作业强制预审"}],"stack_checklist":{"发布与开放方式（闭源/权重/许可）":"闭源企业产品集成（ChatGPT for Financial Services）+ 内部基础设施治理机制，无权重开放","相对上一代实质增量":"GPT-6.3 Astra 强化财报长文档脚注挖掘与投行建模推理；Control Room 将安全审查硬编码入作业调度器","上下文长度与模态支持":"未披露（官方新闻稿未单列 Astra 本次更新的上下文窗口与价格调整）","核心 Benchmark 与是否独立评测":"56 项内部投行任务均值 50.9%（对比 Claude Fable 5.2 的 46.8% 与 Gemini 4 Neon），属公司自报内部评测，缺独立第三方验证","成本 / 吞吐 / 时延":"官方称单任务执行成本显著降低，具体 token 单价与延迟数字未披露","定价与可用性":"面向 ChatGPT for Financial Services 企业客户开放，具体席位与数据源附加费未披露","安全等级与 System Card":"公布更新版 Safety Cases 框架及脱敏版前沿 RL 训练安全案例，聚焦对齐、防模型外泄与在线监控"},"baseline_comparison":"在 OpenAI 内部 56 题投行分析基准上，GPT-6.3 Astra（50.9%）领先自测基线 Claude Fable 5.2（46.8%）；治理层面相比过去依赖事后人工复核，Control Room 把预检变成了算力启动前置条件。","evidence_rationale":"来自 OpenAI 官网两篇一手公告，但金融基准为内部闭源题集且安全案例公开版经脱敏处理，按规则定为 B 级。","limitations":"金融任务 50.9% 意味着仍有近半复杂投行分析需人工把关；内部安全门禁的误杀率与对研究迭代速度的摩擦尚未量化披露。","sources":[{"label":"OpenAI：ChatGPT for Financial Services gets smarter with GPT-6.3 Astra","url":"https://openai.com/index/chatgpt-financial-services-updates"},{"label":"OpenAI：An update on OpenAI’s approach to safety cases","url":"https://openai.com/index/openai-safety-cases-update"}]},{"id":"技术2","title":"Google DeepMind 推出实时 Agent 安全监督代理，先于动作执行拦截间接提示词注入","source_tag":"Frontier Lab","stack_tag":"Agent","impact_level":"S","evidence_grade":"B","published_at":"2026-12-22","one_liner":"确定性安全工具搭配选择性 AI 推理预审动作，约 99% 正常开发流无感放行。","why_it_matters":"与同日 METR 对代理集群人工监督失效的警告呼应，确立「低摩擦确定性+推理双层拦截」范式。","what_happened":"Google DeepMind 于 12 月 22 日发布内置实时安全监督代理（Built-in Security Oversight Agent）。针对自主 AI Agent 在调用工具时易受网页/代码库中的间接提示词注入（Indirect Prompt Injection）诱导而执行越权操作的问题，该架构在动作实际落盘前插入两道关卡：先由低成本确定性规则与安全工具（如 Google Open Source Insights）做快速校验，仅对可疑多步轨迹触发选择性 AI 推理审查。该层已在数千万次内部开发者动作中运行并正部署至 Gemini 代码执行与 Google Antigravity。同日彭博援引 METR 评估指出 Anthropic 代理集群已庞大到人工监督难以覆盖（且 Opus 5.6 自助 API 默认 30 天留存引发 HN 热议）。","key_numbers":[{"label":"内部验证规模","value":"数千万次开发者 Agent 动作"},{"label":"正常流程放行率","value":"约 99% 日常开发流无中断通过"},{"label":"首批部署产品","value":"Gemini 代码执行 / Google Antigravity"}],"stack_checklist":{"RLVR / 后训练方法":"运行时独立监督代理与确定性规则混合护栏，不依赖重训底层业务 Agent 权重","推理增益与基线对照":"在数千万次内部开发动作中拦截高危/注入调用同时保留约 99% 正常流；与外部开源静态沙盒的横向精度对照未披露","工具使用与环境复杂度":"覆盖终端命令、代码库读写、外部依赖检索（Open Source Insights）与多步工具编排","长时程可靠性":"仅对高风险动作触发推理审查，避免全链路强推理带来的高延迟累积","Multi-Agent 协同与失败模式":"典型「执行代理 + 监督代理」双层结构；需防范高伪装多步共谋或跨会话慢速攻击漏检"},"baseline_comparison":"相比纯静态正则护栏（易被语义绕过）与全量 LLM 裁判（延迟爆炸），混合监督将昂贵推理收敛至 1% 边缘高危动作；与昨日 NVIDIA NOCA 的宿主机权限分离形成「架构隔离 + 行为语义审阅」互补。","evidence_rationale":"Google DeepMind 官网一手发布并披露千万级内部运行规模，但具体拦截召回率、误报绝对数与延迟分布尚未放出完整基准表，定为 B 级。","limitations":"「约 99% 正常流放行」的另一面是极端对抗样本下仍可能存在漏报（False Negative）或跨多轮隐蔽注入盲区，且独立基准可复现性待白皮书补充。","sources":[{"label":"Google DeepMind：Bringing real-time security oversight to AI agents","url":"https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/"},{"label":"Techmeme / Bloomberg：METR 评估代理集群人工监督瓶颈","url":"https://www.techmeme.com/261222/p37#a261222p37"},{"label":"Anthropic Changelog：Claude Opus 5.6 数据留存政策说明","url":"https://claude.com/changelog/claude-opus-5-6-data-retention"}]},{"id":"技术3","title":"Mistral 成立开源科学团队 Mistral Discovery，联合 CERN 与 ASML 挑战闭源科研壁垒","source_tag":"开源 / New Startup","stack_tag":"基模","impact_level":"A","evidence_grade":"B","published_at":"2026-12-22","one_liner":"Mistral 组建十余人开放科学实验室，联合五大科研与工业巨头研发开源科学模型。","why_it_matters":"对抗闭源实验室「高门槛科研专线化（如 Voyager）」趋势，争取基础科学工具链的开放与可复现性。","what_happened":"针对近期闭源大模型将最顶尖科学推理能力收紧至受邀 API 通道的趋势，Mistral AI 于 12 月 22 日宣布成立专门的基础科学开放研究团队 Mistral Discovery，并在 Hacker News 获 1,285 分热议。该团队由约十余位数学、物理与化学领域科学家及 AI 研究员组成，定位「贝尔实验室式」长周期研究，联合法国国家科研中心（CNRS）、INRIA、欧洲核子研究中心（CERN）、ASML 与三星（Samsung），共同打造开源科学推理模型、物理仿真工具与开放科学数据集。","key_numbers":[{"label":"核心合作伙伴","value":"CNRS / INRIA / CERN / ASML / Samsung"},{"label":"聚焦学科","value":"数学 / 物理 / 化学基础科学"},{"label":"社区热度 (HN)","value":"1,285 分 · 260 条评论"}],"stack_checklist":{"发布与开放方式（闭源/权重/许可）":"团队与战略合作启动公告；承诺未来模型、工具与数据集保持开源开放（具体开源许可证未披露）","相对上一代实质增量":"首次将 Mistral 资源系统性投向非商业向的基础科学推理与物理仿真底座","上下文长度与模态支持":"未披露（首期成果尚在研发中）","核心 Benchmark 与是否独立评测":"未披露（尚未公布首批模型或科学基准成绩）","成本 / 吞吐 / 时延":"未披露","定价与可用性":"未披露（规划开源发布）","安全等级与 System Card":"未披露（团队倡议以开放同行评议与可复现性替代黑箱访问限制）"},"baseline_comparison":"与 OpenAI（GPT-Ada Voyager 邀请制科研通道）及 Anthropic（封闭生物/物理评测）形成路线分野：Mistral 试图凭借欧洲算力/科研联盟（CERN、ASML）把科研基模拉回开源生态。","evidence_rationale":"Mistral 官方一手公告且合作机构阵容明确，但目前属团队成立与愿景宣言，尚无实际产出模型与基准数据，定为 B 级。","limitations":"十余人规模团队在算力预算上能否追平美系万卡集群仍存疑，首批开源科学模型交付时间表尚未明确。","sources":[{"label":"Mistral AI 官方公告：Mistral Discovery","url":"https://mistral.ai/news/mistral-discovery/"}]},{"id":"技术4","title":"MXI-RoboICL：几何感知的单样本具身上下文学习，34 项 RoboDojo 任务达 75.93%","source_tag":"顶校 Paper","stack_tag":"具身","impact_level":"A","evidence_grade":"A","published_at":"2026-12-22","one_liner":"将相机外参、3D 抓取点与指垫投影写入上下文，冻结 VLM 单样本操作登顶八大系统。","why_it_matters":"精确回答了「具身 ICL 上下文到底装什么」：纯 RGB 难以跨视角对齐，显式 3D 几何锚点可大幅缩短提示且提分。","what_happened":"面对单样本具身上下文学习（Embodied ICL，即不改模型权重、仅靠测试期提示里的少数示范完成新场景操作）在视角与夹爪位姿变化时难以仅凭 RGB 建立空间对应的痛点，论文提出 MXI-RoboICL。它在固定 24 步过渡（transition）上下文预算中，分配 18 槽给采样示范过渡、最多 6 槽给当前回合在线交互；每帧腕部图像均绑定拍摄时的相机外参（camera pose）与机器人本体状态（proprioception），并在图像上叠加渲染抓取中心与指垫内缘，同时附带 3D 抓取坐标、投影像素位置及指距数值，驱动冻结 VLM 推理。","key_numbers":[{"label":"RoboDojo 34 项单样本","value":"75.93% (597 布局，8 系统最高)"},{"label":"含 8 项零样本 Open 任务","value":"42 项均值 75.37%"},{"label":"核心静态规范长度","value":"中位 7,018 字符 (短 64.7–84.5%)"}],"stack_checklist":{"Context 内容（装什么）":"24 步上下文槽（18 示范过渡 + ≤6 当前回合交互），每步含腕部图（叠加抓取中心/指垫边缘）、捕获时相机位姿、本体状态、3D 抓取中心、投影像素坐标与指距","部署时权重是否更新":"否（使用完全冻结的视觉语言模型，例如搭配 GPT-6 Astra 推理）","是否 Cross-Skill":"是（测试含 34 项 one-shot 核心任务及 8 项 zero-shot Open 泛化任务，共 42 项）","History-Swap / Counterfactual 测试":"未披露（摘要聚焦 597 布局消融与提示长度对比，未报告显式反事实历史替换）","VLA / 世界模型 / 动作表示":"冻结 VLM 具身上下文策略（In-Context Learning），显式输出几何约束下的抓取/动作决策","数据规模与 Sim2Real 差距":"依托 RoboDojo 42 项跨布局测试；真机实验规模与 Sim2Real 落差摘要未披露","真机成功率（含分母）与人工干预率":"未披露（摘要仅报告 RoboDojo 597 布局 75.93% 仿真得分，真机分母未披露）","失败恢复与端到端时延":"最多保留 6 槽当前回合交互支持闭环纠偏；调冻结大模型推理的端到端控制时延未披露"},"baseline_comparison":"在 RoboDojo 34 项核心单样本任务（597 布局）上对比 8 套系统取得最高四类均值 75.93%，且核心规范中位长度仅 7,018 字符，比 4 个基线缩短 64.7%–84.5%。","evidence_rationale":"一手 arXiv 论文在 42 任务、597 组随机布局上完成 8 系统横向对照且数字详实，定为 A 级（需注意真机验证与闭环频率尚缺披露）。","limitations":"高度依赖精准标定的腕部相机外参（Extrinsics）与夹爪几何投影；若在非标定相机或高速动态接触场景下调用冻结大模型，时延与标定漂移将成为瓶颈。","sources":[{"label":"arXiv:2612.31854 — MXI-RoboICL: Geometry-Aware Embodied In-Context Learning","url":"https://arxiv.org/abs/2612.31854"}]},{"id":"技术5","title":"独立闭环实测重创 Alpamayo2-Edge-Robotics：540 次仿真仅 6.7% 成功，远逊传统 Nav2","source_tag":"顶校 Paper","stack_tag":"具身","impact_level":"S","evidence_grade":"A","published_at":"2026-12-22","one_liner":"默认相机下 VLA 导航碰撞率高达 70.8%，即使对齐标定配置仍大幅落后 Nav2。","why_it_matters":"给「端到端 VLA 取代经典模块化导航栈」泼了一盆关键冷水，揭示聚合榜单掩盖的碰撞与相机敏感性。","what_happened":"针对 NVIDIA 近期宣称在室内路径跟随与目标导航表现强劲的视觉-语言-动作模型 Alpamayo 2 Edge，独立研究团队在 Unitree G1 人形与 Go2 四足两款足式机器人、MuJoCo 与 IsaacSim 双仿真器、两栋重建建筑与五类未建图障碍场景中开展了 540 次闭环对照实验，对比零样本 Alpamayo、加装反应式 LiDAR 安全护盾的 Alpamayo 及传统模块化 ROS 2 Nav2 基线。结果令人震惊：默认相机与 0.60 米无碰撞判定下，Nav2 成功率 76.7% 且零摔倒，Alpamayo 仅 6.7% 且碰撞率达 70.8%；加装 LiDAR 护盾反而进一步掉至 4.2% 并增加摔倒；将 G1 相机严格对齐官方基准参数后，Alpamayo 升至 43.3%，但仍明显低于 Nav2 的 70.0%。","key_numbers":[{"label":"总闭环仿真次数","value":"540 次 (360 默认 + 180 对齐)"},{"label":"默认相机无碰撞成功","value":"Alpamayo 6.7% vs Nav2 76.7%"},{"label":"G1 对齐相机配置","value":"Alpamayo 43.3% vs Nav2 70.0%"}],"stack_checklist":{"Context 内容（装什么）":"连续 RGB 视觉观测流与自然语言导航指令（无预建地图）","部署时权重是否更新":"否（零样本闭环评测）","是否 Cross-Skill":"覆盖 6 条路线与 5 类未建图障碍场景（聚焦室内导航泛化，非跨操作技能）","History-Swap / Counterfactual 测试":"做了相机视角/内参反事实对照（180 次 G1 配置对齐实验证实其对部署相机极度脆弱）","VLA / 世界模型 / 动作表示":"端到端 VLA 导航策略 vs ROS 2 Nav2 模块化建图/规划栈","数据规模与 Sim2Real 差距":"跨 MuJoCo 与 IsaacSim 两大高保真物理引擎（共 540 轮闭环），尚未延伸至真机走廊实测","真机成功率（含分母）与人工干预率":"未披露（纯物理仿真闭环 540 次，含完整分母与 70.8% 碰撞/摔倒统计）","失败恢复与端到端时延":"外挂反应式 LiDAR 安全护盾会与 VLA 输出冲突，反而令成功率从 6.7% 恶化至 4.2%"},"baseline_comparison":"即使把到达半径放宽至 5.0 米并对齐官方测试相机参数，Alpamayo 2 Edge（43.3%）依然显著落后传统 ROS 2 Nav2（70.0%），且暴露了简单叠加密集安全护盾引发全身失稳的新失效模式。","evidence_rationale":"独立第三方跨双机器人、双物理引擎的 540 次大规模可复现实验，完整暴露分母、碰撞率与配置敏感性，属极高价值 A 级实证审计。","limitations":"测试场景仍属于可建图室内建筑路线（Nav2 天然占优的领域）；对于完全未知语义地标或跨楼层无图探索场景，两者差距边界仍有待补充。","sources":[{"label":"arXiv:2612.31680 — Can NVIDIA Alpamayo2-Edge-Robotics Replace Nav2?","url":"https://arxiv.org/abs/2612.31680"}]},{"id":"技术6","title":"StateVLA：以 SE(3) 等变几何场替代多视角 RGB 投影，打通 3D 感知到动作预测瓶颈","source_tag":"顶校 Paper","stack_tag":"具身","impact_level":"A","evidence_grade":"A","published_at":"2026-12-22","one_liner":"融合点云解耦为相机不变任务 token 与 SE(3) 等变几何场，代码已开源。","why_it_matters":"直指现有 3D VLA 先把点云投影成二维图再推动作造成的度量几何信息丢失。","what_happened":"现有 3D VLA 模型往往只在前端读取点云并重新渲染成多视角 2D 图像，导致推理与动作预测重新退化为缺乏尺度的 RGB token。StateVLA 构建了持久 3D 状态接口：从标定好的多视角 RGB-D 图像将视觉-语言语义直接抬升至融合点云，并分解为「相机视角不变的任务 token」与「SE(3) 等变几何场」（SE(3) 等变指当相机或物体发生三维刚体旋转与平移时，特征场随几何变换同步一致变化），再由粗到细点-动作解码器先在全局度量工作空间定锚目标，再围绕路点局部几何精修末端位姿。","key_numbers":[{"label":"评测覆盖","value":"3 项主流基准 + 真机部署"},{"label":"几何核心约束","value":"SE(3) 等变场 + 全局度量空间解码"},{"label":"开源状态","value":"GitHub 代码已公开"}],"stack_checklist":{"Context 内容（装什么）":"标定多视角 RGB-D 抬升后的持久 3D 融合点云状态（含附着语义与层级几何结构）","部署时权重是否更新":"否（推理期直接构建并前向传递 3D 状态接口）","是否 Cross-Skill":"报告涵盖未见任务泛化与视角变化鲁棒性，具体跨技能数摘要未单列","History-Swap / Counterfactual 测试":"未披露（但测试了视角刚体变换下的几何鲁棒性）","VLA / 世界模型 / 动作表示":"3D 几何接地 VLA：任务不变 token + SE(3) 等变场 + 粗到细点-动作末端位姿解码器","数据规模与 Sim2Real 差距":"跨 3 项基准与真机部署刷新 SOTA；具体各基准绝对百分点与真机降幅摘要未展开","真机成功率（含分母）与人工干预率":"真机完成部署验证，具体成功率分母与人工干预率摘要未披露","失败恢复与端到端时延":"未披露（融合多视角点云与等变场的推理时延需查正文）"},"baseline_comparison":"相较基于多视角图像投影的常规 3D VLA 基线，在全局度量空间直接定位与局部几何精修提升了跨视角与未见任务泛化，同时公开完整实现仓库。","evidence_rationale":"一手 arXiv 论文结构严谨且开源代码可查，涵盖三项基准与真机部署，定为 A 级（摘要缺失具体真机分母）。","limitations":"强依赖深度相机质量与精确的多视角相机标定（RGB-D 噪声或反光透明物体缺失深度时几何场可能失真）。","sources":[{"label":"arXiv:2612.34336 — StateVLA","url":"https://arxiv.org/abs/2612.34336"}]},{"id":"技术7","title":"理论与实证揭秘 In-Context RL 泛化边界：提示词决策 Transformer 无法自主外推","source_tag":"顶校 Paper","stack_tag":"Agent","impact_level":"A","evidence_grade":"A","published_at":"2026-12-22","one_liner":"固定状态读出模型内部任务估计，证明上下文均值读出必然锁死在训练区间边界内。","why_it_matters":"破解「测试成功=泛化」幻觉，给出「训练均值读出 vs 仿射统计量读出」的严格数学判据。","what_happened":"当上下文强化学习（In-Context RL）Agent 面对目标速度或机身质量等连续参数超出训练分布区间的未见任务时，常规只看最终回报（Return）无法区分「任务参数推断错了」还是「策略执行失败了」。本文在固定环境状态、仅改变提示词的前提下直接探针读出 Agent 内部任务估计，发现即便提示词里明确写着目标参数，Prompted Decision Transformer 的内部估计仍死死卡在训练区间边缘；扩增模型规模只能微弱越界且动作依旧停在边界。作者严格证明：凡是对训练任务做加权平均（convex combination）的读出头在数学上不可能超出训练集凸包，而基于提示统计量的仿射函数读出则可以。","key_numbers":[{"label":"实验变量","value":"目标速度 / 机身质量连续外推"},{"label":"经典上下文编码器","value":"估计值全部停留在训练区间内"},{"label":"因果干预发现","value":"注入真任务码仅恢复下界外推，上界仍失效"}],"stack_checklist":{"RLVR / 后训练方法":"聚焦 In-Context RL 架构表征与读出头（readout）机制分析，非特定 RLVR 配方","推理增益与基线对照":"对比 Prompted DT、专家轨迹条件化 Transformer、经典 Context Encoder 与仿射统计量变体","工具使用与环境复杂度":"连续控制任务族（目标速度、身体质量等单连续参数外推测试）","长时程可靠性":"揭示「推断（Inference）」与「执行（Execution）」可独立崩溃：即使给出正确任务编码，高于训练上限时执行依然失效","Multi-Agent 协同与失败模式":"单代理上下文泛化机制诊断；指明必须同时报告测试点相对训练范围的位置与内部任务估计读数"},"baseline_comparison":"相较仅按「held-out 回报」宣称泛化的现有工作，本文把错误拆解为任务推断上限与策略执行上限两层，证明仅靠堆大参数无法突破凸包平均读出架构的代数限制。","evidence_rationale":"兼具严谨数学证明与因果探针（固定状态换提示 + 注入真任务码干预），对具身/Agent 上下文泛化评测具有基准矫正意义，定为 A 级。","limitations":"研究限定于单连续参数变化的受控任务族；多参数耦合的复杂真实大语言/多模态 Agent 提示外推是否遵循相同低维流形机制仍待验证。","sources":[{"label":"arXiv:2612.32402 — What In-Context Reinforcement Learners Infer About Unseen Tasks","url":"https://arxiv.org/abs/2612.32402"}]},{"id":"技术8","title":"WBC-Agent：1,300 小时开放探索习得约 200 项人形全身技能并在 Unitree G1 落地","source_tag":"顶校 Paper","stack_tag":"具身","impact_level":"A","evidence_grade":"A","published_at":"2026-12-22","one_liner":"用技能开发与探索双 Agent 结合可提示全身基座策略，将特权程序蒸馏至真机。","why_it_matters":"打通了 LLM 高层推理与高维人形实时全身控制（WBC）及真机感知落地之间的两重鸿沟。","what_happened":"现有面向桌面机械臂的自我改进 Agent 难以直接驾驭人形机器人的高频平衡与高维全身控制（WBC）。WBC-Agent 提出双层协同与两段落地管线：由「技能开发 Agent」依托仿真反馈迭代编写仅指定局部身体目标的技能程序，交由可提示全身基础策略执行实时全身协调；「探索 Agent」则基于不断扩张的技能库自动生成新挑战环境与成功判据。为跨越 Sim2Real（特权仿真状态到真机视觉感知），团队提出 Agentic Grounding 把特权状态技能改写为感知驱动版本，并探索 Program-to-Policy 蒸馏。","key_numbers":[{"label":"自主探索算力时长","value":"1,300+ agent-hours"},{"label":"累计习得技能数","value":"约 200 项（含长时程组合）"},{"label":"真机验证平台","value":"Unitree G1 人形机器人"}],"stack_checklist":{"Context 内容（装什么）":"演化技能程序库、仿真反馈日志、新任务环境定义与真机感知接地（Grounding）反馈","部署时权重是否更新":"可部署策略 via Program-to-Policy 蒸馏或感知程序运行，推理期不再改写基础策略权重","是否 Cross-Skill":"是（开放式探索累计习得 ~200 项独立与长时程全身移动操作技能）","History-Swap / Counterfactual 测试":"未披露","VLA / 世界模型 / 动作表示":"高层程序化技能代码 + 可提示全身控制（Whole-Body Control）基础策略","数据规模与 Sim2Real 差距":"历经 1,300 Agent 小时仿真积累，通过 Agentic Grounding 将特权状态技能迁移至视觉感知","真机成功率（含分母）与人工干预率":"已展示 Unitree G1 感知全身技能与长时程任务真机演示，具体成功率分母与人工干预率摘要未披露","失败恢复与端到端时延":"底层依赖高频全身基础策略维持实时平衡协调；程序改写闭环在离线开发阶段完成"},"baseline_comparison":"新建涵盖全身移动与长时程推理的 WBC-Bench，解决了此前操作类自改进框架无法稳定控制高维双足平衡与全身协调的断点。","evidence_rationale":"南加大 Yue Wang / Daniel Seita 团队一手论文，1,300 小时开放探索规模与 Unitree G1 真机验证链路完整，定为 A 级（摘要缺失真机统计分母）。","limitations":"1,300 Agent 小时的探索计算与 API 成本较高；摘要仅以演示确认 G1 真机执行，尚缺大规模真机成功率与抗扰动统计表。","sources":[{"label":"arXiv:2612.32725 — WBC-Agent: Scaling Self-Improving Agents for Humanoid WBC","url":"https://arxiv.org/abs/2612.32725"}]},{"id":"技术9","title":"TriShard：页正交 KV 分片突破长上下文服务 HBM 容量墙，256K–512K TTFT 降 2.43x","source_tag":"顶校 Paper","stack_tag":"Infra","impact_level":"A","evidence_grade":"A","published_at":"2026-12-22","one_liner":"统一切分 MLA/DSA/MTP 三类 KV，GLM-5.3 逻辑 HBM 扩 6.68x 且并发升 3.5x。","why_it_matters":"直接解决长上下文 MoE+MLA 服务中上下文并行（CP）因全量复制 KV 导致的显存与主机内存膨胀。","what_happened":"原生上下文并行（Context Parallelism, CP）虽能避免重复计算二次方复杂度的 DSA 索引打分，却把持久 KV 缓存完整复制到 N_cp 张卡上，导致单卡有效 HBM 容量与主机 HiCache DRAM 均被压缩 N_cp 倍。TriShard 提出页正交（page-orthogonal）分片系统，按确定性页/块条带化统一切分 MLA 潜在 KV、DSA 索引键 K_idx 与多令牌预测（MTP）草稿 KV；结合零重排读装配、双流超前预取、1/N_cp 主机内存折叠与多写者 P→D 分段暂存，首次同时兼容流水线并行（PP）与 HiCache+MTP。","key_numbers":[{"label":"逻辑 HBM 扩容 (GLM-5.3)","value":"6.68x (TP8+CP8) / 3.30x (TP4xPP2+CP4)"},{"label":"256K–512K L1 首字延迟","value":"TTFT 降 2.28–2.43x (vs Layer-split)"},{"label":"多轮 SLA 并发 / 吞吐","value":"并发 +3.5x / 峰值输出 +2.14x"}],"stack_checklist":{"系统定位（训练/推理/数据/评测/RL Infra）":"超长上下文（256K–1M）MoE+MLA+DSA+MTP 大模型分布式推理服务引擎（基于 SGLang 体系）","吞吐 / 延迟 / 显存效率数字":"TP8+CP8 逻辑 HBM 扩 6.68x；L1 TTFT 降 2.28–2.43x、L2 降最高 42.3%；SLA 并发 +3.5x、吞吐 +2.14x","验证集群规模与硬件配置":"实测 TP8+CP8、TP4xPP2+CP4 等多卡集群（GLM-5.3），对照 SGLang Layer-split 与 KVShard v0.5.23","相对基线系统的实测加速比":"相对 Layer-split L1 TTFT 快 2.28–2.43x；相对全 CP Native+HiCache 并发升 3.5x；紧显存 1M+MTP 初始化成功","工程落地门槛与开源状态":"与 SGLang 上游 KVShard 并行演化，已做同构建对照实验（900K 上下文可初始化 1,748,992 逻辑槽）"},"baseline_comparison":"相比 SGLang 原有 Layer-split（不支持 PP 且缺 HiCache+MTP 联合支持）及近期序列级分片 KVShard v0.5.23，TriShard 在 512K L2 与 900K 混合命中场景下仍将中位 TTFT 再砍 22.5%–26.5%。","evidence_rationale":"一手论文针对 GLM-5.3 给出详尽的容量实测与 SGLang 同构建受控对比，数据颗粒度极细，定为 A 级。","limitations":"高度耦合 MLA + DSA（稀疏索引）+ MTP 架构特性；对于纯标准 GQA 稠密模型或中短上下文常规负载的收益相对有限。","sources":[{"label":"arXiv:2612.26616 — TriShard: Breaking the KV Capacity Wall in CP","url":"https://arxiv.org/abs/2612.26616"}]},{"id":"技术10","title":"White-Box Serving：零补丁插件让 vLLM 与 SGLang 在 CUDA Graph 下实时吐出内部激活","source_tag":"顶校 Paper","stack_tag":"Infra","impact_level":"B","evidence_grade":"A","published_at":"2026-12-22","one_liner":"以 Salted-KV 与固定缓冲算子打破线上推理黑盒，零源码修改接入 vLLM/SGLang。","why_it_matters":"让机械可解释性探针、激活引导与推理期层循环无需脱离生产级高速服务引擎即可实验。","what_happened":"开源权重模型一进入 vLLM 或 SGLang 生产服务器就变成「黑盒」，原因在于四堵工程墙：研究进程另启重复占显存、单请求激活干预（steering）污染共享前缀 KV 缓存、静态 CUDA Graph 会剥离 Python 动态 Hook、以及层循环（layer looping）暴力克隆整池 KV 拖累普通请求。论文提出双层解耦架构：用基于统一内存的 Rust/MLX 原型端 `mlxcel` 配合双出口残差旁路，再通过零补丁插件 `livectl` 把固定缓冲算子编入 vLLM/SGLang 的 CUDA Graph，并以内容寻址的 Salted-KV 隔离不同干预请求的缓存，借助按需 LoopPool 实现图模式层循环。","key_numbers":[{"label":"兼容生产引擎","value":"vLLM & SGLang（零源码补丁）"},{"label":"核心隔离机制","value":"内容寻址 Salted-KV + 按需 LoopPool"},{"label":"统一内存原型端","value":"mlxcel (Rust / Apple MLX)"}],"stack_checklist":{"系统定位（训练/推理/数据/评测/RL Infra）":"生产级 LLM 推理白盒化插件与跨引擎统一内存微调/探针基础设施","吞吐 / 延迟 / 显存效率数字":"通过固定缓冲算子保留 CUDA Graph 加速且避免层循环克隆全局 KV 池（跨引擎精确吞吐数字待查正文）","验证集群规模与硬件配置":"覆盖 Apple Silicon 统一内存（Rust/MLX）与 GPU 生产集群（vLLM / SGLang CUDA Graph）","相对基线系统的实测加速比":"消除独立研究进程权重重复加载与多秒重启开销，并保障普通请求零额外税负","工程落地门槛与开源状态":"采用零补丁外挂插件（livectl）设计，无需维护 vLLM/SGLang 魔改分支"},"baseline_comparison":"相较直接修改 vLLM 源码插桩或降级关闭 CUDA Graph（性能暴跌）来做激活引导与机制解释性实验，该方案实现了生产吞吐与白盒可观测性兼得。","evidence_rationale":"一手 arXiv 论文精准切中科研与推理 Infra 脱节痛点并实现跨引擎等效验证，定为 A 级（具体百分比开销需看正文）。","limitations":"固定缓冲算子与图后子批处理对任意非结构化动态拓扑干预的支持边界，以及极端高并发下 Salted-KV 对缓存命中率的稀释仍需评估。","sources":[{"label":"arXiv:2612.33896 — How Inference Changes LLMs from Black Box to White Box","url":"https://arxiv.org/abs/2612.33896"}]}],"macro":[{"id":"宏观1","category":"纳指100 · 半导体指数","title":"美国国会通过 MATCH Act 芯片法案引爆半导体抛售：SOX 重挫 4.57%，NVDA 跌 4.60%","impact_level":"S","evidence_grade":"A","published_at":"2026-12-23","data_as_of":"12/22 4:00–7:59 PM EST","one_liner":"众院放行对华芯片与设备维保限令，纳指100 收跌 1.33%，半导体板块领跌。","why_it_matters":"把出口管制从单卡算力延伸至盟友 150 天联动对齐与设备维保，放大全球半导体供应链政策折价。","what_happened":"美东时间 12 月 22 日美股半导体与科技成长股全面承压：PHLX 半导体指数（.SOX）大跌 4.57% 收报 9,662.64，NVIDIA（NVDA）跌 4.60% 收报 $134.93（盘后微弹 +0.71% 至 $135.88），TSMC（TSM）跌 3.06% 收报 $347.09，拖累 Nasdaq 100（.NDX）收跌 1.33% 至 27,528.26，QQQ 收报 $669.19（-1.30%）。直接导火索为美国国会通过含 MATCH Act 在内的强硬出口管制立法，赋予荷兰、日本等盟友 150 天窗口对齐对华芯片设备与维保限制否则面临二级惩罚；ASML 警告此举或限制其在华服务能力并倒逼中国加速本土替代。","key_numbers":[{"label":"PHLX 半导体 (.SOX)","value":"9,662.64 (-4.57%)"},{"label":"NVIDIA (NVDA)","value":"$134.93 (-4.60% / 盘后 +0.71%)"},{"label":"Nasdaq 100 (.NDX)","value":"27,528.26 (-1.33%)"},{"label":"TSMC (TSM)","value":"$347.09 (-3.06%)"}],"baseline_comparison":"相较前一日（12/21）.SOX 仅微跌 0.68%、NDX 收涨 0.26%，12/22 市场集中计价了 ASML 预警与盟友 150 天二级制裁条款带来的实质营收不确定性。","evidence_rationale":"全部指数与个股收盘及盘后数据源自 CNBC Quote API 一手实盘报价，搭配 CNBC 对 ASML 与法案条款的现场报道，定为 A 级。","limitations":"仅作宏观与算力供应链政策风险提示，不构成股票买卖建议；法案仍待总统签署及商务部执行细则落地。","sources":[{"label":"CNBC：Chip stocks fall after House passes bill tightening AI export controls","url":"https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html"},{"label":"CNBC 实时行情页：Nasdaq 100 (.NDX)","url":"https://www.cnbc.com/quotes/.NDX"}]},{"id":"宏观2","category":"存储板块 · HBM / DRAM","title":"Micron 确认 2027 全年 HBM 产能售罄，但受板块拖累 MU 仍回调 3.26% 至 $773.92","impact_level":"A","evidence_grade":"B","published_at":"2026-12-23","data_as_of":"12/22 4:00–7:59 PM EST","one_liner":"基本面端 2027 HBM 全部锁单至 2028，但股价随 SOX 下挫至 $773.92（盘后 +0.96%）。","why_it_matters":"印证存储行业正上演「极度紧缺的基本面」与「估值/地缘政策风险溢价」之间的剧烈博弈。","what_happened":"12 月 22 日存储板块跟随半导体整体回撤：Micron（MU）收跌 3.26% 报 $773.92（盘后回升 0.96% 至 $781.33），Western Digital（WDC）收跌 4.08% 报 $351.50（盘后 +0.59%）。基本面上，Micron 在财报电话会正式确认 2027 日历年 HBM 产能已 100% 售罄，客户锁单已延伸至 2028 年，并推进定制化 HBM 与纽约 $25B 产线；由于 HBM3E/HBM4E/未来 HBM5 消耗数倍晶圆产能，传统 DRAM 同步陷入紧缺。行业媒体 DigiTimes 同日指出三星传统 DRAM 盈利规模有望反超其 HBM 业务。","key_numbers":[{"label":"Micron (MU) 12/22 收盘","value":"$773.92 (-3.26% / 盘后 $781.33)"},{"label":"Western Digital (WDC)","value":"$351.50 (-4.08%)"},{"label":"2027 HBM 产能状态","value":"Micron 官宣 100% 售罄"}],"baseline_comparison":"MU 较前一日 $800.00 继续下探（距 52 周高点 $1,255.00 回撤约 38%），反映市场对 AI 资本开支见顶及出口管制的担忧短期压过锁单利好。","evidence_rationale":"股价与盘后数据为 CNBC 实时一手行情；2027 售罄表态源自财报电话会公开纪要，但三星传统 DRAM 盈利反超属产业媒体预测，综合定为 B 级。","limitations":"仅作存储供需与算力硬件瓶颈观察，不构成投资建议；后续需盯紧 2027 资本开支折旧对毛利率的边际稀释。","sources":[{"label":"CNBC 实时行情页：Micron Technology (MU)","url":"https://www.cnbc.com/quotes/MU"},{"label":"CNBC：Micron offers year-end reassurance on AI buildout, but skepticism remains","url":"https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html"}]},{"id":"宏观3","category":"黄金 · 美债与美元","title":"10Y 美债企稳 5.028% 高位，现货黄金回探 $3,600.93/oz 整数关口支撑","impact_level":"A","evidence_grade":"A","published_at":"2026-12-23","data_as_of":"2026-12-23 09:27 SGT / 12/22 8:27 PM EST","one_liner":"高名义利率与 106.16 强美元持续施压，现货黄金逼近 $3,600 心理位。","why_it_matters":"5% 无风险美债收益率持续抬高持有无息资产与长久期科技股的机会成本。","what_happened":"截至新加坡时间 12 月 23 日 09:27，Swissquote 实时现货黄金（XAU/USD）报 $3,600.93/oz（买价 $3,600.60 / 卖价 $3,601.26），较昨日（$3,614.20）再退约 $13 并直逼 $3,600 关口；COMEX 黄金期货（@GC.1）报 $3,611.40/oz（+0.11%）。利率与汇率端，美国 10 年期国债收益率（US10Y）维持 5.028%（+0.017），美元指数（.DXY）报 106.162（+0.05%），继续在高位压制贵金属反弹空间。","key_numbers":[{"label":"现货黄金 XAU/USD","value":"$3,600.93/oz (09:27 SGT)"},{"label":"COMEX 期货 @GC.1","value":"$3,611.40/oz (+0.11%)"},{"label":"US 10Y 收益率","value":"5.028% (+0.017)"},{"label":"美元指数 (.DXY)","value":"106.162 (+0.05%)"}],"baseline_comparison":"黄金自昨日 $3,614 进一步滑落至 $3,600 关口附近，距离年内 52 周低点 $3,425.20 缓冲收窄至约 5.1%。","evidence_rationale":"现货黄金源自 Swissquote Live BBO，期货、美债与美元源自 CNBC Quote API 实时报价，时间戳明确，定为 A 级。","limitations":"仅作宏观利率与避险资产状态跟踪，不构成交易建议；圣诞节前海外市场流动性趋薄，整数关口易出现瞬时滑点。","sources":[{"label":"CNBC 实时行情页：COMEX Gold (@GC.1)","url":"https://www.cnbc.com/quotes/@GC.1"},{"label":"CNBC 实时行情页：US 10Y Treasury Yield","url":"https://www.cnbc.com/quotes/US10Y"}]},{"id":"宏观4","category":"宏观情绪 · AI 安全外溢","title":"Anthropic 量子安全研究缓解加密密码学恐慌，比特币逆势反弹","impact_level":"B","evidence_grade":"B","published_at":"2026-12-23","data_as_of":"12/22 EST (CNBC 报道时点)","one_liner":"Anthropic 研究显示 AI 与量子进展尚难攻破比特币密码学，稳定市场情绪。","why_it_matters":"科技股大跌日风险资产出现明显分化，显示算力安全议题正直接定价到非主权资产估值中。","what_happened":"在 12 月 22 日半导体与纳指因芯片法案下挫的同一交易日，CNBC 报道称 Anthropic 最新研究在一定程度上安抚了投资者此前对「AI 辅助量子计算加速破解比特币椭圆曲线签名」的担忧，带动比特币价格应声反弹。市场据此认为短期内前沿模型尚不足以对主流加密账本密码学构成即时系统性威胁。","key_numbers":[{"label":"市场触发事件","value":"Anthropic 发布 AI/量子安全评估研究"},{"label":"资产情绪背离","value":"BTC 反弹 vs SOX -4.57%"}],"baseline_comparison":"相较近期每逢前沿推理模型升级便引发一轮「密码学破解焦虑」的条件反射，此次头部实验室自身研究提供了反向稳定锚。","evidence_rationale":"CNBC 市场报道客观记录了资产价格反应，但 Anthropic 研究细节对长期后量子迁移窗口的界定及单日行情归因存在媒体解读成分，定为 B 级。","limitations":"仅作宏观风险偏好与科技安全外溢观察，不构成任何加密资产买卖建议；单日波动亦受节前空头回补影响。","sources":[{"label":"CNBC：Bitcoin rallies after Anthropic research appears to temper quantum jitters","url":"https://www.cnbc.com/2026/12/22/bitcoin-rallies-after-as-anthropic-research-tempers-quantum-jitters.html"}]}],"news":[{"id":"新闻1","category":"新加坡本地 · 跨境交通","title":"新柔捷运 RTS Link 票价正式敲定：新加坡出发 S$9、新山出发 RM9","impact_level":"A","evidence_grade":"A","published_at":"2026-12-22","one_liner":"RTS Operations 公布按出发地本币计价方案（S$9 / RM9），基于客流与财务模型核定。","why_it_matters":"直接锚定新马跨境通勤与周末出行预算，是明年新山—新加坡北线一体化最关键民生参数。","what_happened":"连接新加坡兀兰北站与马来西亚柔佛新山武吉查卡站的新柔捷运系统（RTS Link）营运方 RTS Operations 于 12 月 22 日正式公布票价：从新加坡出发单程收费 9 新元（S$9），从新山出发单程收费 9 马来西亚林吉特（RM9），即严格按出发国当地货币计费。营运方表示定价综合考量了客流量预测、财务模型及营运可持续性。","key_numbers":[{"label":"新加坡 → 新山单程","value":"S$9"},{"label":"新山 → 新加坡单程","value":"RM9"},{"label":"公布主体","value":"RTS Operations"}],"baseline_comparison":"相较当前跨境巴士与火车（Shuttle Tebrau）的抢票拥堵与汇率不对等体验，统一整数本币票价兼顾通关效率与双边定价平衡。","evidence_rationale":"新柔捷运营运方官方公布且获新加坡官媒 CNA 一手报道，关键票价数值明确无歧义，定为 A 级。","limitations":"具体月票/常客折扣方案、孩童及乐龄优惠细则仍有待正式通车前另行公布。","sources":[{"label":"CNA：RTS Link fares set at S$9 from Singapore, RM9 from Johor Bahru","url":"https://www.channelnewsasia.com/asia/johor-bahru-singapore-rts-link-6731496"}]},{"id":"新闻2","category":"新加坡本地 · 公共卫生与文化","title":"新加坡流感病例维持高位（多国流感季提前），新加坡华乐团迎 30 周年专题","impact_level":"B","evidence_grade":"A","published_at":"2026-12-22","one_liner":"年底海外返新及多国提前入流感季推高本地诊所就诊量；SCO 步入 30 周年。","why_it_matters":"年底出入境高峰期实验室与室内公共场合感染风险升温，建议科研与出行人群留意防护。","what_happened":"CNA 12 月 22 日报道，因多个主要旅游目的地今年流感季提前到来，新加坡本地全科诊所近期接待的流感样病例维持高位，不少患者在海外度假期间或返新后迅速发病，预计高流行态势短期内仍将持续。文化方面，《海峡时报》同日刊出新加坡华乐团（Singapore Chinese Orchestra, SCO）成立 30 周年人物专访。","key_numbers":[{"label":"本地流行趋势","value":"年末维持高位（受海外提前入季叠加）"},{"label":"本地文化节点","value":"新加坡华乐团 (SCO) 30 周年"}],"baseline_comparison":"往年 12 月本就属北半球冬季与新加坡传统雨季双重叠加窗口，今年因日韩/欧美部分地区流感季提前而呈现更集中的跨境输入特征。","evidence_rationale":"新加坡权威主流媒体 CNA 与《海峡时报》一手报道，事实客观克制，定为 A 级。","limitations":"报道未公布全岛每周具体急诊/诊所监测绝对病例数，属定性预警与文化专题汇集。","sources":[{"label":"CNA：Singapore flu cases expected to remain elevated","url":"https://www.channelnewsasia.com/singapore/flu-cases-elevated-season-early-overseas-countries-6731501"},{"label":"The Straits Times：Singapore Chinese Orchestra at 30","url":"https://www.straitstimes.com/singapore/faces-of-the-music-singapore-chinese-orchestra-at-30"}]},{"id":"新闻3","category":"国际要闻","title":"特朗普证实将白宫旁历史建筑以 2,500 万美元售予其个人图书馆基金会，引发估价争议","impact_level":"B","evidence_grade":"B","published_at":"2026-12-23","one_liner":"白宫旁美国红十字会总部大楼拟以 $25M 易手，批评者质疑作价偏低，白宫坚称合法。","why_it_matters":"围绕联邦历史资产处置与利益冲突边界的司法及国会监督拉锯或持续牵动华盛顿政治议程。","what_happened":"据 BBC 12 月 23 日报道，美国总统特朗普证实已达成协议，将毗邻白宫的美国红十字会历史总部大楼以 2,500 万美元（$25M）出售给其个人总统图书馆基金会。批评人士指出该地段历史物业实际市值远高于 2,500 万美元（其具体估值区间目前属批评方单方面陈述，未独立确认）；特朗普政府则回应称整项出售程序完全遵循联邦法律规范。","key_numbers":[{"label":"确认交易作价","value":"$25,000,000（白宫旁红十字会总部）"},{"label":"买方主体","value":"特朗普总统图书馆基金会"}],"baseline_comparison":"有别于历任美国总统通常在卸任后回原籍州选址筹建图书馆，该交易直接锁定华盛顿特区白宫核心区联邦周边历史物业。","evidence_rationale":"交易本身获特朗普本人证实并由 BBC 报道，但「大幅低于市价」与「完全合规」双方表述存在政治争议且缺独立第三方资产评估报告，定为 B 级。","limitations":"报道尚未披露完整独立商业地产估价明细，国会监督委员会是否介入调查仍有待观察。","sources":[{"label":"BBC News：Trump confirms deal to sell Red Cross headquarters to Trump library foundation","url":"https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo"}]},{"id":"新闻4","category":"音乐动态","title":"神秘灵魂乐集体 Sault 突袭发行新专《Untitled (Courage)》；Chairlift 成员推新数字格式 ALBM","impact_level":"B","evidence_grade":"A","published_at":"2026-12-22","one_liner":"Sault 祭出 2026 年第二张惊喜专辑；制作人 Patrick Wimberly 试图用 ALBM 重塑手机听专体验。","why_it_matters":"一面是极致反宣传的地下灵魂乐集体继续高产输出，一面是流媒体疲劳下音乐人对数字专辑形态的新实验。","what_happened":"据 Pitchfork 12 月 22 日报道，极少露面的英国灵魂/放克音乐集体 Sault 再次毫无预警地放出 2026 年第二张完整专辑《Untitled (Courage)》。同日 NME 报道，前独立流行乐队 Chairlift 成员、知名制作人 Patrick Wimberly 正式推出名为 ALBM 的全新数字专辑发行格式，称希望为移动端用户打造超越传统播放列表碎片化的沉浸式专辑体验与更健康的创作者经济回报。","key_numbers":[{"label":"Sault 2026 年产量","value":"第 2 张突袭专辑《Untitled (Courage)》"},{"label":"新数字格式","value":"ALBM（Patrick Wimberly 发起）"}],"baseline_comparison":"Sault 自 2020 年代以来多次以限时免费下载或零预热空降方式打破主流宣发节奏；ALBM 则切入 Bandcamp 与 Apple Music 之间的移动端互动专辑空白带。","evidence_rationale":"Pitchfork 与 NME 音乐行业核心媒体一手报道，发行与发布事实清晰，定为 A 级。","limitations":"ALBM 的具体版权分成比例与首批入驻独立厂牌规模尚未全部公开，新格式长期留存率仍待市场检验。","sources":[{"label":"Pitchfork：Sault Return With Surprise Album Untitled (Courage)","url":"https://pitchfork.com/story/sault-return-with-surprise-album-untitled-courage/"},{"label":"NME：Chairlift's Patrick Wimberly launches new digital album format, ALBM","url":"https://www.nme.com/news/music/chairlift-patrick-wimberly-new-digital-album-format-albm-3979620"}]}]}},"audit":{"passed":true,"checked_at_sgt":"2026-12-23 09:30:14 SGT","counts":{"tech":10,"macro":4,"news":4},"checks":[{"name":"date_freshness","ok":true,"detail":"issue=2026-12-23, expected=2026-12-23"},{"name":"coverage_audit","ok":true,"detail":"tiers_ok=True, frontier_labs=8"},{"name":"section_counts","ok":true,"detail":"{'tech': 10, 'macro': 4, 'news': 4}"},{"name":"url_reachability","ok":true,"detail":"26/26 reachable"},{"name":"html_size_budget","ok":true,"detail":"105.6 KB / 200 KB limit"}],"errors":[],"warnings":["技术9 一句话结论偏长（56 字，建议 ≤40 字）","宏观2 一句话结论偏长（57 字，建议 ≤40 字）","新闻4 一句话结论偏长（62 字，建议 ≤40 字）"]},"profile":{"updated_at":"","boost_keywords":[],"muted_keywords":[],"notes":["公开阅读版已自动剥离本地个人兴趣画像与私密笔记；你在浏览器内的划线/收藏仅保存在当前设备本地。"]},"annotations":{"highlights":[],"bookmarks":[],"reactions":{}},"archive":[{"date":"2026-12-23","is_current":true,"is_monday":false,"overview":"前沿实验室焦点从模型发新转向「Agent 运行时安全与合规门禁」：OpenAI 升级 GPT-6.3 Astra 金融推理并强制所有科研推理作业通过 Control Room 安全案例审批，DeepMind 推出先于动作执行的实时安全监督代","counts":{"tech":10,"macro":4,"news":4},"top_tech":"OpenAI 升级 GPT-6.3 Astra 金融推理，并强制科研推理作业通过 Control Room 安全案例门禁","top_macro":"美国国会通过 MATCH Act 芯片法案引爆半导体抛售：SOX 重挫 4.57%，NVDA 跌 4.60%","items_brief":[{"id":"技术1","title":"OpenAI 升级 GPT-6.3 Astra 金融推理，并强制科研推理作业通过 Control Room 安全案例门禁","one_liner":"GPT-6.3 Astra 投行基准达 50.9%，同日 OpenAI 强制所有推理实验先过安全门禁。"},{"id":"技术2","title":"Google DeepMind 推出实时 Agent 安全监督代理，先于动作执行拦截间接提示词注入","one_liner":"确定性安全工具搭配选择性 AI 推理预审动作，约 99% 正常开发流无感放行。"},{"id":"技术3","title":"Mistral 成立开源科学团队 Mistral Discovery，联合 CERN 与 ASML 挑战闭源科研壁垒","one_liner":"Mistral 组建十余人开放科学实验室，联合五大科研与工业巨头研发开源科学模型。"},{"id":"宏观1","title":"美国国会通过 MATCH Act 芯片法案引爆半导体抛售：SOX 重挫 4.57%，NVDA 跌 4.60%","one_liner":"众院放行对华芯片与设备维保限令，纳指100 收跌 1.33%，半导体板块领跌。"},{"id":"宏观2","title":"Micron 确认 2027 全年 HBM 产能售罄，但受板块拖累 MU 仍回调 3.26% 至 $773.92","one_liner":"基本面端 2027 HBM 全部锁单至 2028，但股价随 SOX 下挫至 $773.92（盘后 +0.96%）。"},{"id":"宏观3","title":"10Y 美债企稳 5.028% 高位，现货黄金回探 $3,600.93/oz 整数关口支撑","one_liner":"高名义利率与 106.16 强美元持续施压，现货黄金逼近 $3,600 心理位。"},{"id":"新闻1","title":"新柔捷运 RTS Link 票价正式敲定：新加坡出发 S$9、新山出发 RM9","one_liner":"RTS Operations 公布按出发地本币计价方案（S$9 / RM9），基于客流与财务模型核定。"},{"id":"新闻2","title":"新加坡流感病例维持高位（多国流感季提前），新加坡华乐团迎 30 周年专题","one_liner":"年底海外返新及多国提前入流感季推高本地诊所就诊量；SCO 步入 30 周年。"},{"id":"新闻3","title":"特朗普证实将白宫旁历史建筑以 2,500 万美元售予其个人图书馆基金会，引发估价争议","one_liner":"白宫旁美国红十字会总部大楼拟以 $25M 易手，批评者质疑作价偏低，白宫坚称合法。"}]},{"date":"2026-12-22","is_current":false,"is_monday":false,"overview":"过去 48 小时前沿实验室密集出牌：Anthropic 加量不加价发布 Claude 5.6 双模型，OpenAI 借 Voyager 开放内部模型 GPT-Ada 并推出安全模型 GPT-6.2 Cyber；美国国会通过 AI 芯片出口管","counts":{"tech":10,"macro":4,"news":4},"top_tech":"Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6，同步更新 Constitution 并试点 14 天自改","top_macro":"Anthropic 纳入纳指100 首日跌近 7%（蒸发 1,470 亿美元），10Y 美债收益率突破 5.02%","items_brief":[{"id":"技术1","title":"Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6，同步更新 Constitution 并试点 14 天自改进限速","one_liner":"双模型保持 5.5 同价并提供无加价 1M 上下文，重点补强视觉空间推理与长程编码。"},{"id":"技术2","title":"OpenAI 启动 Voyager 计划开放内部模型 GPT-Ada，并推出安全模型 GPT-6.2 Cyber","one_liner":"OpenAI 借邀请制 Voyager 开放内部模型 GPT-Ada，并推出安全模型 GPT-6.2 Cyber。"},{"id":"技术3","title":"NVIDIA Labs 开源安全计算机操作框架 NOCA，分离提案与执行权限并在 OSWorld 2.1 登顶","one_liner":"解耦模型提案权与宿主机执行权限，OSWorld 1.0 达 90.8%、2.1 居首。"},{"id":"宏观1","title":"Anthropic 纳入纳指100 首日跌近 7%（蒸发 1,470 亿美元），10Y 美债收益率突破 5.02%","one_liner":"纳指100 微涨 0.26%，但新晋成分股 Anthropic 跌破 2 万亿、10Y 美债破 5%。"},{"id":"宏观2","title":"存储板块景气锁单与盈利见顶争议交锋：MU 收报 $800.00（盘后回落近 1%），HBM 格局生变","one_liner":"Micron 2027 供给高比例锁单，但盈利见顶担忧压制 MU 收报 $800（盘后 -0.98%）。"},{"id":"宏观3","title":"10Y 美债破 5% 与美元走强双重压制，现货黄金回落至 $3,614/oz 近三周低位","one_liner":"现货黄金 XAU/USD 报 $3,614.20/oz，承压于 5% 美债与加息定价升温。"},{"id":"新闻1","title":"美国芯片管控风波外溢新加坡：NVIDIA 客户 Megaspeed 面临新加坡当局进一步执法审查","one_liner":"美议员紧盯芯片转运漏洞之际，新加坡资深法务调查员介入 NVIDIA 客户 Megaspeed 审查。"},{"id":"新闻2","title":"新加坡碳排放预计突破 2028 达峰目标；资深外交官 Burhan Gafoor 获任新任驻美大使","one_liner":"全球绿能逆风拖累电力脱碳，新加坡排放仍将上行；气候谈判老将出任驻美大使。"},{"id":"新闻3","title":"BTS 国家体育场四连唱进入收官场，警方通报新加坡演出门票诈骗案","one_liner":"BTS Arirang 巡演新加坡站已完成前三场（余收官场），警方提醒警惕二手票务诈骗。"}]}],"weekly_reviews":[]}</script>
+<script>
+(function() {
+  // 1. Sandbox-safe storage wrapper (no bare localStorage, no alert/prompt)
+  const _memStore = {};
+  function safeGet(key, fallback) {
+    try {
+      const v = window.localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (_) {
+      return Object.prototype.hasOwnProperty.call(_memStore, key) ? _memStore[key] : fallback;
+    }
+  }
+  function safeSet(key, val) {
+    _memStore[key] = val;
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  // 2. Parse embedded payload & initialize all DOM refs upfront
+  const DATA = JSON.parse(document.getElementById("briefData").textContent);
+  const ISSUE = DATA.issue || {};
+  const AUDIT = DATA.audit || {};
+  const PROFILE = DATA.profile || {};
+  const PERSISTED_ANN = DATA.annotations || { highlights: [], bookmarks: [], reactions: {} };
+  const STORAGE_KEY = "ai_brief_session_" + (ISSUE.date || "latest");
+
+  const hdrDate = document.getElementById("hdrDate");
+  const btnAudit = document.getElementById("btnAudit");
+  const btnArchive = document.getElementById("btnArchive");
+  const btnProfile = document.getElementById("btnProfile");
+  const btnSync = document.getElementById("btnSync");
+  const syncBadge = document.getElementById("syncBadge");
+  const alertHost = document.getElementById("alertHost");
+  const heroSection = document.getElementById("heroSection");
+  const weeklyHost = document.getElementById("weeklyHost");
+  const sectionsHost = document.getElementById("sectionsHost");
+  const drawerOverlay = document.getElementById("drawerOverlay");
+  const drawerPanel = document.getElementById("drawerPanel");
+  const drawerKicker = document.getElementById("drawerKicker");
+  const drawerBody = document.getElementById("drawerBody");
+  const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+  const modalOverlay = document.getElementById("modalOverlay");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const btnCloseModal = document.getElementById("btnCloseModal");
+  const selToolbar = document.getElementById("selToolbar");
+  const btnCaptureSel = document.getElementById("btnCaptureSel");
+  const toastEl = document.getElementById("toast");
+
+  // Pending unsynced edits in this reading session
+  const sessionState = safeGet(STORAGE_KEY, {
+    highlights: [],
+    bookmarks: [],
+    reactions: {},
+    add_boost: [],
+    add_mute: []
+  });
+
+  let activeItem = null;
+  let pendingQuote = "";
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, okMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast(okMsg); } catch (_) { showToast("请手动复制弹窗中的文本"); }
+    document.body.removeChild(ta);
+  }
+
+  function itemKey(item) { return (ISSUE.date || "") + ":" + (item.id || ""); }
+
+  function isBookmarked(item) {
+    const id = item.id, d = ISSUE.date;
+    return (PERSISTED_ANN.bookmarks || []).some(b => b.issue_date === d && b.item_id === id) ||
+           sessionState.bookmarks.some(b => b.issue_date === d && b.item_id === id);
+  }
+  function getReaction(item) {
+    const k = itemKey(item);
+    if (sessionState.reactions[k]) return sessionState.reactions[k];
+    const p = (PERSISTED_ANN.reactions || {})[k];
+    return p ? p.value : "";
+  }
+  function getItemHighlights(item) {
+    const id = item.id, d = ISSUE.date;
+    const oldH = (PERSISTED_ANN.highlights || []).filter(h => h.issue_date === d && h.item_id === id);
+    const newH = sessionState.highlights.filter(h => h.issue_date === d && h.item_id === id);
+    return oldH.concat(newH);
+  }
+  function countUnsynced() {
+    return sessionState.highlights.length + sessionState.bookmarks.length +
+           Object.keys(sessionState.reactions).length +
+           sessionState.add_boost.length + sessionState.add_mute.length;
+  }
+  function persistSession() {
+    safeSet(STORAGE_KEY, sessionState);
+    syncBadge.textContent = String(countUnsynced());
+  }
+
+  // 3. Render header & hero
+  function renderTop() {
+    const wd = ISSUE.weekday_zh || ISSUE.weekday || "";
+    hdrDate.textContent = (ISSUE.date || "") + (wd ? " · " + wd : "");
+    const ok = !!AUDIT.passed;
+    btnAudit.className = "pill-btn " + (ok ? "ok" : "warn");
+    btnAudit.textContent = ok ? "自检通过" : "自检告警";
+    syncBadge.textContent = String(countUnsynced());
+
+    if (ISSUE.degraded_warning) {
+      alertHost.innerHTML = `<div class="alert-banner"><strong>运行降级 / 异常提示</strong>${esc(ISSUE.degraded_warning)}</div>`;
+    }
+
+    const counts = AUDIT.counts || {};
+    heroSection.innerHTML = `
+      <div class="hero-kicker">
+        <span>${ISSUE.is_monday ? "周一特刊 · 含周度趋势复盘" : "ML PhD Research Brief"}</span>
+        <span>·</span>
+        <span>窗口：过去 ${esc(ISSUE.window_hours || 48)}h</span>
+        <span>·</span>
+        <span>生成：${esc(ISSUE.generated_at_sgt || "")}</span>
+      </div>
+      <p class="hero-overview">${esc(ISSUE.overview || "")}</p>
+      <div class="hero-meta">
+        <span>技术 <code>${counts.tech || 0}</code> 条</span>
+        <span>宏观与市场 <code>${counts.macro || 0}</code> 条</span>
+        <span>新闻与本地 <code>${counts.news || 0}</code> 条</span>
+        <span>追问示例：<code>展开技术1</code> · <code>对比技术2与基线</code></span>
+      </div>
+    `;
+
+    // Weekly trend review on Mondays
+    const wr = ISSUE.weekly_review;
+    if (wr && wr.trends && wr.trends.length) {
+      weeklyHost.innerHTML = `
+        <div class="weekly-panel">
+          <h2>周度趋势复盘（${esc(wr.week_label || ISSUE.date)}）</h2>
+          ${wr.summary ? `<p style="margin:0 0 12px;font-size:14px;color:var(--ink);">${esc(wr.summary)}</p>` : ""}
+          <div class="weekly-grid">
+            ${wr.trends.map(t => `
+              <div class="weekly-card">
+                <h4>${esc(t.title)}</h4>
+                <p>${esc(t.synthesis)}</p>
+                ${t.counter_signal ? `<p style="margin-top:6px;color:var(--amber);">反例/风险：${esc(t.counter_signal)}</p>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // 4. Render 3 independent horizontal card rails
+  function renderMarketStrip() {
+    const snap = ISSUE.market_snapshot;
+    if (!snap || !snap.quotes || !snap.quotes.length) return "";
+    const chips = snap.quotes.map(q => {
+      const pct = String(q.change_pct || "");
+      const cls = pct.startsWith("+") ? "up" : (pct.startsWith("-") ? "down" : "");
+      return `
+        <div class="ticker-chip">
+          <span class="ticker-sym">${esc(q.symbol)}</span>
+          <span class="ticker-val">${esc(q.price)}</span>
+          <span class="ticker-chg ${cls}">${esc(pct || q.currency || "")}</span>
+          <span class="ticker-time">${esc(q.as_of || "")}</span>
+        </div>
+      `;
+    }).join("");
+    return `<div class="ticker-strip" aria-label="实时行情快照">${chips}</div>`;
+  }
+
+  const SECTION_META = [
+    { key: "tech", title: "技术", sub: "按影响力排序 · 来源 × 技术栈双标签" },
+    { key: "macro", title: "宏观与市场", sub: "仅事实与风险提示，不荐股 · 标注采集时点" },
+    { key: "news", title: "新闻与本地", sub: "国际要闻 · 新加坡活动 · 音乐动态" },
+  ];
+
+  function renderSections() {
+    const secs = ISSUE.sections || {};
+    sectionsHost.innerHTML = SECTION_META.map(sm => {
+      const items = secs[sm.key] || [];
+      const tickerHtml = sm.key === "macro" ? renderMarketStrip() : "";
+      const cardsHtml = items.length ? items.map((it, i) => {
+        const dual = sm.key === "tech"
+          ? `${it.source_tag || ""} × ${it.stack_tag || ""}`
+          : (it.category || sm.title);
+        const ev = it.evidence_grade || "B";
+        const bm = isBookmarked(it);
+        const rx = getReaction(it);
+        const hlCount = getItemHighlights(it).length;
+        return `
+          <article class="brief-card ${rx === "dislike" ? "disliked" : ""}" data-sec="${sm.key}" data-idx="${i}">
+            <div>
+              <div class="card-top">
+                <div class="card-badges">
+                  <span class="id-tag">${esc(it.id)}</span>
+                  <span class="impact-tag">影响 ${esc(it.impact_level || "A")}</span>
+                  <span class="ev-tag ev-${esc(ev)}">证据 ${esc(ev)}</span>
+                  ${it.backfill_note ? `<span class="backfill-tag">${esc(it.backfill_note)}</span>` : ""}
+                </div>
+                <button class="icon-btn ${bm ? "active" : ""}" data-act="bm" data-sec="${sm.key}" data-idx="${i}" title="收藏">${bm ? "★" : "☆"}</button>
+              </div>
+              <div class="dual-tag">${esc(dual)}</div>
+              <h3 class="card-title">${esc(it.title)}</h3>
+              <p class="card-oneliner">${esc(it.one_liner)}</p>
+              <p class="card-why">${esc(it.why_it_matters)}</p>
+            </div>
+            <div class="card-foot">
+              <div class="card-mini-actions">
+                <button class="icon-btn ${rx === "like" ? "active" : ""}" data-act="like" data-sec="${sm.key}" data-idx="${i}" title="感兴趣">👍</button>
+                <button class="icon-btn ${rx === "dislike" ? "active-down" : ""}" data-act="dislike" data-sec="${sm.key}" data-idx="${i}" title="不感兴趣">👎</button>
+                ${hlCount ? `<span style="font-family:var(--mono);font-size:11px;color:var(--accent-deep);">✎ ${hlCount}</span>` : ""}
+              </div>
+              <span>${it.data_as_of ? esc(it.data_as_of) : "展开详情 →"}</span>
+            </div>
+          </article>
+        `;
+      }).join("") : `<div class="detail-block" style="width:100%;color:var(--muted);">今日该板块无达到门槛的高信噪比条目（按宁缺毋滥原则留空）。</div>`;
+
+      return `
+        <section class="section-block">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">${sm.title}</h2>
+              <span class="section-sub">${sm.sub}</span>
+            </div>
+            <div class="rail-nav">
+              <button class="nav-arrow" data-scroll="${sm.key}" data-dir="-1" aria-label="向左滚动">‹</button>
+              <button class="nav-arrow" data-scroll="${sm.key}" data-dir="1" aria-label="向右滚动">›</button>
+            </div>
+          </div>
+          ${tickerHtml}
+          <div class="card-rail" id="rail_${sm.key}">${cardsHtml}</div>
+        </section>
+      `;
+    }).join("");
+  }
+
+  // 5. Detail Drawer
+  function buildForwardText(it) {
+    const url = (it.sources && it.sources[0]) ? it.sources[0].url : "";
+    const tag = it.source_tag ? `${it.source_tag} × ${it.stack_tag}` : (it.category || "");
+    return [
+      `展开 ${it.id} [${ISSUE.date}] ${it.title}`,
+      tag ? `标签：${tag} | 证据：${it.evidence_grade}` : `证据：${it.evidence_grade}`,
+      `结论：${it.one_liner}`,
+      url ? `一手链接：${url}` : "",
+      `请基于该条原始证据展开分析：`
+    ].filter(Boolean).join("\n");
+  }
+
+  function openDrawer(secKey, idx) {
+    const it = ((ISSUE.sections || {})[secKey] || [])[idx];
+    if (!it) return;
+    activeItem = { secKey, idx, item: it };
+    const dual = secKey === "tech" ? `${it.source_tag || ""} × ${it.stack_tag || ""}` : (it.category || secKey);
+    const bm = isBookmarked(it);
+    const rx = getReaction(it);
+    const hls = getItemHighlights(it);
+
+    drawerKicker.textContent = `${ISSUE.date} · ${it.id} · ${dual}`;
+    const nums = (it.key_numbers || []).map(n => `<span class="metric-chip"><b>${esc(n.label)}</b>${esc(n.value)}</span>`).join("");
+
+    let checklistHtml = "";
+    if (it.stack_checklist && Object.keys(it.stack_checklist).length) {
+      const rows = Object.entries(it.stack_checklist).map(([k, v]) => {
+        const vs = String(v || "未披露");
+        const isMiss = vs.indexOf("未披露") === 0 || vs.toLowerCase() === "n/a" || vs === "-";
+        return `<tr><th>${esc(k)}</th><td>${isMiss ? `<span class="undisclosed">${esc(vs)}</span>` : esc(vs)}</td></tr>`;
+      }).join("");
+      checklistHtml = `
+        <div class="detail-block">
+          <div class="detail-label">${esc(it.stack_tag || "")} 固定核查表</div>
+          <table class="check-table">${rows}</table>
+        </div>
+      `;
+    }
+
+    const srcHtml = (it.sources || []).map(s => `
+      <li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(s.label || s.url)}</a></li>
+    `).join("");
+
+    const hlHtml = hls.map(h => `
+      <div class="hl-item">
+        <div class="hl-q">“${esc(h.quote)}”</div>
+        ${h.note ? `<div class="hl-n">笔记：${esc(h.note)}</div>` : ""}
+      </div>
+    `).join("");
+
+    drawerBody.innerHTML = `
+      <div class="card-badges" style="margin-bottom:6px;">
+        <span class="id-tag">${esc(it.id)}</span>
+        <span class="impact-tag">影响 ${esc(it.impact_level || "A")}</span>
+        <span class="ev-tag ev-${esc(it.evidence_grade || "B")}">证据 ${esc(it.evidence_grade || "B")}</span>
+        ${it.published_at ? `<span class="id-tag">发布 ${esc(it.published_at)}</span>` : ""}
+        ${it.data_as_of ? `<span class="id-tag">数据时点 ${esc(it.data_as_of)}</span>` : ""}
+        ${it.backfill_note ? `<span class="backfill-tag">${esc(it.backfill_note)}</span>` : ""}
+      </div>
+      <h2 class="drawer-title">${esc(it.title)}</h2>
+      <div class="drawer-actions">
+        <button class="pill-btn primary" id="dBtnForward">转发给 Agent 讨论</button>
+        <button class="pill-btn ${bm ? "ok" : ""}" id="dBtnBm">${bm ? "★ 已收藏" : "☆ 收藏"}</button>
+        <button class="pill-btn ${rx === "like" ? "ok" : ""}" id="dBtnLike">👍 感兴趣</button>
+        <button class="pill-btn ${rx === "dislike" ? "warn" : ""}" id="dBtnDislike">👎 不感兴趣</button>
+        <button class="pill-btn" id="dBtnAddNote">✎ 划线/加笔记</button>
+      </div>
+
+      <div class="note-composer" id="noteComposer">
+        <div class="note-quote-preview" id="noteQuotePreview"></div>
+        <textarea id="noteInput" rows="2" placeholder="输入你的思考、追问或判断（可选）…"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="pill-btn primary" id="btnSaveNote">保存标注</button>
+          <button class="pill-btn" id="btnCancelNote">取消</button>
+        </div>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">一句话结论 & 为什么重要</div>
+        <p class="detail-text" style="font-weight:600;margin-bottom:8px;">${esc(it.one_liner)}</p>
+        <p class="detail-text" style="color:var(--muted);">${esc(it.why_it_matters)}</p>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">发生了什么 · 关键事实与数字</div>
+        <p class="detail-text">${esc(it.what_happened)}</p>
+        ${nums ? `<div class="metrics-row">${nums}</div>` : ""}
+      </div>
+
+      ${checklistHtml}
+
+      <div class="detail-block">
+        <div class="detail-label">与此前基线 / 上一代对照</div>
+        <p class="detail-text">${esc(it.baseline_comparison)}</p>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">证据等级依据（${esc(it.evidence_grade)} 级）</div>
+        <p class="detail-text">${esc(it.evidence_rationale)}</p>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">主要局限与风险</div>
+        <p class="detail-text">${esc(it.limitations)}</p>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">一手来源链接</div>
+        <ul class="source-list">${srcHtml}</ul>
+      </div>
+
+      <div class="detail-block" id="drawerHlBlock">
+        <div class="detail-label">本条划线与笔记（选中上方任意文字可直接划线）</div>
+        ${hlHtml || `<p style="margin:0;font-size:13px;color:var(--subtle);">暂无标注。选中详情中任意句子或点上方「划线/加笔记」即可记录。</p>`}
+      </div>
+    `;
+
+    drawerOverlay.classList.add("open");
+    drawerPanel.scrollTop = 0;
+
+    document.getElementById("dBtnForward").onclick = () => copyText(buildForwardText(it), "已复制讨论引用，直接粘贴到对话即可追问");
+    document.getElementById("dBtnBm").onclick = () => { toggleBookmark(secKey, idx); openDrawer(secKey, idx); };
+    document.getElementById("dBtnLike").onclick = () => { toggleReaction(secKey, idx, "like"); openDrawer(secKey, idx); };
+    document.getElementById("dBtnDislike").onclick = () => { toggleReaction(secKey, idx, "dislike"); openDrawer(secKey, idx); };
+    document.getElementById("dBtnAddNote").onclick = () => openNoteComposer(it.one_liner);
+    document.getElementById("btnCancelNote").onclick = () => document.getElementById("noteComposer").classList.remove("open");
+    document.getElementById("btnSaveNote").onclick = saveCurrentNote;
+  }
+
+  function openNoteComposer(quote) {
+    pendingQuote = (quote || "").trim();
+    const box = document.getElementById("noteComposer");
+    const prev = document.getElementById("noteQuotePreview");
+    const inp = document.getElementById("noteInput");
+    if (!box) return;
+    prev.textContent = pendingQuote ? "“" + pendingQuote + "”" : "（整条笔记）";
+    inp.value = "";
+    box.classList.add("open");
+    inp.focus();
+  }
+
+  function saveCurrentNote() {
+    if (!activeItem) return;
+    const inp = document.getElementById("noteInput");
+    const note = (inp ? inp.value : "").trim();
+    const quote = pendingQuote || activeItem.item.one_liner;
+    sessionState.highlights.push({
+      issue_date: ISSUE.date,
+      item_id: activeItem.item.id,
+      title: activeItem.item.title,
+      quote: quote.slice(0, 260),
+      note: note
+    });
+    persistSession();
+    renderSections();
+    openDrawer(activeItem.secKey, activeItem.idx);
+    showToast("已保存划线与笔记（点击右上角「同步反馈」持久化到本地）");
+  }
+
+  function toggleBookmark(secKey, idx) {
+    const it = ((ISSUE.sections || {})[secKey] || [])[idx];
+    if (!it) return;
+    const i = sessionState.bookmarks.findIndex(b => b.issue_date === ISSUE.date && b.item_id === it.id);
+    if (i >= 0) {
+      sessionState.bookmarks.splice(i, 1);
+      showToast("已取消本次收藏");
+    } else {
+      sessionState.bookmarks.push({
+        issue_date: ISSUE.date,
+        item_id: it.id,
+        title: it.title,
+        url: (it.sources && it.sources[0]) ? it.sources[0].url : ""
+      });
+      showToast("已收藏 " + it.id);
+    }
+    persistSession();
+    renderSections();
+  }
+
+  function toggleReaction(secKey, idx, val) {
+    const it = ((ISSUE.sections || {})[secKey] || [])[idx];
+    if (!it) return;
+    const k = itemKey(it);
+    if (sessionState.reactions[k] === val) {
+      delete sessionState.reactions[k];
+    } else {
+      sessionState.reactions[k] = val;
+    }
+    persistSession();
+    renderSections();
+  }
+
+  // 6. Modals (Audit / Archive+Weekly / Profile / Sync)
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    modalOverlay.classList.add("open");
+  }
+
+  function openAuditModal() {
+    const ca = ISSUE.coverage_audit || {};
+    const labs = (ca.frontier_labs_checked || []).map(l => `
+      <tr><th>${esc(l.lab)}</th><td>${esc(l.status)} — ${esc(l.note || "")}</td></tr>
+    `).join("");
+    const tiers = Object.entries(ca.source_tiers_checked || {}).map(([k, v]) => `
+      <tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>
+    `).join("");
+    const checks = (AUDIT.checks || []).map(c => `
+      <tr><th>${esc(c.name)}</th><td>${c.ok ? "✓" : "✗"} ${esc(c.detail)}</td></tr>
+    `).join("");
+    openModal("今日自检与来源覆盖核查清单", `
+      <div class="detail-block">
+        <div class="detail-label">自动化门禁检验（${esc(AUDIT.checked_at_sgt || "")}）</div>
+        <table class="check-table">${checks}</table>
+        ${(AUDIT.errors || []).length ? `<p style="color:var(--red);margin-top:8px;">错误：${esc(AUDIT.errors.join("；"))}</p>` : ""}
+        ${(AUDIT.warnings || []).length ? `<p style="color:var(--amber);margin-top:8px;">提示：${esc(AUDIT.warnings.join("；"))}</p>` : ""}
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">三类来源维度核查结论</div>
+        <table class="check-table">${tiers}</table>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">Frontier Labs 48h 逐项核查</div>
+        <table class="check-table">${labs}</table>
+      </div>
+    `);
+  }
+
+  function openArchiveModal(tab) {
+    const activeTab = tab || "issues";
+    const arch = DATA.archive || [];
+    const weeks = DATA.weekly_reviews || [];
+    const allHl = (PERSISTED_ANN.highlights || []).concat(sessionState.highlights);
+    const allBm = (PERSISTED_ANN.bookmarks || []).concat(sessionState.bookmarks);
+
+    let body = "";
+    if (activeTab === "issues") {
+      body = arch.length ? arch.map(a => `
+        <div class="archive-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px;flex-wrap:wrap;">
+            <strong>${DATA.is_public ? `<a href="./${esc(a.date)}.html">${esc(a.date)}</a>` : esc(a.date)} ${a.is_current ? "(本期)" : ""} ${a.is_monday ? "· 周一特刊" : ""}</strong>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted);">技术 ${a.counts.tech} · 宏观 ${a.counts.macro} · 新闻 ${a.counts.news}</span>
+          </div>
+          <p style="margin:0 0 6px;font-size:13.5px;color:var(--ink);">${esc(a.overview)}</p>
+          <p style="margin:0;font-size:12.5px;color:var(--muted);">Top 技术：${esc(a.top_tech || "-")}</p>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">暂无往期归档。</p>`;
+    } else if (activeTab === "weekly") {
+      body = weeks.length ? weeks.map(w => `
+        <div class="archive-row">
+          <strong>${esc(w.week_label || w.date)}</strong>
+          <p style="margin:6px 0;font-size:13.5px;">${esc(w.summary || "")}</p>
+          ${(w.trends || []).map(t => `<p style="margin:4px 0;font-size:13px;color:var(--muted);">• <b>${esc(t.title)}</b>：${esc(t.synthesis)}</p>`).join("")}
+        </div>
+      `).join("") : `<p style="color:var(--muted);">每周一自动汇总过去 7 天条目生成「周度趋势复盘」，永久保留在此。</p>`;
+    } else {
+      body = `
+        <div class="detail-label">已保存收藏（${allBm.length}）</div>
+        ${allBm.length ? allBm.map(b => `<div class="archive-row"><b>[${esc(b.issue_date)} ${esc(b.item_id)}]</b> ${esc(b.title)} ${b.url ? `<a href="${esc(b.url)}" target="_blank">↗</a>` : ""}</div>`).join("") : `<p style="color:var(--subtle);font-size:13px;">暂无收藏。</p>`}
+        <div class="detail-label" style="margin-top:14px;">已保存划线与笔记（${allHl.length}）</div>
+        ${allHl.length ? allHl.map(h => `<div class="hl-item"><div style="font-family:var(--mono);font-size:11px;color:var(--muted);">${esc(h.issue_date)} · ${esc(h.item_id)} · ${esc(h.title)}</div><div class="hl-q">“${esc(h.quote)}”</div>${h.note ? `<div class="hl-n">笔记：${esc(h.note)}</div>` : ""}</div>`).join("") : `<p style="color:var(--subtle);font-size:13px;">暂无划线。</p>`}
+      `;
+    }
+
+    openModal("往期归档 · 周报合集 · 个人标注", `
+      <div class="tab-bar">
+        <button class="tab-btn ${activeTab === "issues" ? "active" : ""}" data-atab="issues">日报归档 (${arch.length})</button>
+        <button class="tab-btn ${activeTab === "weekly" ? "active" : ""}" data-atab="weekly">周报合集 (${weeks.length})</button>
+        <button class="tab-btn ${activeTab === "ann" ? "active" : ""}" data-atab="ann">收藏与划线 (${allBm.length + allHl.length})</button>
+      </div>
+      ${body}
+    `);
+    modalBody.querySelectorAll("[data-atab]").forEach(b => {
+      b.onclick = () => openArchiveModal(b.getAttribute("data-atab"));
+    });
+  }
+
+  function openProfileModal() {
+    const boosts = (PROFILE.boost_keywords || []).map(x => `<span class="prof-chip">+ ${esc(x.keyword)} <small style="color:var(--subtle);">(${esc(x.source || "")})</small></span>`).join("");
+    const newBoosts = sessionState.add_boost.map(k => `<span class="prof-chip" style="border-color:var(--accent);">+ ${esc(k)} (待同步)</span>`).join("");
+    const mutes = (PROFILE.muted_keywords || []).map(x => `<span class="prof-chip">− ${esc(x.keyword)}</span>`).join("");
+    const newMutes = sessionState.add_mute.map(k => `<span class="prof-chip" style="border-color:var(--red);">− ${esc(k)} (待同步)</span>`).join("");
+
+    openModal("透明兴趣画像（可查看 / 修正 / 删除）", `
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">上次更新：${esc(PROFILE.updated_at || "-")}。不做隐蔽推断，所有权重变更均来自你的显式指令或反馈同步。</p>
+      <div class="detail-block">
+        <div class="detail-label">加权关注关键词</div>
+        <div class="tag-cloud">${boosts}${newBoosts || ""}</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="inpAddBoost" placeholder="新增关注词（如 RLVR、World Model）">
+          <button class="pill-btn primary" id="btnAddBoost">添加</button>
+        </div>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">降权 / 屏蔽关键词</div>
+        <div class="tag-cloud">${mutes || `<span style="color:var(--subtle);font-size:12.5px;">暂无</span>`}${newMutes}</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="inpAddMute" placeholder="新增屏蔽词">
+          <button class="pill-btn" id="btnAddMute">屏蔽</button>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);">提示：增删后点击右上角「同步反馈」复制同步指令发给 Agent 即可永久生效；也可直接在对话中说「删除兴趣词 XXX」。</p>
+    `);
+    document.getElementById("btnAddBoost").onclick = () => {
+      const v = document.getElementById("inpAddBoost").value.trim();
+      if (v && !sessionState.add_boost.includes(v)) {
+        sessionState.add_boost.push(v); persistSession(); openProfileModal(); showToast("已加入待同步列表");
+      }
+    };
+    document.getElementById("btnAddMute").onclick = () => {
+      const v = document.getElementById("inpAddMute").value.trim();
+      if (v && !sessionState.add_mute.includes(v)) {
+        sessionState.add_mute.push(v); persistSession(); openProfileModal(); showToast("已加入待同步列表");
+      }
+    };
+  }
+
+  function openSyncModal() {
+    const payload = {
+      issue_date: ISSUE.date,
+      highlights: sessionState.highlights,
+      bookmarks: sessionState.bookmarks,
+      reactions: sessionState.reactions,
+      add_boost: sessionState.add_boost,
+      add_mute: sessionState.add_mute
+    };
+    const cmdText = "同步日报反馈：\n```json\n" + JSON.stringify(payload, null, 2) + "\n```";
+    openModal("同步本次阅读反馈到兴趣画像与归档", `
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">因沙盒预览不直写本地磁盘，点击下方一键复制并粘贴发给当前 Multi-Gravity 对话，Agent 会立即写入 <code>annotations.json</code> 与 <code>profile.json</code>。</p>
+      <div class="code-pre" id="syncPayloadPre">${esc(cmdText)}</div>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="pill-btn primary" id="btnCopySync">一键复制同步指令</button>
+        <button class="pill-btn" id="btnClearSync">清空本次暂存</button>
+      </div>
+    `);
+    document.getElementById("btnCopySync").onclick = () => copyText(cmdText, "已复制反馈同步指令，粘贴发给 Agent 即可落盘");
+    document.getElementById("btnClearSync").onclick = () => {
+      sessionState.highlights = []; sessionState.bookmarks = [];
+      sessionState.reactions = {}; sessionState.add_boost = []; sessionState.add_mute = [];
+      persistSession(); renderSections(); openSyncModal(); showToast("已清空暂存");
+    };
+  }
+
+  // 7. Event Delegation
+  sectionsHost.addEventListener("click", (e) => {
+    const nav = e.target.closest("[data-scroll]");
+    if (nav) {
+      const rail = document.getElementById("rail_" + nav.getAttribute("data-scroll"));
+      const dir = Number(nav.getAttribute("data-dir") || 1);
+      if (rail) rail.scrollBy({ left: dir * 340, behavior: "smooth" });
+      return;
+    }
+    const actBtn = e.target.closest("[data-act]");
+    if (actBtn) {
+      e.stopPropagation();
+      const act = actBtn.getAttribute("data-act");
+      const sec = actBtn.getAttribute("data-sec");
+      const idx = Number(actBtn.getAttribute("data-idx"));
+      if (act === "bm") toggleBookmark(sec, idx);
+      else if (act === "like") toggleReaction(sec, idx, "like");
+      else if (act === "dislike") toggleReaction(sec, idx, "dislike");
+      return;
+    }
+    const card = e.target.closest(".brief-card");
+    if (card) {
+      openDrawer(card.getAttribute("data-sec"), Number(card.getAttribute("data-idx")));
+    }
+  });
+
+  // Selection-based highlighting inside Drawer
+  function handleSelection() {
+    if (!drawerOverlay.classList.contains("open")) { selToolbar.classList.remove("show"); return; }
+    const sel = window.getSelection();
+    const txt = sel ? sel.toString().trim() : "";
+    if (txt.length >= 4 && drawerPanel.contains(sel.anchorNode)) {
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      selToolbar.style.top = Math.max(12, rect.top - 42) + "px";
+      selToolbar.style.left = Math.min(window.innerWidth - 170, Math.max(12, rect.left)) + "px";
+      selToolbar.classList.add("show");
+    } else {
+      selToolbar.classList.remove("show");
+    }
+  }
+  document.addEventListener("mouseup", handleSelection);
+  document.addEventListener("touchend", () => setTimeout(handleSelection, 80));
+  btnCaptureSel.addEventListener("click", () => {
+    const sel = window.getSelection();
+    const txt = sel ? sel.toString().trim() : "";
+    selToolbar.classList.remove("show");
+    if (txt) openNoteComposer(txt);
+  });
+
+  btnAudit.onclick = openAuditModal;
+  btnArchive.onclick = () => openArchiveModal("issues");
+  btnProfile.onclick = openProfileModal;
+  btnSync.onclick = openSyncModal;
+  btnCloseDrawer.onclick = () => { drawerOverlay.classList.remove("open"); selToolbar.classList.remove("show"); };
+  drawerOverlay.addEventListener("click", (e) => { if (e.target === drawerOverlay) btnCloseDrawer.onclick(); });
+  btnCloseModal.onclick = () => modalOverlay.classList.remove("open");
+  modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { btnCloseDrawer.onclick(); btnCloseModal.onclick(); }
+  });
+
+  // Initial render
+  renderTop();
+  renderSections();
+})();
+</script>
+</body>
+</html>
