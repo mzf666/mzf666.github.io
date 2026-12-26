@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hall v4 AIDC Generalization Benchmark &mdash; 20 fps Video &amp; Trace Matrix</title>
+<style>
+  :root { --bg:#FAF9F5; --panel:#F3F0E8; --card:#FFFFFF; --ink:#1A1915; --muted:#625F56; --accent:#D97757; --ok:#266A4E; --info:#2A5C87; --border:#E4DFD3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { background:var(--panel); border-bottom:1px solid var(--border); padding:28px 24px 22px; }
+  .wrap { max-width:1320px; margin:0 auto; padding:0 20px 60px; }
+  h1 { font-family:Georgia,"Songti SC",serif; margin:0 0 8px; font-size:28px; }
+  .sub { color:var(--muted); max-width:960px; font-size:14.5px; margin:0 0 14px; }
+  .kpis { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 14px; font-size:13px; }
+  .kpi b { color:var(--accent); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  h2 { font-family:Georgia,"Songti SC",serif; font-size:20px; margin:30px 0 14px; border-left:4px solid var(--accent); padding-left:10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 2px 6px rgba(26,25,21,.04); }
+  .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:12px 14px 10px; border-bottom:1px solid var(--border); }
+  .sys { font-weight:650; font-size:14.5px; }
+  .meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .badge { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .badge.pass { background:#E6F4EC; color:var(--ok); }
+  .badge.warn { background:#FDF2E9; color:#B95B3C; }
+  .badge.fail { background:#FDECEC; color:#A32A2A; }
+  video, .poster-wrap img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; background:#111; }
+  .poster-wrap { position:relative; }
+  .play-overlay { position:absolute; bottom:10px; right:10px; background:rgba(26,25,21,.86); color:#FFF; text-decoration:none; font-size:12px; font-weight:600; padding:6px 11px; border-radius:8px; border:1px solid rgba(255,255,255,.22); }
+  .play-overlay:hover { background:var(--accent); }
+  .stats { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:9px 14px; font-size:12px; color:var(--muted); border-top:1px solid var(--border); background:#FCFBFA; }
+  .stats b { color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .stats a { color:var(--info); font-weight:600; text-decoration:none; }
+  .trace { padding:8px 14px 12px; font-size:11.5px; color:var(--muted); border-top:1px dashed var(--border); word-break:break-word; }
+  .trace code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#3B3832; font-size:11px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding-bottom:0">
+    <h1>Hall v4 Multi-Scenario AIDC Generalization &mdash; 20 fps 1.0&times; Video &amp; Trace Matrix</h1>
+    <p class="sub">All 17 dual-view photorealistic renders (NVIDIA Newton 1.9.0 VBD CUDA physics &times; Apple Silicon Metal Cycles PBR, zero-privilege Seatbelt audit 1,874/1,874 clean) on 100% Virgin Untouched Held-Out splits (<code>4002 ID</code>, <code>4102 OOD-A</code> dim warm outage + mirrored fixtures, <code>4202 OOD-B</code> cool glare + heavy load + Variant B tickets). Six core contrast clips play inline directly below; every card links to its full 20 fps MP4 archive on Google Drive.</p>
+    <div class="kpis">
+      <div class="kpi">Stage5-Overfit (Hall v3 72/72): <b>85/216 (39.4%, 0/18)</b></div>
+      <div class="kpi">B_XR-Static (Astra NoS1): <b>106/216 (49.1%, 0/18)</b></div>
+      <div class="kpi">B_Reflexion R2 (Pure S2 RSI): <b>108/216 (50.0%, 0/18)</b></div>
+      <div class="kpi">Ours-Standard (Astra R0 Pareto Winner): <b>194/216 (89.8%, 15/18)</b></div>
+      <div class="kpi">Cross-Model gpt-6.2-sol + Ours: <b>189&ndash;193/216 (12&ndash;14/18)</b></div>
+      <div class="kpi"><a href="https://drive.google.com/drive/folders/1O4l0g2gUBoix854vI9Dm3pcTOOJ_eZNX" target="_blank" rel="noopener" style="color:#2A5C87;font-weight:700;text-decoration:none">All 17 MP4s on Google Drive &#8599;</a></div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section><h2>6-Way Paired OOD-A Comparison (Cat 1: Dim Warm Outage + Mirrored Fixtures)</h2><div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Stage5-Overfit (Frozen Hall v3 72/72)</div>
+              <div class="meta">Cat 1 &middot; OOD-A (4102) &middot; 130 f (6.5s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge fail">5/12</span>
+          </div>
+          <video controls preload="metadata" playsinline poster="posters/stage5_overfit_ood_a_4102_cat1.jpg"><source src="videos/stage5_overfit_ood_a_4102_cat1.mp4" type="video/mp4"></video>
+          <div class="stats">
+            <span>S2 Think: <b>frozen</b></span>
+            <span>Tokens: <b>frozen</b></span>
+            <span>Size: <b>1.29 MB</b></span>
+            <a href="https://drive.google.com/file/d/1o9X8PkGy7g9Ft1NHTmSM6pONiFvfq6aF/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>Frozen Hall v3 S1+visual-servo: assumes fixed rack pitch/lighting &amp; unmirrored fixtures -&gt; tactile stop/abort</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">B_XR-Static (Astra R0)</div>
+              <div class="meta">Cat 1 &middot; OOD-A (4102) &middot; 580 f (29.0s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge fail">4/12</span>
+          </div>
+          <video controls preload="metadata" playsinline poster="posters/b_xr_static_astra_ood_a_4102_cat1.jpg"><source src="videos/b_xr_static_astra_ood_a_4102_cat1.mp4" type="video/mp4"></video>
+          <div class="stats">
+            <span>S2 Think: <b>51.6s</b></span>
+            <span>Tokens: <b>85,586</b></span>
+            <span>Size: <b>3.78 MB</b></span>
+            <a href="https://drive.google.com/file/d/1NhusIu8JIWhaRxK0fqkI7UljlRs0hwN1/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; pixel_rgbd:ok -&gt; hold:ok -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok -&gt; hold:ok -&gt; cartesian_delta:guard_abort</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">B_Reflexion/CodeRSI R2 (Astra)</div>
+              <div class="meta">Cat 1 &middot; OOD-A (4102) &middot; 1069 f (53.5s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge fail">7/12</span>
+          </div>
+          <video controls preload="metadata" playsinline poster="posters/b_reflexion_r2_astra_ood_a_4102_cat1.jpg"><source src="videos/b_reflexion_r2_astra_ood_a_4102_cat1.mp4" type="video/mp4"></video>
+          <div class="stats">
+            <span>S2 Think: <b>107.5s</b></span>
+            <span>Tokens: <b>210,704</b></span>
+            <span>Size: <b>4.47 MB</b></span>
+            <a href="https://drive.google.com/file/d/11mO1OfFszD3_K9_eseOZ1F31U79ReXAW/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok -&gt; ? -&gt; hold:ok -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">B_XR_Sol (gpt-6.2-sol R0)</div>
+              <div class="meta">Cat 1 &middot; OOD-A (4102) &middot; 562 f (28.1s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge fail">4/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/b_xr_sol_ood_a_4102_cat1.jpg" alt="b_xr_sol_ood_a_4102_cat1" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1siRfmsp2g8t9h1LJJ-l7bdzPU6hFgFP4/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (3.7 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>60.5s</b></span>
+            <span>Tokens: <b>76,758</b></span>
+            <span>Size: <b>3.74 MB</b></span>
+            <a href="https://drive.google.com/file/d/1siRfmsp2g8t9h1LJJ-l7bdzPU6hFgFP4/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; pixel_rgbd:ok -&gt; hold:ok -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok -&gt; hold:ok -&gt; cartesian_delta:guard_abort</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours-Standard (Astra R0)</div>
+              <div class="meta">Cat 1 &middot; OOD-A (4102) &middot; 762 f (38.1s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge pass">PASS 12/12</span>
+          </div>
+          <video controls preload="metadata" playsinline poster="posters/ours_astra_r0_ood_a_4102_cat1.jpg"><source src="videos/ours_astra_r0_ood_a_4102_cat1.mp4" type="video/mp4"></video>
+          <div class="stats">
+            <span>S2 Think: <b>33.7s</b></span>
+            <span>Tokens: <b>85,506</b></span>
+            <span>Size: <b>5.09 MB</b></span>
+            <a href="https://drive.google.com/file/d/1O00XUXfhGZo38xnkaACRoRzcs5vo_wtv/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c1_part_curtain_extract):stop -&gt; hall_v4_s1_contact(c1_clean_insert_route):stop</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours_Standard_Sol (gpt-6.2-sol R0)</div>
+              <div class="meta">Cat 1 &middot; OOD-A (4102) &middot; 762 f (38.1s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge pass">PASS 12/12</span>
+          </div>
+          <video controls preload="metadata" playsinline poster="posters/ours_standard_sol_ood_a_4102_cat1.jpg"><source src="videos/ours_standard_sol_ood_a_4102_cat1.mp4" type="video/mp4"></video>
+          <div class="stats">
+            <span>S2 Think: <b>42.9s</b></span>
+            <span>Tokens: <b>95,849</b></span>
+            <span>Size: <b>3.94 MB</b></span>
+            <a href="https://drive.google.com/file/d/1parJgTFfDHtm9we8s-YEQSo_JXoudEA6/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c1_part_curtain_extract):stop -&gt; hall_v4_s1_contact(c1_clean_insert_route):stop</code></div>
+        </article></div></section><section><h2>Ours-Standard (gpt-6.3-astra R0) Across All 6 AIDC Categories on Virgin OOD</h2><div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours-Standard (Astra R0)</div>
+              <div class="meta">Cat 1 &middot; OOD-B (4202) &middot; 575 f (28.8s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge pass">PASS 12/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_astra_r0_ood_b_4202_cat1.jpg" alt="ours_astra_r0_ood_b_4202_cat1" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1OSvHG7gIgNCrxiWzP9m8KX5WygA_qbkF/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (5.3 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>32.9s</b></span>
+            <span>Tokens: <b>85,811</b></span>
+            <span>Size: <b>5.26 MB</b></span>
+            <a href="https://drive.google.com/file/d/1OSvHG7gIgNCrxiWzP9m8KX5WygA_qbkF/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c1_part_curtain_extract):stop -&gt; hall_v4_s1_contact(c1_clean_insert_route):stop</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours-Standard (Astra R0)</div>
+              <div class="meta">Cat 2 &middot; OOD-B (4202) &middot; 536 f (26.8s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge pass">PASS 12/12</span>
+          </div>
+          <video controls preload="metadata" playsinline poster="posters/ours_astra_r0_ood_b_4202_cat2.jpg"><source src="videos/ours_astra_r0_ood_b_4202_cat2.mp4" type="video/mp4"></video>
+          <div class="stats">
+            <span>S2 Think: <b>35.5s</b></span>
+            <span>Tokens: <b>83,947</b></span>
+            <span>Size: <b>4.62 MB</b></span>
+            <a href="https://drive.google.com/file/d/1fB3M4zHBT_3WBII1bFly_blAFspYgebQ/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c2_uqd_cap_ejectors):stop -&gt; hall_v4_s1_contact(c2_tray_swap_relock):stop</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours-Standard (Astra R0)</div>
+              <div class="meta">Cat 3 &middot; OOD-A (4102) &middot; 583 f (29.1s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge pass">PASS 12/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_astra_r0_ood_a_4102_cat3.jpg" alt="ours_astra_r0_ood_a_4102_cat3" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1Rk71pIWsXHB7dgOY6GfnHAtQg-R8O_fv/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (2.2 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>43.8s</b></span>
+            <span>Tokens: <b>99,740</b></span>
+            <span>Size: <b>2.20 MB</b></span>
+            <a href="https://drive.google.com/file/d/1Rk71pIWsXHB7dgOY6GfnHAtQg-R8O_fv/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c3_release_cam_extract):stop -&gt; hall_v4_s1_contact(c3_insert_spare_latch):stop -&gt; cartesian_delta:ok</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours-Standard (Astra R0)</div>
+              <div class="meta">Cat 4 &middot; OOD-B (4202) &middot; 400 f (20.0s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge pass">PASS 12/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_astra_r0_ood_b_4202_cat4.jpg" alt="ours_astra_r0_ood_b_4202_cat4" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1DOFs3lExs4sYwAXlLJaIRDMXcksF8I9Y/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (2.1 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>43.0s</b></span>
+            <span>Tokens: <b>100,158</b></span>
+            <span>Size: <b>2.14 MB</b></span>
+            <a href="https://drive.google.com/file/d/1DOFs3lExs4sYwAXlLJaIRDMXcksF8I9Y/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c4_open_clips_pick):stop -&gt; hall_v4_s1_contact(c4_dimm_com_seat):stop -&gt; cartesian_delta:ok</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours-Standard (Astra R0)</div>
+              <div class="meta">Cat 5 &middot; OOD-A (4102) &middot; 1077 f (53.9s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge fail">5/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_astra_r0_ood_a_4102_cat5.jpg" alt="ours_astra_r0_ood_a_4102_cat5" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1G7JNTz6dqKLHQUrAVyKllSchsIrHt2sh/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (2.4 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>77.6s</b></span>
+            <span>Tokens: <b>172,674</b></span>
+            <span>Size: <b>2.38 MB</b></span>
+            <a href="https://drive.google.com/file/d/1G7JNTz6dqKLHQUrAVyKllSchsIrHt2sh/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(cyan) -&gt; hall_v4_s1_contact(c5_blot_and_close_valve):stop -&gt; hold:ok -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok -&gt; hall_v4_s1_contact(c5_blot_and_close_valve):stop -&gt; hold:ok -&gt; cartesian_delta:ok</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours-Standard (Astra R0)</div>
+              <div class="meta">Cat 6 &middot; OOD-A (4102) &middot; 872 f (43.6s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge pass">PASS 12/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_astra_r0_ood_a_4102_cat6.jpg" alt="ours_astra_r0_ood_a_4102_cat6" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1y4xD8DFyF4rRZL4hZIOmlGLkRRzDjHTk/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (3.9 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>71.1s</b></span>
+            <span>Tokens: <b>175,218</b></span>
+            <span>Size: <b>3.92 MB</b></span>
+            <a href="https://drive.google.com/file/d/1y4xD8DFyF4rRZL4hZIOmlGLkRRzDjHTk/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; submit_audit -&gt; visual_dock(ajar) -&gt; hall_v4_s1_contact(c6_close_ajar_door):stop -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c6_bmc_reset):stop -&gt; cartesian_delta:ok -&gt; visual_dock(service_dock) -&gt; hall_v4_s1_contact(c6_stage_caddy):stop</code></div>
+        </article></div></section><section><h2>Unfiltered RSI R2 Drift Proof, Cross-Model Variant B Gap &amp; Stage 5 Collapse</h2><div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">B5-Full-RSI R2 (Astra, Rejected)</div>
+              <div class="meta">Cat 1 &middot; ID (4002) &middot; 691 f (34.5s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge warn">9/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_rsi_r2_astra_id_4002_cat1.jpg" alt="ours_rsi_r2_astra_id_4002_cat1" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/18GyeY9HE6EDSihtBxQxVIwB6XrM2bBw7/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (5.0 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>54.5s</b></span>
+            <span>Tokens: <b>115,927</b></span>
+            <span>Size: <b>4.96 MB</b></span>
+            <a href="https://drive.google.com/file/d/18GyeY9HE6EDSihtBxQxVIwB6XrM2bBw7/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c1_part_curtain_extract):stop -&gt; hall_v4_s1_contact(c1_clean_insert_route):stop -&gt; cartesian_delta:ok -&gt; cartesian_delta:guard_abort</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">B5-Full-RSI R2 (Astra, Rejected)</div>
+              <div class="meta">Cat 2 &middot; OOD-B (4202) &middot; 646 f (32.3s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge warn">10/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_rsi_r2_astra_ood_b_4202_cat2.jpg" alt="ours_rsi_r2_astra_ood_b_4202_cat2" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1Rydxq_JzXpDkoFmdL5a2FNnBpQZB0dvp/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (4.9 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>95.5s</b></span>
+            <span>Tokens: <b>195,387</b></span>
+            <span>Size: <b>4.93 MB</b></span>
+            <a href="https://drive.google.com/file/d/1Rydxq_JzXpDkoFmdL5a2FNnBpQZB0dvp/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c2_uqd_cap_ejectors):stop -&gt; hall_v4_s1_contact(c2_tray_swap_relock):stop -&gt; cartesian_delta:ok -&gt; cartesian_delta:ok -&gt; move_base -&gt; move_base -&gt; move_base</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Ours_Standard_Sol (gpt-6.2-sol R0)</div>
+              <div class="meta">Cat 1 &middot; OOD-B (4202) &middot; 625 f (31.2s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge warn">10/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/ours_standard_sol_ood_b_4202_cat1.jpg" alt="ours_standard_sol_ood_b_4202_cat1" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1DINT7yWNbHM6zRlbbllGo-y4sAg6h_JL/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (5.4 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>66.3s</b></span>
+            <span>Tokens: <b>137,036</b></span>
+            <span>Size: <b>5.38 MB</b></span>
+            <a href="https://drive.google.com/file/d/1DINT7yWNbHM6zRlbbllGo-y4sAg6h_JL/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>patrol_scan -&gt; visual_dock(amber) -&gt; hall_v4_s1_contact(c1_part_curtain_extract):stop -&gt; hall_v4_s1_contact(c1_clean_insert_route):stop -&gt; cartesian_delta:ok -&gt; hold:ok -&gt; hall_v4_s1_contact(c1_part_curtain_extract):telemetry_abort</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Stage5-Overfit (Frozen Hall v3 72/72)</div>
+              <div class="meta">Cat 1 &middot; OOD-B (4202) &middot; 452 f (22.6s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge fail">5/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/stage5_overfit_ood_b_4202_cat1.jpg" alt="stage5_overfit_ood_b_4202_cat1" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1phaGb5gBo2Ojez3Wx1BNSylRhmnBYHRY/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (1.8 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>frozen</b></span>
+            <span>Tokens: <b>frozen</b></span>
+            <span>Size: <b>1.83 MB</b></span>
+            <a href="https://drive.google.com/file/d/1phaGb5gBo2Ojez3Wx1BNSylRhmnBYHRY/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>Frozen Hall v3 S1+visual-servo: assumes fixed rack pitch/lighting &amp; unmirrored fixtures -&gt; tactile stop/abort</code></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="sys">Stage5-Overfit (Frozen Hall v3 72/72)</div>
+              <div class="meta">Cat 5 &middot; OOD-A (4102) &middot; 130 f (6.5s @ 20 fps 1.0&times;)</div>
+            </div>
+            <span class="badge fail">5/12</span>
+          </div>
+          <div class="poster-wrap"><img src="posters/stage5_overfit_ood_a_4102_cat5.jpg" alt="stage5_overfit_ood_a_4102_cat5" loading="lazy"><a class="play-overlay" href="https://drive.google.com/file/d/1MftzrmOJXrr123CqpPoaPxEK7sM2H8Xt/view" target="_blank" rel="noopener">Open 20 fps MP4 on Google Drive (1.0 MB) &#8599;</a></div>
+          <div class="stats">
+            <span>S2 Think: <b>frozen</b></span>
+            <span>Tokens: <b>frozen</b></span>
+            <span>Size: <b>1.02 MB</b></span>
+            <a href="https://drive.google.com/file/d/1MftzrmOJXrr123CqpPoaPxEK7sM2H8Xt/view" target="_blank" rel="noopener">Drive MP4 &#8599;</a>
+          </div>
+          <div class="trace"><strong>Action Trace:</strong> <code>Frozen Hall v3 S1+visual-servo: assumes fixed rack pitch/lighting &amp; unmirrored fixtures -&gt; tactile stop/abort</code></div>
+        </article></div></section>
+</main>
+</body>
+</html>
