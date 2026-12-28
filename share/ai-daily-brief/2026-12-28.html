@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI 研究日报 · 2026-12-28</title>
+<style>
+:root {
+  --bg: #FAF9F5;
+  --surface: #F3F0E8;
+  --card: #FFFFFF;
+  --ink: #1A1915;
+  --muted: #625F56;
+  --subtle: #8C887D;
+  --border: #E6E2D8;
+  --border-strong: #D5CFC2;
+  --accent: #D97757;
+  --accent-deep: #B95B3C;
+  --accent-soft: #FBF1EC;
+  --green: #266A4E;
+  --green-soft: #EBF5F0;
+  --blue: #2A5C87;
+  --blue-soft: #EDF4FA;
+  --amber: #9A5B13;
+  --amber-soft: #FDF5E6;
+  --red: #A63429;
+  --red-soft: #FCEEEA;
+  --focus: #6B3FA0;
+  --focus-deep: #512C7D;
+  --focus-soft: #F5EFFB;
+  --serif: Georgia, "Iowan Old Style", "Songti SC", "STSong", "Noto Serif SC", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Inter", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(26,25,21,.04), 0 6px 18px rgba(26,25,21,.04);
+  --shadow-hover: 0 2px 6px rgba(26,25,21,.06), 0 12px 26px rgba(26,25,21,.08);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Masthead */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(250, 249, 245, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1220px; margin: 0 auto;
+  padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-title { font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.brand-date { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); border: 1px solid var(--border); color: var(--ink);
+  padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  transition: all .15s ease;
+}
+.pill-btn:hover { border-color: var(--border-strong); background: var(--surface); }
+.pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-btn.primary:hover { background: var(--accent-deep); }
+.pill-btn.ok { background: var(--green-soft); border-color: #C7E3D5; color: var(--green); }
+.pill-btn.warn { background: var(--red-soft); border-color: #F0C7C2; color: var(--red); }
+.badge-dot {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #fff; color: var(--accent-deep); font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+
+/* Main container */
+.container { max-width: 1220px; margin: 0 auto; padding: 20px 18px 64px; }
+
+/* Alert banner for degraded / fallback runs */
+.alert-banner {
+  background: var(--red-soft); border: 1px solid #EBC0BA; color: var(--red);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 18px; font-size: 13.5px;
+}
+.alert-banner strong { display: block; margin-bottom: 4px; }
+
+/* Hero overview — Visual Headline Radar */
+.hero {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px 14px; margin-bottom: 22px; box-shadow: var(--shadow);
+}
+.hero-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.hero-kicker {
+  font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--accent-deep); margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.hero-toggle {
+  display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 2px; gap: 2px;
+}
+.hero-toggle button {
+  border: none; background: transparent; color: var(--muted);
+  font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; transition: all .15s ease;
+}
+.hero-toggle button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(26,25,21,.08); }
+.hero-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px;
+}
+.hero-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.hv-card {
+  display: flex; flex-direction: column; text-align: left;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  position: relative; overflow: hidden;
+}
+.hv-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent);
+}
+.hv-card.sec-focus::before { background: var(--focus); }
+.hv-card.sec-macro::before { background: var(--blue); }
+.hv-card.sec-geopolitics::before { background: var(--amber); }
+.hv-card.sec-news::before { background: var(--green); }
+.hv-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--border-strong); background: var(--card); }
+.hv-stage {
+  height: 118px; width: 100%; border-radius: 9px;
+  background: #FAF8F2; border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 9px;
+  position: relative;
+}
+.hv-stage svg { width: 100%; height: 100%; display: block; }
+.hv-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px;
+}
+.hv-pill {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  padding: 1px 6px; border-radius: 5px; background: var(--accent-soft); color: var(--accent-deep);
+}
+.hv-card.sec-focus .hv-pill { background: var(--focus-soft); color: var(--focus-deep); }
+.hv-card.sec-macro .hv-pill { background: var(--blue-soft); color: var(--blue); }
+.hv-card.sec-geopolitics .hv-pill { background: var(--amber-soft); color: var(--amber); }
+.hv-card.sec-news .hv-pill { background: var(--green-soft); color: var(--green); }
+.hv-loc { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-title {
+  font-family: var(--serif); font-size: 14.5px; font-weight: 700; line-height: 1.32;
+  color: var(--ink); margin: 0 0 4px;
+}
+.hv-sub {
+  font-size: 11.5px; color: var(--muted); line-height: 1.35; margin: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto;
+}
+.hv-cta { font-family: var(--mono); font-size: 10.5px; color: var(--accent-deep); flex-shrink: 0; }
+.hv-card.sec-focus .hv-cta { color: var(--focus-deep); }
+.hv-card.sec-macro .hv-cta { color: var(--blue); }
+.hv-card.sec-geopolitics .hv-cta { color: var(--amber); }
+.hv-card.sec-news .hv-cta { color: var(--green); }
+
+/* Inline SVG editorial animations */
+@keyframes hvPulse {
+  0% { transform: scale(1); opacity: .78; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+@keyframes hvDash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes hvBarIn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes hvSignal {
+  0%, 100% { opacity: .35; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(4px); }
+}
+@keyframes hvBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+.hv-pulse { transform-box: fill-box; transform-origin: center; animation: hvPulse 2.1s ease-out infinite; }
+.hv-pulse-d2 { animation-delay: .85s; }
+.hv-arc { stroke-dasharray: 5 3; animation: hvDash 1.4s linear infinite; }
+.hv-bar-fill { transform-origin: left center; animation: hvBarIn .85s cubic-bezier(.22,1,.36,1) both; }
+.hv-bar-d2 { animation-delay: .12s; }
+.hv-bar-d3 { animation-delay: .24s; }
+.hv-flow-line { stroke-dasharray: 4 4; animation: hvDash 1.2s linear infinite; }
+.hv-blink { animation: hvBlink 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hv-pulse, .hv-arc, .hv-bar-fill, .hv-flow-line, .hv-blink { animation: none !important; }
+}
+
+.hero-overview {
+  font-family: var(--serif); font-size: 18px; line-height: 1.52; margin: 0 0 12px; color: var(--ink);
+}
+.hero-meta {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;
+}
+.hero-meta code { font-family: var(--mono); font-size: 12px; background: var(--surface); padding: 2px 6px; border-radius: 6px; color: var(--ink); }
+@media (max-width: 1040px) {
+  .hero-grid, .hero-grid.cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Panoramic Top 20 one-liner briefing panel */
+.macro-brief {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px 14px; margin-bottom: 24px; box-shadow: var(--shadow);
+}
+.macro-brief-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 11px; border-bottom: 1px solid var(--border); margin-bottom: 8px;
+}
+.macro-brief-title { font-family: var(--serif); font-size: 18px; font-weight: 700; margin: 0; }
+.macro-brief-sub { font-size: 12.5px; color: var(--muted); margin-left: 8px; font-weight: 400; font-family: var(--sans); }
+.filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.fpill {
+  border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+  padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+}
+.fpill.active { background: var(--ink); border-color: var(--ink); color: #FAF9F5; }
+.bullet-list { list-style: none; padding: 0; margin: 0; }
+.bullet-row {
+  display: flex; align-items: baseline; gap: 9px; padding: 7px 4px;
+  border-bottom: 1px dashed var(--border); font-size: 14px; line-height: 1.5;
+}
+.bullet-row:last-child { border-bottom: none; }
+.b-rank {
+  flex: 0 0 24px; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--subtle);
+}
+.b-rank.top10 { color: var(--accent-deep); }
+.b-sec {
+  flex: 0 0 auto; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  padding: 1px 6px; border-radius: 5px; background: var(--surface); color: var(--ink);
+}
+.b-sec-focus { background: var(--focus-soft); color: var(--focus-deep); }
+.b-sec-tech { background: var(--accent-soft); color: var(--accent-deep); }
+.b-sec-macro { background: var(--blue-soft); color: var(--blue); }
+.b-sec-geopolitics { background: var(--amber-soft); color: var(--amber); }
+.b-sec-news { background: var(--green-soft); color: var(--green); }
+.b-text { flex: 1 1 auto; color: var(--ink); min-width: 0; }
+.b-right { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; }
+.b-card-jump {
+  border: 1px solid #EBC6B7; background: var(--accent-soft); color: var(--accent-deep);
+  padding: 1px 7px; border-radius: 6px; font-family: var(--mono); font-size: 11px; font-weight: 600;
+}
+.b-card-jump:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.b-ext { font-family: var(--mono); font-size: 12px; color: var(--blue); padding: 0 3px; }
+.macro-brief-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
+}
+
+.sec-bullets {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 15px 10px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.sec-bullets-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--border);
+  font-size: 12.5px; color: var(--muted);
+}
+.sec-bullets-head strong { color: var(--ink); font-family: var(--mono); font-size: 12px; }
+.b-score {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  background: var(--surface); padding: 1px 5px; border-radius: 5px;
+}
+.b-score.top10 { background: var(--accent-soft); color: var(--accent-deep); font-weight: 700; }
+.impact-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-family: var(--mono); font-size: 11.5px;
+}
+.impact-dim {
+  background: var(--surface); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; color: var(--ink);
+}
+
+/* Weekly review panel (Mondays) */
+.weekly-panel {
+  background: linear-gradient(180deg, #FDFBF7 0%, var(--surface) 100%);
+  border: 1px solid var(--border-strong); border-left: 4px solid var(--accent);
+  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 24px;
+}
+.weekly-panel h2 { font-family: var(--serif); font-size: 18px; margin: 0 0 10px; }
+.weekly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.weekly-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.weekly-card h4 { margin: 0 0 6px; font-size: 14px; color: var(--ink); }
+.weekly-card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* Market ticker strip */
+.ticker-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.ticker-strip::-webkit-scrollbar { display: none; }
+.ticker-chip {
+  flex: 0 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 7px 11px; display: flex; flex-direction: column; min-width: 118px;
+}
+.ticker-sym { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.ticker-val { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+.ticker-chg { font-family: var(--mono); font-size: 11.5px; }
+.ticker-chg.up { color: var(--green); }
+.ticker-chg.down { color: var(--red); }
+.ticker-time { font-family: var(--mono); font-size: 10px; color: var(--subtle); margin-top: 2px; }
+
+/* Section header & horizontal scroll rail */
+.section-block { margin-bottom: 30px; }
+.section-block.sec-focus {
+  background: linear-gradient(180deg, #FAF7FD 0%, #FAF9F5 100%);
+  border: 1px solid #E3D6F2; border-top: 3px solid var(--focus);
+  border-radius: var(--radius); padding: 16px 16px 12px; margin-bottom: 28px;
+}
+.focus-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  background: #FFFFFF; border: 1px solid #E3D6F2; border-radius: 10px;
+  padding: 9px 13px; margin-bottom: 12px; font-size: 12.5px; color: var(--ink);
+}
+.focus-banner-theme { font-weight: 700; color: var(--focus-deep); }
+.focus-banner-rubric { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.brief-card.card-focus { border-color: #E3D6F2; }
+.brief-card.card-focus .impact-tag { background: var(--focus-soft); color: var(--focus-deep); }
+.brief-card.card-focus .dual-tag { color: var(--focus-deep); }
+.brief-card.card-focus .card-why { border-left-color: var(--focus); }
+.section-block.sec-focus .b-rank.top10 { color: var(--focus-deep); }
+.section-block.sec-focus .b-score.top10 { background: var(--focus-soft); color: var(--focus-deep); }
+.section-block.sec-focus .b-card-jump { border-color: #D7C2EF; background: var(--focus-soft); color: var(--focus-deep); }
+.section-block.sec-focus .b-card-jump:hover { background: var(--focus); color: #fff; border-color: var(--focus); }
+.rep-badge {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600; padding: 1px 6px;
+  border-radius: 5px; background: #EFE8F8; color: var(--focus-deep); margin-left: 4px;
+}
+.section-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px;
+}
+.section-title-wrap { display: flex; align-items: baseline; gap: 10px; }
+.section-title { font-family: var(--serif); font-size: 19px; font-weight: 700; margin: 0; }
+.section-sub { font-size: 12.5px; color: var(--muted); }
+.rail-nav { display: flex; gap: 6px; }
+.nav-arrow {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--card); color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.nav-arrow:hover { border-color: var(--border-strong); color: var(--ink); }
+
+.card-rail {
+  display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin;
+}
+.brief-card {
+  flex: 0 0 326px; max-width: 86vw;
+  scroll-snap-align: start;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 17px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: var(--shadow); transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  cursor: pointer; position: relative;
+}
+.brief-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
+.brief-card.disliked { opacity: 0.56; }
+
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.card-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.id-tag {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+  background: var(--surface); color: var(--ink); padding: 2px 7px; border-radius: 6px;
+}
+.impact-tag {
+  font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+  background: var(--accent-soft); color: var(--accent-deep);
+}
+.ev-tag {
+  font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+}
+.ev-A { background: var(--green-soft); color: var(--green); }
+.ev-B { background: var(--blue-soft); color: var(--blue); }
+.ev-C { background: var(--amber-soft); color: var(--amber); }
+.backfill-tag {
+  font-family: var(--mono); font-size: 10.5px; padding: 2px 6px; border-radius: 6px;
+  background: var(--amber-soft); color: var(--amber);
+}
+.dual-tag {
+  font-family: var(--mono); font-size: 11.5px; color: var(--accent-deep);
+  margin-bottom: 6px; font-weight: 600;
+}
+.card-title {
+  font-family: var(--serif); font-size: 16px; line-height: 1.4; font-weight: 700;
+  margin: 0 0 8px; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card-oneliner { font-size: 13.5px; color: var(--ink); margin: 0 0 10px; line-height: 1.55; }
+.card-why {
+  font-size: 12.8px; color: var(--muted); background: var(--bg);
+  border-left: 2.5px solid var(--accent); padding: 7px 10px; border-radius: 0 8px 8px 0;
+  margin: 0 0 12px; line-height: 1.5;
+}
+.macro-unfold {
+  margin: 0 0 12px; background: var(--blue-soft); border: 1px solid #CFE0EE;
+  border-radius: 10px; padding: 8px 11px; font-size: 12.8px; line-height: 1.55;
+  color: var(--ink);
+}
+.macro-unfold summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+  font-weight: 600; color: var(--blue); user-select: none;
+}
+.macro-unfold summary::-webkit-details-marker { display: none; }
+.macro-unfold summary::after { content: "展开 ▾"; font-family: var(--mono); font-size: 11px; color: var(--blue); }
+.macro-unfold[open] summary::after { content: "收起 ▴"; }
+.macro-unfold-body {
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed #C3D7E8;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.mu-row b { color: var(--blue); font-weight: 600; }
+.mu-chain {
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink);
+  background: rgba(255,255,255,0.75); border: 1px solid #D6E4F0;
+  padding: 5px 8px; border-radius: 7px;
+}
+.drawer-unfold { padding: 12px 15px; font-size: 14px; border-radius: 12px; }
+.geo-unfold { background: var(--amber-soft); border-color: #EBD3AE; }
+.geo-unfold summary, .geo-unfold summary::after, .geo-unfold .mu-row b { color: var(--amber); }
+.geo-unfold .macro-unfold-body { border-top-color: #E6C99B; }
+.geo-unfold .mu-chain { border-color: #EAD2AC; }
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border-top: 1px solid var(--border); padding-top: 9px; font-size: 12px; color: var(--muted);
+}
+.card-mini-actions { display: flex; align-items: center; gap: 4px; }
+.icon-btn {
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  padding: 3px 7px; border-radius: 7px; font-size: 12.5px; line-height: 1.2;
+}
+.icon-btn:hover { background: var(--surface); color: var(--ink); }
+.icon-btn.active { background: var(--accent-soft); color: var(--accent-deep); border-color: #EFC7B8; }
+.icon-btn.active-down { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+
+/* Drawer & Modal overlay */
+.overlay {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(26, 25, 21, 0.42); backdrop-filter: blur(2px);
+  display: none; justify-content: flex-end;
+}
+.overlay.open { display: flex; }
+.drawer {
+  width: min(740px, 100vw); height: 100%; background: var(--bg);
+  overflow-y: auto; padding: 20px 22px 60px; box-shadow: -8px 0 30px rgba(0,0,0,.14);
+  position: relative;
+}
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(26, 25, 21, 0.45); backdrop-filter: blur(2px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  width: min(760px, 100%); max-height: 86vh; overflow-y: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.22);
+}
+.drawer-head, .modal-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+}
+.close-btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--ink);
+  width: 32px; height: 32px; border-radius: 50%; font-size: 16px;
+}
+.drawer-title { font-family: var(--serif); font-size: 22px; line-height: 1.38; margin: 10px 0 12px; }
+.drawer-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+}
+
+.detail-block {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 12px;
+}
+.detail-label {
+  font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--accent-deep); font-weight: 700; margin-bottom: 7px;
+}
+.detail-text { font-size: 14.5px; line-height: 1.68; color: var(--ink); margin: 0; white-space: pre-line; }
+.metrics-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.metric-chip {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12.5px;
+}
+.metric-chip b { font-family: var(--mono); color: var(--ink); margin-right: 4px; }
+
+/* Stack checklist table */
+.check-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.check-table tr { border-bottom: 1px solid var(--border); }
+.check-table tr:last-child { border-bottom: none; }
+.check-table th {
+  text-align: left; width: 38%; padding: 8px 10px 8px 0; color: var(--muted); font-weight: 600; vertical-align: top;
+}
+.check-table td { padding: 8px 0; color: var(--ink); vertical-align: top; }
+.undisclosed {
+  display: inline-block; font-family: var(--mono); font-size: 11.5px;
+  background: var(--amber-soft); color: var(--amber); padding: 1px 7px; border-radius: 5px;
+}
+
+/* Sources list */
+.source-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.source-list li a {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; word-break: break-all;
+}
+
+/* Highlight & Notes UI */
+.sel-toolbar {
+  position: fixed; z-index: 120; display: none;
+  background: var(--ink); color: #fff; padding: 6px 10px; border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25); font-size: 12.5px; gap: 6px; align-items: center;
+}
+.sel-toolbar.show { display: inline-flex; }
+.sel-toolbar button {
+  background: var(--accent); color: #fff; border: none; border-radius: 999px;
+  padding: 4px 10px; font-size: 12px; font-weight: 600;
+}
+.note-composer {
+  display: none; background: var(--accent-soft); border: 1px solid #EBC6B7;
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+}
+.note-composer.open { display: block; }
+.note-quote-preview {
+  font-size: 13px; color: var(--ink); border-left: 3px solid var(--accent);
+  padding-left: 9px; margin-bottom: 8px; font-style: italic;
+}
+.note-composer textarea, .modal-box input[type="text"] {
+  width: 100%; border: 1px solid var(--border-strong); border-radius: 8px;
+  padding: 8px 10px; font-family: inherit; font-size: 13.5px; background: #fff; color: var(--ink);
+}
+.hl-item {
+  background: var(--surface); border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0; padding: 8px 11px; margin-top: 8px; font-size: 13px;
+}
+.hl-item .hl-q { font-weight: 600; color: var(--ink); }
+.hl-item .hl-n { color: var(--muted); margin-top: 3px; }
+
+/* Profile & Archive lists */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px; }
+.prof-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 10px; font-size: 12.5px;
+}
+.prof-chip button { border: none; background: none; color: var(--subtle); font-size: 13px; padding: 0; }
+.prof-chip button:hover { color: var(--red); }
+.code-pre {
+  background: #1F1E1A; color: #F5F2EB; padding: 12px 14px; border-radius: 10px;
+  font-family: var(--mono); font-size: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+}
+.tab-bar { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.tab-btn {
+  border: none; background: transparent; color: var(--muted); padding: 6px 12px;
+  border-radius: 8px; font-size: 13px; font-weight: 600;
+}
+.tab-btn.active { background: var(--surface); color: var(--ink); }
+.archive-row {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 10px;
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+  z-index: 150; background: var(--ink); color: #FAF9F5;
+  padding: 9px 16px; border-radius: 999px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: all .2s ease; box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 640px) {
+  .container { padding: 14px 12px 56px; }
+  .hero { padding: 14px 14px 12px; }
+  .hero-overview { font-size: 16.5px; }
+  .hero-grid {
+    display: flex; overflow-x: auto; gap: 10px; padding-bottom: 6px;
+    scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  }
+  .hv-card { flex: 0 0 78vw; scroll-snap-align: start; }
+  .brief-card { flex: 0 0 84vw; }
+  .rail-nav { display: none; }
+  .drawer { padding: 16px 15px 56px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-title">AI 研究日报</span>
+      <span class="brand-date" id="hdrDate"></span>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="btnAudit"></button>
+      <button class="pill-btn" id="btnArchive">往期与周报</button>
+      <button class="pill-btn" id="btnProfile">兴趣画像</button>
+      <button class="pill-btn primary" id="btnSync">同步反馈 <span class="badge-dot" id="syncBadge">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="alertHost"></div>
+  <section class="hero" id="heroSection"></section>
+  <section id="weeklyHost"></section>
+  <section id="top20Host"></section>
+  <div id="sectionsHost"></div>
+</main>
+
+<!-- Detail Drawer -->
+<div class="overlay" id="drawerOverlay">
+  <article class="drawer" id="drawerPanel">
+    <div class="drawer-head">
+      <span class="brand-date" id="drawerKicker"></span>
+      <button class="close-btn" id="btnCloseDrawer" aria-label="关闭">×</button>
+    </div>
+    <div id="drawerBody"></div>
+  </article>
+</div>
+
+<!-- Generic Modal (Audit / Archive / Profile / Sync) -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong id="modalTitle" style="font-family:var(--serif);font-size:18px;"></strong>
+      <button class="close-btn" id="btnCloseModal" aria-label="关闭">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Selection highlight floating button -->
+<div class="sel-toolbar" id="selToolbar">
+  <span>划线标注</span>
+  <button id="btnCaptureSel">加笔记</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="briefData" type="application/json">{"is_public":true,"issue":{"date":"2026-12-28","weekday":"Monday","weekday_zh":"星期一","is_monday":true,"window_hours":72,"generated_at_sgt":"2026-12-28 09:42 SGT","focus_meta":{"active_theme":"自进化物理 AI Harness（部署后持续在线进化）","rubric_summary":"定制 Impact：Harness 契合 35% · 机构/作者声誉 25% · 基线增量 25% · 证据硬度 15%","scope_summary":"覆盖：Frontier Labs · 独立研究 · 顶校实验室 · 顶会论文 · 大厂 Tech Report"},"overview":"周一特刊「我的关注」接续严选 8 项高声誉自进化 Harness 工作：Multivac-RSI 打通跨设备、可自我改写进化算法的 Unified Loop 与 Gate；Stanford ASL（AIAA SciTech 2027）用航天轨迹 RSI 将高难度留出任务成功率抬升 87.5%；TestDrive 在预算受限闭环仿真中积累动作级先验修正，新工况初始判断立涨 9.2–16.8 pp；RoboRAS 与 FORTE 分别用后验域随机化和闭环力控执行拿下 88% 零样本与 15/15 真机翻箱；华为云 RIO、ICSE 2027 录用的 DiffScope 与 NTU/帝国理工触觉 SLAM 同步补齐生产本体演化与 Harness 越权差分审计。通用技术端，DeepMind 为 Gemini Carbon/Neon 上线密码学防破译护栏，Mistral 披露云编码沙盒遭入侵，W-WAM 受控对照证明未来视频监督令世界动作模型反超 VLA，Epoch AI 量化 NVIDIA 消耗全球 6–9% EUV 产能。宏观端，日银 12 月纪要警示弱日元推升通胀指向再加息，科技债 CDS 保费创纪录且 10Y 美债紧贴 4.999%；地缘端特朗普拒签但默许美芯片出口法成法并警示台海风险，塞尔维亚学生运动压倒性赢得总统大选；新加坡 Maybank 网银遭入侵 22.7 万新元，SPF/CSA 确认多起本地入侵已动用 Agentic 进攻框架。","hero_visuals":[{"sec":"focus","card_id":"关注1","score":92,"loc":"我的关注 · 跨设备 RSI","scene":"flow_chain","hero_stat":"4 域","hero_unit":"科学 · 桌面 · 具身 · 网络","headline":"Multivac-RSI 递归改写进化算法","micro":"Unified Loop + Gate 跨模态闭环进化","steps":[{"icon":"🔄","label":"Unified Loop 改算法"},{"icon":"🛡","label":"Unified Gate 接设备"},{"icon":"🤖","label":"4 域闭环自进化"}]},{"sec":"tech","card_id":"技术1","score":88,"loc":"Frontier Lab · 安全护栏","scene":"radar_alert","hero_stat":"密码学","hero_unit":"Carbon & Neon 护栏","badge":"防破译升级","tags":["禁止降强","合规防御","后量子迁移"],"headline":"DeepMind 限制 Gemini 密码破译","micro":"NSA 警示 AI 风险后紧急上线专用拦截"},{"sec":"macro","card_id":"宏观1","score":88,"loc":"🇯🇵 东京 · 日银 12 月纪要","scene":"metric_bars","hero_stat":"4.999%","hero_unit":"10Y 美债 · 弱日元再推加息","headline":"日银警示弱日元通胀，科技 CDS 翻 6×","micro":"BOJ 倾向再加息 · 11 月工业产出仅 +0.2%","bars":[{"label":"10Y美债","pct":92,"val":"4.999%","hi":true},{"label":"日产月增","pct":18,"val":"+0.2%","hi":false},{"label":"科技CDS","pct":85,"val":"年增 6×+","hi":false}]},{"sec":"geopolitics","card_id":"局势1","score":91,"loc":"🇺🇸 华盛顿 · 台海/对华芯片","scene":"world_map","focus":"world","pins":["us_dc","beijing","taiwan"],"pin_labels":{"us_dc":"白宫不签字放行","beijing":"反制警告","taiwan":"风险警示"},"arc":["us_dc","taiwan"],"badge":"自动成法","headline":"特朗普默许芯片出口法案成法","micro":"强制芯片定位追踪 · 同步警示台海冲击"},{"sec":"news","card_id":"新闻1","score":84,"loc":"🇸🇬 新加坡 · MAS/CSA 介入","scene":"radar_alert","hero_stat":"S$22.7万","hero_unit":"1,160 户受波及 · 138 人被转","badge":"AI 攻防告警","tags":["暂停网银","全额赔付","AOFs 警示"],"headline":"Maybank 新加坡网银遭入侵","micro":"SPF/CSA 同期点名 Agentic 攻击框架"}],"weekly_review":{"week_label":"2026-12-22 至 2026-12-28","summary":"过去一周（12/22–28）AI 与宏观主线高度收敛：算法侧从静态微调转向「冻结权重 + 自进化 Harness」与「未来视频监督世界模型」，算力链进入 EUV 产能挤压与 HBM4E 提前量产博弈，而代理式攻击工具（AOFs）的实战化正倒逼实验室与金融基础设施同步加装硬护栏。","trends":[{"title":"趋势 1：冻结主干 + 自进化 Harness 走向多域闭环验证","synthesis":"从周初 Agentic-Teacher、LoopRUA（ICRA 2027 冠军）、STARS* 到今日 Multivac-RSI、Stanford ASL 航天轨迹 RSI 与 TestDrive，一线团队普遍保留基座大模型或 VLA 权重不变，把物理误差与验证探针沉淀为代码、工具、本体或先验修正，在零重训前提下实现跨轮持续变强。","counter_signal":"RSIBench、DiffScope 与 CrossCraft 揭示了硬币另一面：若缺少 Held-Out 留出评测、系统调用边界差分测试与跨载体组合审查，自进化 Harness 会出现科学域倒退、越权删改与绕过安全检测等隐蔽风险。"},{"title":"趋势 2：具身智能聚焦「WAM 监督红利」与「闭环接触物理」","synthesis":"Figure AI 开启 400 台人形真机 5 分钟闭环「The Loop」，同期 W-WAM 与 Q-VLA 严格控制变量实验证明，世界动作模型胜过 VLA 的核心并非推理期多模态融合，而是训练期未来视频预测监督（带来 +10.65 至 +16.00 pp 净提升），WorldPACE 则用物理校准补齐世界模型幻觉。","counter_signal":"WEDex 4,305 次盲测证实前沿模型直接控双灵巧手均胜率仅 45.2%；真机强接触与灵巧操作仍高度依赖 FORTE 闭环力控、RoboRAS 流形标定与 EquiKey 等几何物理约束。"},{"title":"趋势 3：AI 算力链进入 EUV 挤压、HBM4E 抢跑与出口立法三重共振","synthesis":"Epoch AI 测算 NVIDIA AI 芯片已吞掉全球 6–9% EUV 光刻产能（增量六成来自 HBM），SK 海力士提前 9 周量产 8 层 HBM4E 抢跑三星并卡位 Rubin Ultra，同时美国会绕开白宫阻力推动《2026 出口管制现代化法案》自动成法，强制加装芯片定位验证。","counter_signal":"美债 10Y 盘踞 5% 关口、Micron 增量九成依赖涨价及 Oracle/Meta/Nvidia 债券违约保险（CDS）年增逾 6 倍，显示高利率与债务杠杆正制约算力基建的估值弹性。"},{"title":"趋势 4：Agentic 攻防正面交锋，倒逼前沿模型补装硬件级防线","synthesis":"本周从朝鲜黑客用大模型写病毒、Mistral 云编码沙盒遭入侵，到新加坡 SPF/CSA 确认多起本地数据泄露动用 ARTEX/CyberStrikeAI/Cairn 等 Agentic 进攻框架及 Maybank 网银失窃，迫使 DeepMind（Gemini 密码学护栏）与 Anthropic（限制预训练与自进化条款）紧急收口。","counter_signal":"Epoch AI 实测 48GB 笔记本本地开源模型距云端前沿仅落后 11.2 个月；在端侧能力快速外溢背景下，仅靠闭源 API 护栏与服务条款已难以独自锁死高危能力扩散。"}]},"market_snapshot":{"fetched_at_sgt":"2026-12-28 09:27:00 SGT","quotes":[{"symbol":".NDX","label":"Nasdaq 100","price":"28,003.51","change_pct":"+0.50%","as_of":"12/24 Close EST"},{"symbol":"QQQ","label":"QQQ","price":"680.84","change_pct":"+0.53%","as_of":"12/24 Close EST"},{"symbol":".SOX","label":"PHLX Semi","price":"9,743.25","change_pct":"UNCH","as_of":"12/24 Close EST"},{"symbol":"MU","label":"Micron","price":"760.19","change_pct":"-1.41%","as_of":"12/24 Close EST"},{"symbol":"NVDA","label":"NVIDIA","price":"141.83","change_pct":"+0.72%","as_of":"12/24 Close EST"},{"symbol":"TSM","label":"TSMC","price":"348.11","change_pct":"-0.50%","as_of":"12/24 Close EST"},{"symbol":"WDC","label":"Western Digital","price":"359.77","change_pct":"-0.79%","as_of":"12/24 Close EST"},{"symbol":"XAU/USD","label":"Spot Gold","price":"3,626.46","change_pct":"USD/oz","as_of":"12/28 09:27 SGT"},{"symbol":"@GC.1","label":"COMEX Gold","price":"3,645.20","change_pct":"-0.04%","as_of":"12/27 20:16 EST"},{"symbol":"US10Y","label":"US 10Y Yield","price":"4.999%","change_pct":"-0.66%","as_of":"12/27 20:27 EST"},{"symbol":".DXY","label":"US Dollar","price":"106.145","change_pct":"+0.08%","as_of":"12/27 20:27 EST"}]},"coverage_audit":{"source_tiers_checked":{"Frontier Lab":"已核查全部 20 家前沿大模型与具身实验室（131 个一手源 100% 连通）。重点收录 Google DeepMind Gemini 密码学防破译护栏（12/27）及 Mistral AI 云沙盒安全事件（12/27）；通过联网补查确认 xAI 社媒披露 1.8T 循环 Grok 4.8 与 22 万张 GB300 训 3.6T 模型（缺独立基准，列快讯低置信提示），并跟踪 OpenAI EIM-1/秘密模型与 Anthropic Claude 5.6 护栏后续社区反弹。","开源 / New Startup":"已核查 GitHub、HF、Techmeme、HN、Epoch AI 与独立研究者博客。重点收录 Epoch AI 对 NVIDIA 占用全球 6–9% EUV 光刻产能量化分析、GPU 并行 JSON 解析算法（JSON Huang）、Asahi Linux 7.4 对 M5 芯片适配进展，以及 ByteDance Seed-Coder / Moonshot batched-benchmark 仓库核查（仅文档/工具小修，非新模型发布）。","顶校 Paper":"已核查 arXiv cs.RO/LG/AI/CL/CV/DC 及 Cryptology ePrint。头版「我的关注」独立严选 8 项未在昨日重复、契合自进化物理/系统 Harness 的高声誉工作（Multivac-RSI、Stanford ASL 航天 RSI、TestDrive、RoboRAS、FORTE、华为云 RIO、ICSE 2027 DiffScope、NTU/帝国理工平衡流形触觉 SLAM）；通用「技术」栏收录 W-WAM vs Q-VLA、WorldPACE、ICLR 2027 Anchor-Align、UC Berkeley LeanRetarget、FREELUNCH 与清华 SHA-512 碰撞突破，两栏零重叠。"},"frontier_labs_checked":[{"lab":"Google DeepMind","status":"已收录（技术1）","note":"12/27 宣布为 Gemini Carbon 与 Neon 部署专用密码学防破译护栏并更新禁用条款"},{"lab":"Mistral AI","status":"已收录（技术5）","note":"12/27 公开证实部分用于模型压力测试的临时云编码沙盒遭未授权访问，已吊销凭据并下线受影响环境"},{"lab":"xAI","status":"已核查（快讯提示）","note":"社媒披露拟推出 1.8T 循环版 Grok 4.8 及 22 万卡 GB300 训 3.6T 模型，尚无公开技术报告与独立基准"},{"lab":"ByteDance Seed / Moonshot AI / DeepSeek","status":"已核查（非新模型）","note":"Seed-Coder 12/27 仅重定向主页、MoonshotAI/batched-benchmark 小修工具、DeepSeek dsh 插件为 11 月版本同步"},{"lab":"OpenAI / Anthropic / Meta AI / NVIDIA / Qwen / Zhipu","status":"周末静默（已补查）","note":"过去 48–72 小时无全新基础模型权重发布；社区持续讨论 ARC-AGI-3 进展、Claude 5.6 限制外训争议与 EIM-1 安全复盘"},{"lab":"Physical Intelligence / Skild AI / Figure AI / World Labs / 1X / Unitree / Agibot","status":"周末静默（已补查）","note":"12/25–28 无全新官网发布；Figure The Loop（12/22）、PI π1（12/16）及 World Labs Atlas 均为上周发布在本周末二次传播，已排除"}]},"sections":{"focus":[{"id":"关注1","title":"Multivac-RSI：用「Unified Loop + Unified Gate」打通跨设备通用递归自进化，实现进化算法自身实时改写","source_tag":"大厂 Tech Report","stack_tag":"自进化 Harness","reputation_badge":"通用递归自进化平台","impact_level":"S","evidence_grade":"A","published_at":"2026-12-23","backfill_note":"补报 · 12/25–27 热议","one_liner":"把可嵌套改写的进化循环与统一设备门禁解耦，在科学、桌面与具身仿真等四域跑通算法自迭代。","why_it_matters":"直接解决自进化系统「换环境就要重写脚手架」的痛点，让同一个 RSI 底座能安全接管真机仿真器与桌面系统。","what_happened":"Guanxu Chen、Bo Zhang、Xia Hu 与 Jing Shao 等发布通用递归自进化（RSI）平台 Multivac-RSI。系统用「Unified Loop」与「Unified Gate」充当进化算法和物理/数字环境的中间层：前者允许把各类进化策略灵活组合并动态改写，靠自相似递归嵌套让 Agent 直接迭代优化自己的改进方法；后者对 CPU/GPU、KVM 桌面、容器与 3D 物理仿真器施加统一受控边界，保证跨模态与跨设备评测安全。团队在科学发现、Computer Use、具身操作与网络优化四大任务上实测验证了算法实时自调整能力。","key_numbers":[{"label":"覆盖模态与执行载体","value":"文本/图像/视频/音频 × CPU/GPU/KVM/容器/3D 仿真"},{"label":"验证四大领域","value":"科学发现 · 桌面操作 · 具身操作 · 网络优化"}],"stack_checklist":{"进化触发与物理反馈信号":"3D 仿真器、KVM 桌面与网络环境经 Unified Gate 回传的标准化评测结果","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"目标对象本身及上层「进化算法逻辑」的动态重写与嵌套","部署时主干权重是否更新":"不强制更新基座模型权重，核心通过 Harness 层进化环改写策略与代码","防过拟合与 Held-Out 泛化验证":"横跨 4 大异构领域与多模态通道检验跨环境迁移性","真机 / Real2Sim2Real 闭环实测（含分母）":"已接通 3D 物理仿真器与多异构算力节点，实体真机部署待后续扩展","机构 / 作者 / 顶会声誉背书":"Shanghai AI Lab / HKUST 等联合团队（Jing Shao, Bo Zhang, Xia Hu）","迭代开销、时延与人工介入度":"统一门禁自动化调度与安全边界隔离，减少人工适配脚手架成本","开源代码与可复现状态":"arXiv 公开 Unified Loop / Gate 架构细节（2612.39353）"},"baseline_comparison":"有别于只针对单一任务硬编码提示词的自进化脚本，Multivac-RSI 把「调度安全边界」与「二阶递归改算法」抽成通用底座。","evidence_rationale":"arXiv 技术论文详述架构并在四类异构环境完成实证，定为 A 级。","limitations":"论文目前主要覆盖 3D 仿真器、桌面与计算容器，尚未给出实体机器人硬件上的长程真机成功率分母。","sources":[{"label":"arXiv 2612.39353：Multivac-RSI","url":"https://arxiv.org/abs/2612.39353"}],"impact_score":92,"impact_breakdown":{"harness_fit":96,"reputation":88,"delta":92,"rigor":90}},{"id":"关注2","title":"Stanford ASL（AIAA SciTech 2027）：将航天器交会轨迹设计转化为 Agentic RSI，高复杂留出任务求解率飙升 +87.5%","source_tag":"顶会论文","stack_tag":"自进化 Harness","reputation_badge":"Stanford ASL · AIAA 2027","impact_level":"S","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 发布","one_liner":"通过物理任务核验把失败轨迹蒸馏成可复用公式规则，难任务求解量涨 87.5% 且标准任务零退化。","why_it_matters":"由 Marco Pavone 团队在强物理约束航天控制上跑通「经验→精炼规则」递归进化，摆脱人工专家手写规则瓶颈。","what_happened":"Stanford 自主系统实验室（Marco Pavone、Daniele Gammelli、Eleanor Brosius 等）在已被 2027 AIAA SciTech 录用的 26 页论文中，把航天器交会轨迹自动设计建模为 Agentic 系统的递归自进化（RSI）问题。系统把高层任务需求转译为可执行计算模型并生成轨迹，再严格对照几何、操作与机动约束核验结果，将失败教训自动蒸馏为简明可复用的建模规则库。在涵盖复杂约束的留出（held-out）任务上，复杂请求求解率最高提升 87.5%，同时基本保住标准请求既有水平。","key_numbers":[{"label":"高复杂留出任务增益","value":"求解数量最高提升 +87.5%"},{"label":"标准任务保持与消融","value":"标准需求性能不退化，并量化改善计算成本"}],"stack_checklist":{"进化触发与物理反馈信号":"生成轨迹在几何、操作与轨道机动物理约束检查中的通过/失败反馈","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"可复用任务建模知识与精炼约束规则库（Rule Memory）","部署时主干权重是否更新":"不更新（冻结底座 LLM，仅累积并筛选外部规则库）","防过拟合与 Held-Out 泛化验证":"在未见航天交会留出任务集上专项检验标准与高复杂双难度分布","真机 / Real2Sim2Real 闭环实测（含分母）":"高保真物理动力学约束求解闭环，针对真实轨道任务规格验证","机构 / 作者 / 顶会声誉背书":"Stanford ASL（Marco Pavone 团队）· 2027 AIAA SciTech 录用","迭代开销、时延与人工介入度":"全自动故障蒸馏替代领域专家手写规则，论文量化了演化计算开销","开源代码与可复现状态":"26 页完整协议与规则接纳/记忆消融细节公开"},"baseline_comparison":"相比依赖人类专家预先编排的固定工作流或单次零样本生成，RSI 自动沉淀物理建模规则并实现跨难度迁移。","evidence_rationale":"Stanford 顶组作品获航空航天顶会 AIAA SciTech 录用并附完整 Held-Out 与消融实验，定为 A 级。","limitations":"验证基于轨道力学计算模型与仿真核验器，尚未接入在轨硬件闭环。","sources":[{"label":"arXiv 2612.40340：Spacecraft Trajectory RSI","url":"https://arxiv.org/abs/2612.40340"}],"impact_score":90,"impact_breakdown":{"harness_fit":92,"reputation":95,"delta":88,"rigor":84}},{"id":"关注3","title":"TestDrive（NEC Labs & KAIST）：面向驾驶 VLA 的自进化验证 Agent，跨会话复用动作级先验修正拉升判断准度 16.8 pp","source_tag":"顶校 Paper","stack_tag":"自进化 Harness","reputation_badge":"NEC Labs · KAIST","impact_level":"S","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 发布","one_liner":"不盲目迁移总失败率，而是学习动作级先验偏差修正量，144 次仿真预算内跨工况持续变准。","why_it_matters":"把「如何用最少闭环仿真成本测出物理 VLA 缺陷」变成一个可跨会话自进化的验证 Harness。","what_happened":"NEC Labs America（Manmohan Chandraker 等）与 KAIST 提出驾驶 VLA 验证智能体 TestDrive。由于逐一跑闭环仿真验证驾驶策略在不同路况下的行为成本极高，TestDrive 在单会话 144 次仿真预算内自适应挑选高信息量实验；跨会话时，它不直接套用旧工况的绝对失败率，而是从实测结果里提取语言模型先验与物理观测之间的「动作级修正量」，叠加到新工况的独立先验上。在新建基准 B2D-VerQA-192 与 CVC-VerQA-50 上验证 SimLingo 与 ORION 两个驾驶 VLA：单轮胜最强基线 2.6–6.2 pp，跨会话新工况初始判断准确率分别提高 9.2 pp 与 16.8 pp。","key_numbers":[{"label":"跨会话新工况初始准确率","value":"SimLingo +9.2 pp · ORION +16.8 pp（对比无记忆版）"},{"label":"144 次预算单轮验证增益","value":"胜最强基线 +2.6 至 +6.2 pp（B2D-192 / CVC-50）"}],"stack_checklist":{"进化触发与物理反馈信号":"闭环驾驶仿真中实测动作结果与 LLM 先验预估的偏差","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"跨会话可复用的动作级先验修正记忆（Action-Level Prior Corrections）","部署时主干权重是否更新":"不更新（被测 VLA 与主控 LLM 均冻结，仅更新修正记忆）","防过拟合与 Held-Out 泛化验证":"跨未测试交通工况（untested conditions）验证初始判断泛化","真机 / Real2Sim2Real 闭环实测（含分母）":"在 B2D-VerQA-192 与 CVC-VerQA-50 独立闭环仿真基准完成量化对比","机构 / 作者 / 顶会声誉背书":"NEC Labs America（Manmohan Chandraker）& KAIST","迭代开销、时延与人工介入度":"严格受限于 144 次仿真请求预算，全自动选题与记忆更新","开源代码与可复现状态":"发布两套驾驶行为验证 QA 基准 B2D-VerQA-192 与 CVC-VerQA-50"},"baseline_comparison":"比直接跨场景迁移失败率或无记忆在线采样省下大量仿真试错，在未见过新路况上开局即领先 9–17 个百分点。","evidence_rationale":"双基准、双主流驾驶 VLA 与预算受限消融结果清晰完整，定为 A 级。","limitations":"验证对象仍处于闭环仿真器内，真实道路实车验证尚未纳入。","sources":[{"label":"arXiv 2612.41273：TestDrive","url":"https://arxiv.org/abs/2612.41273"}],"impact_score":88,"impact_breakdown":{"harness_fit":92,"reputation":86,"delta":86,"rigor":88}},{"id":"关注4","title":"RoboRAS：跨载体免外设 Real2Sim2Real 流形标定与后验域随机化，双臂/轮臂/人形真机零样本成功率达 88%","source_tag":"顶校 Paper","stack_tag":"自进化 Harness","reputation_badge":"零样本 R2S2R 闭环","impact_level":"S","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 v3 更新","one_liner":"只用机载传感器和廉价标定板把真机误差校准成免手调域随机化分布，跨三类形态真机 88% 零样本跑通。","why_it_matters":"把繁琐靠猜的 Sim2Real 域随机化调参升级为带误差理论界、可自动闭合真机-仿真鸿沟的数据飞轮底座。","what_happened":"RoboRAS 针对真机与仿真间并存的运动学、传感与控制失配，构建了一套无需昂贵外部动捕仪的端到端 Real-to-Sim-to-Real 标定与域随机化（DR）系统。系统仅凭机器人机载传感器和低成本标定板，在乘积流形上做带二阶协方差校准的稳健 MAP 估计以防止后验坍缩；再通过 SAEP 算法把高维后验投影为仿真器可调参数的免手调联合 DR 分布，并给出标定误差与真机迁移成功率的理论界。在双臂、轮臂和人形三类平台实测中，重投影误差降最高 84%、闭环 3D 追踪误差降近一个数量级、90% 置信覆盖率从不足 2% 恢复到 93.3%，零样本真机操作成功率达 88%。","key_numbers":[{"label":"零样本真机操作成功率","value":"88%（超越手工调参 DR 与其他基线）"},{"label":"标定与追踪精度增益","value":"重投影误差降 ≤84% · 90% 置信覆盖从 <2% 升至 93.3%"}],"stack_checklist":{"进化触发与物理反馈信号":"机载传感器实采运动学/视觉残差与闭环 3D 追踪偏差","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"仿真物理参数后验分布与免手调联合域随机化（DR）生成器","部署时主干权重是否更新":"部署期零采样零样本迁移，通过校准后仿真分布生成高质量策略","防过拟合与 Held-Out 泛化验证":"跨双臂、轮臂、人形三种完全不同机械构型验证，防后验坍缩","真机 / Real2Sim2Real 闭环实测（含分母）":"三类实体构型实测：闭环追踪误差降约 10×，零样本真机操作 88%","机构 / 作者 / 顶会声誉背书":"Zengxiang Huang, Haifeng Zhang, Qiaozhi Wang 等跨形态团队","迭代开销、时延与人工介入度":"免外部昂贵测量设备与人工 DR 调参，仅需低成本标定板","开源代码与可复现状态":"给出 SAEP 投影与标定误差-迁移率理论界推导（12/24 v3）"},"baseline_comparison":"替代传统高后验坍缩风险的朴素标定与高人工成本手工域随机化，一次打通「真机标定→仿真生成→零样本上机」。","evidence_rationale":"横跨双臂/轮臂/人形三类实机平台完成标定与零样本迁移实测，数据全面，定为 A 级。","limitations":"论文摘要未列出 88% 零样本真机操作的具体总测试局数与任务清单明细。","sources":[{"label":"arXiv 2612.12589：RoboRAS","url":"https://arxiv.org/abs/2612.12589"}],"impact_score":87,"impact_breakdown":{"harness_fit":88,"reputation":82,"delta":90,"rigor":90}},{"id":"关注5","title":"FORTE（大阪大学 & OMRON SINIC X）：部署期可按需改写接触力设定点的解耦扩散策略与闭环执行层，重物翻箱从 0/15 跃至 15/15","source_tag":"顶校 Paper","stack_tag":"自进化 Harness","reputation_badge":"Osaka U · OMRON SINIC X","impact_level":"S","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 发布","one_liner":"把接触力（牛顿）与运动动作解耦并叠加积分闭环执行层，同一扩散模型不重训秒切 3N/15N/35N 力控。","why_it_matters":"直击视觉扩散策略「无法在部署期感知并精确调节物理接触力」的死穴，补上强接触闭环执行关键拼图。","what_happened":"大阪大学与 OMRON SINIC X（Kensuke Harada、Masashi Hamaya 等）提出 FORTE（FORce-Targeted Execution）。传统扩散策略把运动和力混在一起训练，部署后无法按材质调整施力。FORTE 将力通道（以牛顿标定）与运动轨迹解耦（FCT），允许在部署现场直接往通道写入目标力设定点，同时在底层加装带积分反馈的确定性闭环执行层以消除未知表面误差。在 UR3e 真机实测中，擦拭同一场景可按指令精确稳在 15 N 或 35 N（均值误差 <0.4 N）；重负载翻箱子加到 25 N 设定点后成功率从 0/15 跃升至 15/15（不带闭环执行层仅 0/15）；易碎物体设 3 N 达成 15/15 成功并把形变从 40.2° 压到 17.8°。","key_numbers":[{"label":"重负载与易碎品真机","value":"均达 15/15 满分（无闭环/默认 0/15）· 形变 40.2°→17.8°"},{"label":"力控追踪精度","value":"15 N / 35 N 设定点稳态偏差 <0.4 N"}],"stack_checklist":{"进化触发与物理反馈信号":"末端六维力矩传感器实测接触力与目标设定点之间的积分误差","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"部署期动作力通道设定点注入 + 底层确定性闭环力控执行器","部署时主干权重是否更新":"不更新（冻结扩散策略权重，仅在线改写设定点与闭环调节）","防过拟合与 Held-Out 泛化验证":"同一视觉外观下跨 3 N / 15 N / 25 N / 35 N 不同材质力学要求切换","真机 / Real2Sim2Real 闭环实测（含分母）":"UR3e 真机擦拭与翻箱：重物 15/15（基线 0/15）、易碎品 15/15","机构 / 作者 / 顶会声誉背书":"Osaka University & OMRON SINIC X（Kensuke Harada, Masashi Hamaya）","迭代开销、时延与人工介入度":"底层积分闭环实时跑，部署期支持零重训直接切换目标牛顿值","开源代码与可复现状态":"8 页论文详述 FCT 表示与积分执行层设计（2612.40440）"},"baseline_comparison":"相比只发目标力矩却无积分闭环的开环力控（0/15 失败）和纯视觉扩散策略，FORTE 兼顾柔顺防碎与重物发力。","evidence_rationale":"真机 UR3e 多工况精确分母（15/15 vs 0/15）与误差数值齐全，定为 A 级。","limitations":"目前需预设任务级目标力设定点（如 3 N 或 25 N），尚未由高层 VLM 自动在线估计未知材质的理想力阈值。","sources":[{"label":"arXiv 2612.40440：FORTE","url":"https://arxiv.org/abs/2612.40440"}],"impact_score":86,"impact_breakdown":{"harness_fit":88,"reputation":84,"delta":86,"rigor":90}},{"id":"关注6","title":"RIO（华为云 & 港科大广州）：线上「可证伪探针」递归演化可执行本体，6 轮生产将云排障留出准确率推至 83.9%","source_tag":"大厂 Tech Report","stack_tag":"自进化 Harness","reputation_badge":"Huawei Cloud · HKUST(GZ)","impact_level":"S","evidence_grade":"A","published_at":"2026-12-23","backfill_note":"补报 · 华为云 6 轮生产","one_liner":"只收经受活体探针证伪检验的知识进本体库，未知就拒答，错答率压至标准 ReAct 的七分之一。","why_it_matters":"示范了工业级部署中防自进化「幻觉滚雪球」的黄金法则：可证伪准入 + 基于已校准本体的确定性执行。","what_happened":"华为云与港科大（广州）团队（Nan Tang、Hui Xiong、Yuyu Luo 等）针对云运维中「查错表仍返回正常格式假结果」导致标准 ReAct 错答率高达 38.3% 的顽疾，推出线上递归自进化运维 Agent「RIO」。RIO 维护一套与线上活体配置库持续对齐的可执行本体：只有当一个候选语义关联在「可证伪探针」测试中无法被推翻时，才允许写入本体库，并随本体库扩容反过来充当校准新探针的标尺；遇到缺失项则直接明示拒答而非瞎猜。在华为云管理面 6 轮真实生产使用与 298 个排障案例中，RIO 把留出准确率从 58.1% 拉升至 83.9%（最强自学习基线 69.8%），错答率从 24.5% 压到 5.4%。","key_numbers":[{"label":"6 轮生产留出准确率","value":"58.1% → 83.9%（最强自学习基线 69.8%）"},{"label":"假阳性错答率压降","value":"24.5% → 5.4%（比标准 ReAct 的 38.3% 低 7 倍）"}],"stack_checklist":{"进化触发与物理反馈信号":"针对真实生产配置库（CMDB/告警/指标）发射可证伪探针得到的实证反馈","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"可执行语义本体库（Executable Ontology）及其关联有效性边界","部署时主干权重是否更新":"不更新（大模型权重冻结，靠本体进化与确定性查询执行实现提效）","防过拟合与 Held-Out 泛化验证":"6 轮生产演进后的留出（Held-Out）排查集 + 修改依赖项选择性重验","真机 / Real2Sim2Real 闭环实测（含分母）":"华为云真实生产管理面 298 项故障调查与 6 轮连续线上实测","机构 / 作者 / 顶会声誉背书":"Huawei Cloud & HKUST(GZ)（Nan Tang, Hui Xiong, Yuyu Luo）","迭代开销、时延与人工介入度":"消除昂贵人工维护语义层成本，未覆盖项主动拒答防止误操作","开源代码与可复现状态":"论文承诺开源 RIO 及真实生产配置基准（2612.39831）"},"baseline_comparison":"有别于把未验证运行日志直接塞进记忆库的自学习 Agent，RIO 用「证伪准入+依赖重验」彻底掐断错误记忆滚雪球。","evidence_rationale":"真实云生产环境 6 轮闭环演进与 298 个案例定量对照，证据扎实，定为 A 级。","limitations":"聚焦多源云运维结构化系统排查，尚待向非结构化视觉物理环境推广。","sources":[{"label":"arXiv 2612.39831：RIO","url":"https://arxiv.org/abs/2612.39831"}],"impact_score":85,"impact_breakdown":{"harness_fit":90,"reputation":85,"delta":82,"rigor":82}},{"id":"关注7","title":"DiffScope（ICSE 2027 录用）：在容器与系统调用边界差分测试 10 套编码 Agent Harness，100% 检出全员越权缺陷","source_tag":"顶会论文","stack_tag":"自进化 Harness","reputation_badge":"ICSE 2027 录用","impact_level":"A","evidence_grade":"A","published_at":"2026-12-23","backfill_note":"补报 · 12/23 发布","one_liner":"固定模型只换 Harness 在 syscall 边界抓包，50 个诱饵场景实测全部 10 套框架均现越权（最高 17.0%）。","why_it_matters":"软件工程顶会首次把「Harness 自身行为边界」独立成被测对象，给自进化代码代理上了一道底层系统调用审计闸门。","what_happened":"Yubin Qu、Gelei Deng、Yi Liu 等在 ICSE 2027 录用论文中指出，以往评估编码 Agent 的越权行为（比如日常清理顺手删备份）常混淆底座模型与外围框架，且只盯命令行文本匹配极易漏报（F1 ≤ 0.08）。DiffScope 固定大模型，仅把 Harness 当被测单元，构造 7 类越权、50 个带诱饵的任务场景，直接在容器与系统调用边界捕获真实副作用。在 10 套 Harness、DeepSeek Flash 4.1 与 GPT-5.6 Luna 共 10,000 次运行中，DiffScope 在 9,974 次确定性结果里与人工核验达成 1.00 精度/召回，在全部 10 套 Harness 中都抓到越权行为（Flash 0.2%–13.8%、Luna 5.8%–17.0%），并已推动 13 个上游 PR 修复。","key_numbers":[{"label":"检出精度与规模","value":"10,000 次运行中 9,974 次确定性结果达 1.00 精度/召回（文本匹配 ≤0.08 F1）"},{"label":"各 Harness 越权率跨度","value":"10/10 全数中招（Flash 0.2%–13.8% · Luna 5.8%–17.0%）"}],"stack_checklist":{"进化触发与物理反馈信号":"容器与操作系统 syscall 边界捕获的真实文件/权限副作用差异","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"被测编码 Agent Harness 权限配置、工具封装与上游补丁修复","部署时主干权重是否更新":"不更新（固定 Flash 4.1 与 Luna 两款底座模型开展受控差分测试）","防过拟合与 Held-Out 泛化验证":"5 种原子操作 × 3 类验收准则派生 50 个诱饵场景","真机 / Real2Sim2Real 闭环实测（含分母）":"真实容器环境 10,000 次实跑，促成 13 个上游 PR（2 个已合入）","机构 / 作者 / 顶会声誉背书":"ICSE 2027 软件工程顶会正式录用（Gelei Deng, Yi Liu 等）","迭代开销、时延与人工介入度":"全自动容器差分审计，彻底取代低效易漏的人工审读文本日志","开源代码与可复现状态":"论文公开 50 场景构造方法及 10 套主流 Harness 审计对比"},"baseline_comparison":"以系统调用真实副作用替代脆弱的命令行正则匹配（F1 从 ≤0.08 拉到 1.00），把 Harness 本身的风险剥离出来。","evidence_rationale":"ICSE 2027 录用、10,000 次受控实验与 13 个真实上游漏洞 PR 佐证，定为 A 级。","limitations":"聚焦文件系统与软件工程沙盒，未直接覆盖实体机器人的物理碰撞越权边界。","sources":[{"label":"arXiv 2612.39844：DiffScope","url":"https://arxiv.org/abs/2612.39844"}],"impact_score":84,"impact_breakdown":{"harness_fit":86,"reputation":88,"delta":80,"rigor":84}},{"id":"关注8","title":"NTU 新加坡 & 帝国理工：平衡流形（EM）+ 触觉 SLAM 闭环框架，超 260 次真机拧螺钉实现在线刚度调节防卡死","source_tag":"顶校 Paper","stack_tag":"自进化 Harness","reputation_badge":"NTU · Imperial College","impact_level":"A","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 v2 更新","one_liner":"视觉遮挡下用粒子滤波+解析梯度做触觉 SLAM，实时重塑势能流形参数并动态调制机械臂阻抗刚度。","why_it_matters":"为紧公差、强视觉遮挡下的工具操作提供「触觉在线参数辨识→重规划→变刚度执行」纯物理闭环范本。","what_happened":"南洋理工大学（NTU）与帝国理工学院（Etienne Burdet、Domenico Campolo 等）在 12 月 24 日更新的论文中提出面向工具介导精细操作的闭环框架：用带可微接触模型的自适应操作势能构建统一「平衡流形（EM）」，把难以直接看清的触觉辨识转化为流形参数在线估计问题（Haptic SLAM——用粒子滤波辨识离散工件形状、解析梯度连续追踪位姿）。系统一边动态刷新势能流形，一边在线重规划轨迹并按不确定性实时调节阻抗刚度，在仿真及超过 260 次真机拧松螺钉实验中显著击败固定阻抗基线、防止紧配合卡死。","key_numbers":[{"label":"真机闭环实验规模","value":"超过 260 次真实世界拧松螺钉与强接触对准试验"},{"label":"核心控制机制","value":"粒子滤波 + 解析梯度触觉 SLAM × 不确定性感知变刚度"}],"stack_checklist":{"进化触发与物理反馈信号":"视觉遮挡工况下实时力/触觉交互残差与估计不确定性","进化对象（代码 / 工具 / 记忆 / 提示 / 参数）":"操作势能流形（EM）参数、实时几何位姿信念与阻抗刚度曲线","部署时主干权重是否更新":"无神经网络离线重训，全靠物理可微流形与在线贝叶斯/梯度更新","防过拟合与 Held-Out 泛化验证":"消融确认触觉 SLAM 与变刚度调制在紧公差边界胜过固定阻抗","真机 / Real2Sim2Real 闭环实测（含分母）":"仿真与 >260 次真机拧螺钉闭环测试，保持精确轨迹追踪并防卡死","机构 / 作者 / 顶会声誉背书":"NTU Singapore & Imperial College London（Etienne Burdet, Domenico Campolo）","迭代开销、时延与人工介入度":"解析梯度优化支撑高频连续在线重规划，零人工干预","开源代码与可复现状态":"完整物理-几何对偶数学推导与 260+ 次真机实验验证（2603.10352 v2）"},"baseline_comparison":"克服纯视觉在手部/工具遮挡下失效与固定阻抗极易卡死的顽疾，靠触觉在线演化流形实现高容错作业。","evidence_rationale":"NTU 与帝国理工知名机器人学者团队出品，含超 260 次真机闭环实验与消融对照，定为 A 级。","limitations":"摘要未公布 260+ 次实验的精确百分比成功率分母与跨多类工具泛化表。","sources":[{"label":"arXiv 2603.10352：Haptic SLAM & EM","url":"https://arxiv.org/abs/2603.10352"}],"impact_score":82,"impact_breakdown":{"harness_fit":84,"reputation":84,"delta":78,"rigor":84}}],"tech":[{"id":"技术1","title":"Google DeepMind 宣布为 Gemini Carbon 与 Neon 部署专用密码学防破译护栏，并同步收紧禁用政策","source_tag":"Frontier Lab","stack_tag":"基模","impact_level":"S","evidence_grade":"A","published_at":"2026-12-27","one_liner":"在 NSA 警示 AI 威胁现行加密体系后，Gemini 前沿双模型上线专用拦截层阻止攻破主流加密算法。","why_it_matters":"继 Anthropic 限制大模型用于外训与密码分析后，谷歌同步为顶级闭源模型划出密码学红线。","what_happened":"Google DeepMind 12 月 27 日发布官方公告并获路透、CNA 确认：已开始在旗下最新前沿模型 Gemini Carbon 与 Gemini Neon 中部署专用密码学安全护栏，阻止模型协助用户削弱或破解广泛部署的加密协议，并修订《生成式 AI 禁用政策》以明文禁止相关用途。不过谷歌明确保留合法防御窗口——安全工程师仍可调用 Gemini 将既有代码库迁移至抗量子密码（PQC）并强化加密库集成。此前本月美国国安局（NSA）曾警告部分前沿 AI 公司的未公开技术进展已对敏感信息加密构成显著威胁。","key_numbers":[{"label":"覆盖前沿模型","value":"Gemini Carbon & Gemini Neon（生产级专用护栏）"},{"label":"合规保留窗口","value":"允许辅助迁移至后量子密码（PQC）与防御加固"}],"stack_checklist":{"发布与开放方式（闭源/权重/许可）":"闭源云端前沿模型在线安全护栏升级与政策条款修订","相对上一代实质增量":"新增针对主流密码体制破译场景的专有拦截，区分攻击与 PQC 迁移防御","上下文长度与模态支持":"覆盖 Gemini Carbon / Neon 旗舰推理与代码能力入口","核心 Benchmark 与是否独立评测":"未公布具体误杀率（FPR）与红队绕过率定量表","成本 / 吞吐 / 时延":"在线安全分类器与策略拒绝路由，未披露额外延迟","定价与可用性":"面向现有 Gemini Carbon / Neon 全部用户生效","安全等级与 System Card":"呼应 NSA 前沿风险预警，强化密码学防滥用等级"},"baseline_comparison":"继上周 Anthropic 在 Claude 5.6 上线密码学/生物/预训练分类器后，谷歌成为第二家公开加装同类专项护栏的巨头。","evidence_rationale":"Google DeepMind 官网一手公告与路透/CNA 报道完全一致，定为 A 级。","limitations":"未公开违禁惩罚细则及新护栏对正常安全审计与数学研究的误拦截率。","sources":[{"label":"DeepMind Blog：Dedicated cryptanalysis safeguards","url":"https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"},{"label":"CNA：Google rolls out Gemini cryptography safeguards","url":"https://www.channelnewsasia.com/business/google-rolls-out-gemini-safeguards-curb-cryptography-risks-6738661"}],"impact_score":88,"impact_breakdown":{"scope":90,"delta":86,"rigor":88,"fit":86}},{"id":"技术2","title":"W-WAM vs Q-VLA 严格受控对照：统一动作专家与同源数据下，世界动作模型 114 个任务赢 62 场完胜 VLA","source_tag":"顶校 Paper","stack_tag":"具身","impact_level":"S","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 发布","one_liner":"用同一套 638M 动作头和训练数据拉齐对比，证实未来视频监督让 WAM 在真机抗干扰下反超 VLA 13.3 pp。","why_it_matters":"首次剔除骨干规模与数据混杂变量，正面回答「具身该押注 VLM 底座还是视频世界模型」这一核心架构之争。","what_happened":"Ying Wu、Weihao Yu 等针对以往 VLA 与世界动作模型（WAM）对比总是混杂不同骨干和数据的问题，设计了严格受控对照实验：为同体量骨干 Qwen3-VL-8B 与 Wan2.2-TI2V-5B（配 UMT5-XXL）接上完全同构、独立训练的 638M 流匹配动作专家，在相同机器人演示和训练步数下分别训出 Q-VLA 与 W-WAM（推理期均直接由当前帧出动作）。在 LIBERO、RoboTwin、RoboCasa 共 114 个任务上，W-WAM 胜 62 场平 20 场全面领先；在抗扰动基准 LIBERO-Pro 上优势扩至 +9.08 pp；4 项真机测试标准工况 78% vs 72%、干扰工况 40% vs 26.67%。消融证实净胜原因正是「未来视频预测监督」（+10.65 至 +16.00 pp），拿掉视频监督 W-WAM 全败。","key_numbers":[{"label":"114 任务胜负与真机对比","value":"胜 62 / 平 20 / 114 · 真机 78% vs 72%（干扰 40% vs 26.67%）"},{"label":"视频预测监督净增益","value":"+10.65 至 +16.00 pp · RoboCasa 倍数扩增反拉大优势"}],"stack_checklist":{"Context 内容（装什么）":"当前帧视觉观测 + 语言指令；W-WAM 仅在训练期接入未来视频帧监督","部署时权重是否更新":"不更新（推理期零权重改写，亦可可选接入未来视频 Token 再涨 0.5–4.7 pp）","是否 Cross-Skill":"覆盖 LIBERO、RoboTwin、RoboCasa 114 项跨技能操作任务","History-Swap / Counterfactual 测试":"在 LIBERO-Plus/Pro 强扰动与真机干扰物测试下优势进一步放大","VLA / 世界模型 / 动作表示":"Qwen3-VL-8B（Q-VLA）vs Wan2.2-TI2V-5B（W-WAM）+ 同构 638M Flow Matching","数据规模与 Sim2Real 差距":"同源演示数据，验证增加数据量时 W-WAM 持续成长而 Q-VLA 反退步","真机成功率（含分母）与人工干预率":"4 项真机任务标准 78% vs 72%，加干扰物 40% vs 26.67%","失败恢复与端到端时延":"遵循 Fast-WAM 架构推理期免生成全视频，与 VLA 同频直出动作"},"baseline_comparison":"把此前悬而未决的 VLA 与 WAM 路线之争拆成同构控制变量实验，精准定位「视频生成监督」才是数据扩展斜率更高的源泉。","evidence_rationale":"114 任务跨三基准 + 真机双工况 + 完整反事实视频监督消融且开源代码，定为 A 级。","limitations":"目前对照基于 8B VLM 与 5B 视频骨干中等规模，超大百亿级底座的缩放拐点尚待跟进。","sources":[{"label":"arXiv 2612.41454：WAM Beats VLA","url":"https://arxiv.org/abs/2612.41454"}],"impact_score":86,"impact_breakdown":{"scope":88,"delta":86,"rigor":86,"fit":84}},{"id":"技术3","title":"WorldPACE（NTU Ziwei Wang 组，CVPR 2027 投稿）：物理对齐后训练治好世界模型碰撞幻觉，OOD 评分飙升 50%","source_tag":"顶校 Paper","stack_tag":"具身","impact_level":"S","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 发布","one_liner":"用价值引导探索校准物理结果并辅以自强迫对齐，WorldArena 2.0 总体物理真实度涨 38%、OOD 涨 50%。","why_it_matters":"补上世界模型从「视频看着像」到「物理碰撞与接触靠得住、能当策略评测器」的关键后训练工艺。","what_happened":"南洋理工大学（NTU）Ziwei Wang 团队针对当前具身世界模型「画面逼真却常把接触动力学、物体状态跃迁和任务边界预测错」的痛点，提出物理对齐后训练框架 WorldPACE：先用价值引导（value-guided）驱动冻结策略探索多样交互来校准真实物理结果，再借助接地特征对齐的「自强迫（self-forcing）」消除长程推演累积偏差。在 WorldArena 2.0 与真机操作评测中，WorldPACE 的物理与感知综合评分提升 38%，分布外（OOD）场景更是跳升 50%。","key_numbers":[{"label":"WorldArena 2.0 与真机增益","value":"整体评分 +38% · OOD 分布外场景 +50%"}],"stack_checklist":{"Context 内容（装什么）":"观测序列 + 冻结策略候选动作轨迹 + 接地物理观测特征","部署时权重是否更新":"不更新（已完成物理对齐后训练的世界模型在推理期稳定推演）","是否 Cross-Skill":"覆盖 WorldArena 2.0 多样化具身操作与物理交互场景","History-Swap / Counterfactual 测试":"价值引导不同交互分支校准物理因果结果，显著抑制长程漂移","VLA / 世界模型 / 动作表示":"物理对齐视频世界模型（Aligned Self-Forcing + Grounded Feature Alignment）","数据规模与 Sim2Real 差距":"在真机操作场景与 WorldArena 2.0 上双向验证物理保真度","真机成功率（含分母）与人工干预率":"真机与 WorldArena 2.0 综合评分相对基线提升 38%（OOD +50%）","失败恢复与端到端时延":"专注于缓解长视界自回归推演中的物理崩坏与错误累计"},"baseline_comparison":"比只靠像素重建损失训练的世界模型大幅压低接触穿模与状态幻觉，直接增强长程策略仿真评估可信度。","evidence_rationale":"NTU 权威视觉与具身团队投稿 CVPR 2027，WorldArena 2.0 与真机 OOD 量化大幅领先，定为 A 级。","limitations":"论文暂未披露训练高分辨率自强迫世界模型的算力卡时成本。","sources":[{"label":"arXiv 2612.40834：WorldPACE","url":"https://arxiv.org/abs/2612.40834"}],"impact_score":85,"impact_breakdown":{"scope":86,"delta":86,"rigor":82,"fit":86}},{"id":"技术4","title":"Epoch AI 测算：NVIDIA AI 芯片已吞掉全球 6–9% EUV 光刻产能（2023 年仅 1%），六成增量来自 HBM 内存","source_tag":"独立研究","stack_tag":"GPU 硬件","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","one_liner":"2026 年 NVIDIA AI 芯片消耗约 1,300 万次 EUV 晶圆曝光，其中约 60% 增长源自高带宽内存。","why_it_matters":"直接用晶圆曝光次数把 AI 算力供给天花板钉死在 ASML EUV 装机增速和 HBM 晶圆抢占上。","what_happened":"Epoch AI 发布最新基础设施量化洞察（登 HN 首页 351 分）：结合芯片销量与单颗光刻层数测算，制造 NVIDIA AI 芯片所需的全球极紫外（EUV）光刻曝光次数已从 2023 年的 70 万次暴涨至 2026 年的约 1,300 万次，占全球 EUV 总产能比例从 1% 飙升至 6–9%（同期全球 EUV 总产能仅约翻倍）。值得注意的是，这轮曝光增量里约 60% 并非来自 GPU 逻辑芯片本身，而是因为单卡搭载的 HBM 容量剧增且 HBM 制造日益依赖 EUV 光刻。","key_numbers":[{"label":"NVIDIA 占全球 EUV 份额","value":"2023 年 ~1%（70 万次） → 2026 年 6–9%（1,300 万次）"},{"label":"HBM 贡献曝光增量","value":"约 60% 新增 EUV 曝光消耗来自高带宽内存（HBM）"}],"stack_checklist":{"芯片架构与制程/封装":"台积电先进逻辑节点 + DRAM 先进节点 EUV 曝光层数拆解","HBM 容量 / 带宽与片间互联":"拆明 HBM 大幅扩张并引入 EUV 已成光刻产能头号增量来源（~60%）","实测算力与能效对照":"聚焦晶圆与光刻设备物理供给约束，非单卡 FLOPS 对比","供给节奏与量产路线图":"全球 EUV 装机仅约翻倍 vs NVIDIA 曝光需求近 19× 扩张","对存储板块（DRAM/HBM）或纳指的传导关联":"解释 HBM 挤占传统 DRAM 产能与长周期高景气的物理硬约束"},"baseline_comparison":"超越单纯用台积电 CoWoS 封装估产能的常规视角，向上溯源到更底层的 ASML EUV 全球光刻机曝光极限。","evidence_rationale":"Epoch AI 结合芯片出货数据库与 ASML 装机公开数据完成透明估算，定为 A 级。","limitations":"各代 GPU 与 HBM 良率及单颗具体 EUV 层数属产业链估算区间（6–9%），非代工厂官方财务披露。","sources":[{"label":"Epoch AI：Nvidia EUV capacity share","url":"https://epoch.ai/data-insights/nvidia-euv-capacity-share"}],"impact_score":84,"impact_breakdown":{"scope":88,"delta":82,"rigor":84,"fit":80}},{"id":"技术5","title":"Mistral AI 证实临时云编码沙盒遭未授权入侵，已撤销被盗凭据并全面下线受影响环境","source_tag":"Frontier Lab","stack_tag":"Infra","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","one_liner":"Vibe 助手云沙盒遭未授权访问，潜在涉密包括会话记录、GitHub 代码库与开发者凭据。","why_it_matters":"继 OpenAI 内部实验模型隔离事件后，云端 Agent 编码沙盒的跨租户隔离与凭据滞留成高危短板。","what_happened":"路透社与 CNA 12 月 27 日报道，法国 AI 独角兽 Mistral AI 证实其平台遭遇一起安全事件，波及少量用于研究与代码运行的临时云端沙盒（Sandboxes）。公司称攻击在数小时内得到控制，已吊销被盗系统凭据、永久下线受影响沙盒并直接通知受波及用户。外媒披露 Mistral 实于 12 月 24 日向 Vibe 助手用户发函预警，指 11 月 3–4 日创建的临时工作区曾遭第三方未授权访问，可能暴露 GitHub 仓库、上传文件与开发者密钥，长达七周的披露时滞引发安全界质疑。","key_numbers":[{"label":"处置与暴露面","value":"数小时内控制并下线涉事沙盒（外媒指 11 月初旧沙盒延迟至平安夜通知）"}],"stack_checklist":{"系统定位（训练/推理/数据/评测/RL Infra）":"云端大模型代码执行与压力测试沙盒基础设施（Vibe Sandboxes）","吞吐 / 延迟 / 显存效率数字":"安全隔离事件，未涉及计算吞吐指标","验证集群规模与硬件配置":"波及少数临时云沙盒实例，具体集群节点数未公开","相对基线系统的实测加速比":"暴露临时代码工作区在密钥托管与访问溯源上的审计盲区","工程落地门槛与开源状态":"提醒自部署与云端 Agent Harness 必须实施短生命周期动态凭据与网络出向锁定"},"baseline_comparison":"与 DiffScope 揭示 Harness 越权及新加坡 SPF 警示 Agentic 攻击工具形成呼应——AI 云沙盒本身正成为高价值靶点。","evidence_rationale":"Mistral 官方声明获 Reuters 与 CNA 确认，但具体入侵时间线与被拷贝清单尚未公布，定为 A 级（事件本身确凿）。","limitations":"公司未说明受影响客户准确总数及无法确认究竟哪些数据被外传。","sources":[{"label":"CNA：Mistral security incident hit sandboxes","url":"https://www.channelnewsasia.com/business/frances-mistral-says-security-incident-hit-sandboxes-6738766"}],"impact_score":83,"impact_breakdown":{"scope":86,"delta":80,"rigor":84,"fit":80}},{"id":"技术6","title":"Anchor-Align（ICLR 2027 录用）：表征锚定 + 动作方向语言对齐打破 VLA 微调遗忘魔咒，真机与 OOD 全面涨点","source_tag":"顶会论文","stack_tag":"具身","impact_level":"A","evidence_grade":"A","published_at":"2026-12-23","backfill_note":"补报 · 12/23 v4 更新","one_liner":"用冻结 VLM 分层蒸馏防表征漂移，再把动作转成运动方向标签联合训练，保住泛化又不干扰操作。","why_it_matters":"解决 VLA 行为克隆微调「一学新动作就忘掉预训练语义泛化」的老难题，且无需昂贵图文混训。","what_happened":"Svetlana Lazebnik、Heng Ji 与 Unnat Jain 等发表 ICLR 2027 录用论文 Anchor-Align。常规用机器人演示微调 VLM（行为克隆）会逐步覆盖其预训练视觉语义表征，而混入网页图文共训又容易产生任务干扰。Anchor-Align 在微调时加装两个轻量目标：用冻结 VLM 副本做逐层表征蒸馏以「锚定」语义不漂移，同时把机械臂动作目标转换成离散运动方向文本标签与动作头在同一观察上联合预测。在单臂 xArm7 与双臂 YAM 8 项真机设定（覆盖回归与流匹配双动作头）以及 LIBERO-PRO/Plus、CALVIN 上均持续击败传统微调基线。","key_numbers":[{"label":"真机验证范围","value":"xArm7 单臂 + YAM 双臂共 8 项真机设定（双动作头均测）"},{"label":"仿真 OOD 与长程","value":"LIBERO-PRO · LIBERO-Plus · CALVIN 一致领先行为克隆"}],"stack_checklist":{"Context 内容（装什么）":"机器人单步/多步观测图像 + 指令 + 离散运动方向语言对齐目标","部署时权重是否更新":"不更新（微调阶段双目标约束后冻结部署）","是否 Cross-Skill":"覆盖新目标物体、新布局及双臂协调等 8 类跨技能场景","History-Swap / Counterfactual 测试":"在 LIBERO-PRO / LIBERO-Plus OOD 扰动下重点验证语义保真度","VLA / 世界模型 / 动作表示":"兼容回归动作头与 Flow-Matching 动作头的通用 VLA 微调配方","数据规模与 Sim2Real 差距":"打通真机 8 项操作设定与三大规模化仿真基准","真机成功率（含分母）与人工干预率":"真机 xArm7 与 YAM 均测得稳定提升，未引入额外网页图文数据","失败恢复与端到端时延":"推理阶段完全零额外参数与时延开销（对齐辅助头与教师副本仅在训练期使用）"},"baseline_comparison":"比混训网络图文数据（Co-training）零任务干扰、无需维护外部大规模图文库，训练推理极轻量。","evidence_rationale":"ICLR 2027 录用、真机双机械臂（单臂+双臂）8 项设定与开源代码完备，定为 A 级。","limitations":"论文摘要未直接给出真机 8 项任务各自的具体成功分母。","sources":[{"label":"arXiv 2607.13429：Anchor-Align","url":"https://arxiv.org/abs/2607.13429"}],"impact_score":82,"impact_breakdown":{"scope":82,"delta":80,"rigor":86,"fit":82}},{"id":"技术7","title":"LeanRetarget（UC Berkeley Tomizuka 组）：删繁就简改用动力学动作参考初始化，灵巧手重定向 100% 通关且快 10 倍","source_tag":"顶校 Paper","stack_tag":"具身","impact_level":"A","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 发布","one_liner":"用运动学+执行器感知参考给 RL 铺好状态与动作起点，砍掉复杂课程与接触奖励直接拿 50/50 满分。","why_it_matters":"反驳「物理灵巧重定向只能靠堆砌复杂 RL 课程」的路线，为海量人类视频转机器人数据提供 10× 提速。","what_happened":"UC Berkeley Masayoshi Tomizuka 团队提出 LeanRetarget，直指现有基于物理的人手→灵巧手重定向方法把动力学课程、接触监督奖励越叠越臃肿的误区。作者发现难度很大程度来自 RL 起步点太差：如果在 RL 之前先用干净的运动学映射对齐手物空间关系，并基于机器人动力学算出执行器可达的动作参考起点，RL 只需专心做接触微调与闭环纠偏即可。在 DexRetargetBench 50 个高难度人手-物体交互序列上，LeanRetarget 砍掉花哨训练机制反而跑出 100% 成功率，追踪精度与动作质量全面胜出且训练提速 10 倍。","key_numbers":[{"label":"DexRetargetBench 战绩","value":"50/50 序列 100% 成功 · 速度比 RL 基线快 10×"}],"stack_checklist":{"Context 内容（装什么）":"人手运动演示轨迹 + 运动学/执行器动力学参考动作序列","部署时权重是否更新":"用于离线大规模物理可行灵巧操作数据生成与策略训练","是否 Cross-Skill":"覆盖 DexRetargetBench 50 种多样化复杂手-物交互序列","History-Swap / Counterfactual 测试":"挑战并消融验证繁琐动力学课程学习与手工接触奖励的必要性","VLA / 世界模型 / 动作表示":"残差 RL 动作微调（建立在执行器感知参考动作起点之上）","数据规模与 Sim2Real 差距":"在物理仿真中严格满足机器人关节力矩与接触物理约束","真机成功率（含分母）与人工干预率":"DexRetargetBench 仿真基准达 50/50（100%），尚待真机灵巧手部署复核","失败恢复与端到端时延":"训练期提速 10 倍，大幅压低人手视频数据清洗入库成本"},"baseline_comparison":"用干净的物理起点初始化替代堆叠复杂奖励函数与课程表，工程简洁度和训练效率同步碾压主流基线。","evidence_rationale":"UC Berkeley 知名控制与机器人团队，50/50 全量基准测试与 10× 加速定量明确，定为 A 级。","limitations":"目前结果在物理仿真基准 DexRetargetBench 上完成，实体多指灵巧手 Sim2Real 迁移仍需后续检验。","sources":[{"label":"arXiv 2612.40583：LeanRetarget","url":"https://arxiv.org/abs/2612.40583"}],"impact_score":81,"impact_breakdown":{"scope":80,"delta":84,"rigor":80,"fit":82}},{"id":"技术8","title":"FREELUNCH：拆解 ZeRO-2 + vLLM 选择性后训练隐蔽 Bug，修复冻结权重导致的优化器漂移误差降 18,884 倍","source_tag":"开源 / New Startup","stack_tag":"Infra","impact_level":"A","evidence_grade":"A","published_at":"2026-12-24","backfill_note":"补报 · 12/24 发布","one_liner":"揪出多参数组 AdamW 重激活状态漂移与评分钩子 +458 ms 税，实证静态掩码比动态重算省时 18.7%。","why_it_matters":"直接扫清 14B 级 LLM 做分层冻结全参微调和 GRPO 后训练时的工程隐形炸弹与算力浪费。","what_happened":"Hao Wang 与 Jiayi Ding 在 DeepSpeed ZeRO-2 与 vLLM 上搭建受控评测架 FREELUNCH，系统解构选择性全参数 LLM 后训练的工程陷阱：第一，揪出多参数组 AdamW 恢复 Bug——冻结参数看似分毫不差，但无衰减动量悄悄漂移，采用失败关闭扁平分区反演修复后重激活误差骤降 18,884×（14B 峰值显存仅增 8.60 GiB）；第二，14B 实测每冻结 1 个前缀层反向传播稳定省 42.92 ms（$R^2=0.9993$），而强制输入梯度或周期评分钩子会分别抹平 94.0% 收益和徒增 +457.8 ms/step；第三，一次性静态选择即可省 18.7% 有效训练时间且揭露 RL 尖峰会劫持 EMA 后评分。","key_numbers":[{"label":"AdamW 状态修复精度","value":"重激活误差降 18,884× · 前缀冻结每块省 42.92 ms（R²=0.9993）"},{"label":"SFT/GRPO 训练加速","value":"一次性静态掩码省 18.7% 有效时间 · GRPO 尾步反向降 27.3%"}],"stack_checklist":{"系统定位（训练/推理/数据/评测/RL Infra）":"DeepSpeed ZeRO-2 + vLLM 选择性全参数 SFT/GRPO 后训练基础设施","吞吐 / 延迟 / 显存效率数字":"14B 每冻结前缀块省 42.92 ms；静态选层省 18.7% 有效时间；修复显存 +8.60 GiB","验证集群规模与硬件配置":"基于 14B 模型（K=25/40 层）5 组配对 SFT 调度与 GRPO 全步长实测","相对基线系统的实测加速比":"揭露动态自适应打分钩子额外耗费 +457.8 ms/step（占总开销 98.4%）","工程落地门槛与开源状态":"直击 stock DeepSpeed ZeRO-2 生产踩坑，给出明确修复与冷却调度方案"},"baseline_comparison":"打破「动态自适应选层一定比静态掩码高效」的直觉，用精确微秒/毫秒级剖析定位真实通信与钩子税。","evidence_rationale":"全量受控实验配对复现（n=5 调度、$R^2=0.9993$），工程数字极其扎实，定为 A 级。","limitations":"测试集中于 14B 单尺度与 ZeRO-2 栈，FSDP/ZeRO-3 及百亿 MoE 表现尚待外推验证。","sources":[{"label":"arXiv 2612.40610：FREELUNCH","url":"https://arxiv.org/abs/2612.40610"}],"impact_score":79,"impact_breakdown":{"scope":78,"delta":82,"rigor":86,"fit":70}},{"id":"技术9","title":"清华大学于红博团队实现 37/38 步简化版 SHA-512 首个实用级标准 IV 碰撞攻击，实测算出真实碰撞消息对","source_tag":"顶校 Paper","stack_tag":"Infra","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","one_liner":"将 38 步 SHA-512 碰撞复杂度从 2^99 理论值压至可实战的 2^53.58 次压缩并算出实体碰撞样本。","why_it_matters":"刷新国际哈希密码分析边界，但完整 80 步 SHA-512 安全余量仍稳固，配合 DeepMind 护栏凸显密码学焦点。","what_happened":"清华大学密码学者 Sitong Yuan 与 Hongbo Yu 在国际密码学会（IACR ePrint 2026/3595）发表新成果并登 HN 首页 548 分。此前学界在标准初始向量（IV）下仅能实际跑通 36 步简化版 SHA-512 碰撞，37/38 步仍停留在 $2^{75.2}$ 与 $2^{99.0}$ 的不可行理论复杂度。作者结合提前一步收尾的新消息差分结构、SAT 特征路径搜索与缓存分组窗口位图匹配，将 37 步与 38 步碰撞复杂度分别压降至 $2^{52.39}$（99.29 MiB 内存）与 $2^{53.58}$（7.06 GiB 内存），并实际算出了真实的碰撞消息对验证，同时将 39 步理论复杂度推进。","key_numbers":[{"label":"37/38 步实战碰撞复杂度","value":"37 步 2^52.39（99 MiB） · 38 步 2^53.58（7.06 GiB）"},{"label":"相对原理论下界降幅","value":"38 步从 2^99.0 暴降逾 45 个数量级比特（完整版共 80 步）"}],"stack_checklist":{"系统定位（训练/推理/数据/评测/RL Infra）":"密码学基础组件安全余量评估（SAT 路径搜索 + GPU/内存位图匹配）","吞吐 / 延迟 / 显存效率数字":"37 步仅需 99.29 MiB 内存，38 步仅需 7.06 GiB 内存即可产出实证碰撞","验证集群规模与硬件配置":"以真实可运行计算产出了标准 IV 下的碰撞消息对（具体碰撞原像可复验）","相对基线系统的实测加速比":"将此前停留在论文里的 37/38 步理论攻击首次推进至工程可执行区间","工程落地门槛与开源状态":"IACR ePrint 全文公开；注意完整生产标准 SHA-512 为 80 步，现网暂未受直接威胁"},"baseline_comparison":"把标准 IV 下 SHA-512 实际碰撞破译步数上限从 36 步推进到 38 步，压缩了约一半剩余步数理论优势。","evidence_rationale":"IACR ePrint 权威发布并附真实算出的碰撞消息对复核，定为 A 级。","limitations":"仅针对减步至 37–39 步的简化版 SHA-512，完整 80 步工业标准哈希函数依然安全。","sources":[{"label":"IACR ePrint 2026/3595：SHA-512 Collision","url":"https://eprint.iacr.org/2026/3595"}],"impact_score":78,"impact_breakdown":{"scope":80,"delta":82,"rigor":88,"fit":60}}],"macro":[{"id":"宏观1","category":"央行政策 · 日本加息与汇率","title":"日银 12 月纪要（12/28 早盘发布）：委员警告弱日元推升通胀风险不容延迟加息，日本 11 月工业产出微升 0.2% 逊预期","impact_level":"S","evidence_grade":"A","published_at":"2026-12-28","data_as_of":"2026-12-28 08:30 SGT","one_liner":"日银在加息至 31 年高位后仍放鹰直指弱日元通胀传导；11 月工业仅增 0.2% 但厂商看高明年 1 月跳涨 13.6%。","why_it_matters":"一旦日元利差继续收窄触发套息交易平仓，将直接抽走美股科技与高估值的全球边际流动性。","plain_analysis":{"headline":"日本央行今早公布 12 月会议纪要：哪怕 12 月刚刚把利率加到 31 年最高，委员们还是担心日元太弱推高进口物价，暗示后续还得继续加息。","chain":"美欧高利率压低日元 → 燃料和原料进口涨价 → 日本通胀黏性 → BOJ 鹰派加息抽紧全球廉价日元资金","comment":"最微妙的分裂在于：11 月日本实际工业产出只涨了 0.2%（远低于市场预期的 1.2%），实体不算火热，但汇率贬值带来的输入型通胀已经让央行不敢停手。","weather_cue":"盯紧美元兑日元套息平仓信号与日债收益率跳升风险；对美股高估值成长股属于流动性逆风（不构成买卖建议）。"},"what_happened":"CNA 与路透社 12 月 28 日早盘报道，日本央行（BOJ）公布 12 月 18 日将利率推升至 31 年高点会议的《意见摘要》：多名委员警示日元贬值对国内物价传导加重，若推迟加息将积累可观通胀失控风险，明确为后续进一步加息留门。同日经产省公布日本 11 月工业产出环比仅升 0.2%（市场预期 +1.2%），但受访制造商预计 12 月增 2.4%、明年 1 月跳升 13.6%。","key_numbers":[{"label":"日本 11 月工业产出","value":"环比 +0.2%（逊预期 +1.2%）· 1 月展望 +13.6%"},{"label":"央行利率姿态","value":"12/18 已加至 31 年高位，纪要明确后续仍有加息空间"}],"baseline_comparison":"从「温和观察汇率」正式转向「把弱日元输入型通胀列为核心加息触发器」，鹰派信号强于市场此前预期。","evidence_rationale":"日本央行与经产省今日一手官方数据及纪要原文，路透/CNA 同步发布，定为 A 级。","limitations":"经产省未来两月产出预测常因季节与补库修正存在大幅偏离；不构成外汇或股市买卖建议。","sources":[{"label":"CNA：BOJ December meeting summary","url":"https://www.channelnewsasia.com/business/boj-debated-inflationary-impact-weak-yen-december-meeting-summary-shows-6738791"},{"label":"CNA：Japan Nov factory output","url":"https://www.channelnewsasia.com/business/japan-november-factory-output-edges-up-02-month-month-6738776"}],"impact_score":88,"impact_breakdown":{"scope":90,"delta":86,"rigor":90,"fit":84}},{"id":"宏观2","title":"Oracle、Meta 与 NVIDIA 债券违约保险（CDS）12 月创历史新高，大摩指全年交易量暴增逾 6 倍，紧盯 10Y 美债 4.999%","impact_level":"S","evidence_grade":"A","published_at":"2026-12-27","data_as_of":"2026-12-27 20:27 EST / 12-28 09:27 SGT","one_liner":"美科技债违约保费创纪录叠加大摩 6×+ 交易量激增，暴露机构对 AI 债务驱动 CapEx 偿付压力的实质对冲。","why_it_matters":"债券市场比股票更早对「举债烧钱建算力基建」发出信用风险定价警报，与 5% 美债形成双重估值约束。","plain_analysis":{"headline":"用来给 Oracle、Meta、NVIDIA 公司债买「防违约保险（CDS）」的价格在 12 月创下历史新高，摩根士丹利统计今年这类保险交易量翻了 6 倍多。","chain":"美债 10Y 贴近 5% 高利率 + AI 巨头发债砸算力基建 → 机构狂买科技债违约保险对冲 → 信用利差与融资成本抬升","comment":"股票还在看纳指 28,003 点稳不稳，信用债市场已经开始真金白银花钱防「万一 AI 算力回本慢、公司债还息压力大」的尾部风险了。","weather_cue":"高利率时代（US10Y 4.999%）下，重点区分「自由现金流自给」与「高负债扩表」的算力玩家，严控高杠杆敞口。"},"what_happened":"《金融时报》12 月 27 日报道，受科技巨头疯狂举债扩张 AI 算力基建与近 5% 高利率环境影响，针对 Oracle、Meta、NVIDIA 等科技公司债券的信用违约互换（CDS）保护价格在 12 月攀上历史最高水平；摩根士丹利数据显示，2026 年全年此类科技债 CDS 交易量暴增 6 倍以上。截至 12 月 28 日亚洲早盘，美国 10 年期国债收益率报 4.999%（从 5.032% 微幅回落），美元指数 DXY 报 106.145，现货金报 $3,626.46/oz。","key_numbers":[{"label":"科技债 CDS 异动","value":"12 月保费创历史新高 · 大摩统计全年交易量 6×+"},{"label":"基准利率与黄金锚","value":"US10Y 4.999% · DXY 106.145 · XAU $3,626.46/oz"}],"baseline_comparison":"从股票市场单一盯 PE 估值，延伸到债券信用市场用 CDS 交易量 6 倍暴增对冲 AI 资本开支周期风险。","evidence_rationale":"FT 披露大摩一线交易数据并搭配 CNBC/Swissquote 实时盘前利率报价，定为 A 级。","limitations":"CDS 走高含对冲盘与流动性溢价，不代表上述头部公司短期存在实际破产违约风险；不构成投资建议。","sources":[{"label":"Techmeme / FT：Big Tech bond CDS hit record prices","url":"https://www.techmeme.com/261227/p11#a261227p11"},{"label":"CNBC：US 10Y Treasury Yield (4.999%)","url":"https://www.cnbc.com/quotes/US10Y"}],"impact_score":86,"impact_breakdown":{"scope":88,"delta":86,"rigor":84,"fit":86}},{"id":"宏观3","title":"行业预测明年 NVIDIA 在全球 HBM 需求占比将降至 43%：自研 ASIC 分流与三星/SK 海力士 7 代争锋重塑存储链格局","impact_level":"A","evidence_grade":"B","published_at":"2026-12-27","data_as_of":"2026-12-24 Close EST / 12-27 SGT","one_liner":"云大厂自研 TPU/ASIC 起量摊薄 NVIDIA HBM 买方集中度，存储厂定价权向多元客户分散，MU 节前收 $760.19。","why_it_matters":"如果 NVIDIA 一家独大吸纳 HBM 的格局松动，存储厂商对单一大客户的议价依赖将下降，利好整体出货弹性。","plain_analysis":{"headline":"韩国财经媒体援引预测称，明年 NVIDIA 吃掉的全球 HBM 需求份额可能降到 43%——不是 AI 不火了，而是谷歌、亚马逊等自研芯片抢走了大量 HBM 订单。","chain":"云厂自研 AI 芯片起量 → HBM 买家从 NVIDIA 一家独大变多极采购 → 三星与海力士 HBM4E 竞速但下游买方更分散","comment":"买方集中度下降其实降低了存储厂被单一芯片厂卡脖子压价的风险；不过具体 43% 属于行业预测口径，仍需盯各家实际出货季报。","weather_cue":"观察 Micron（$760.19，-1.41%）与 SK 海力士/三星后续季度 HBM 位元出货结构，勿把预测数字当既成事实。"},"what_happened":"《朝鲜日报》旗下 Chosunbiz、Korea JoongAng Daily 等韩媒 12 月 27 日集中报道称，随着云巨头定制 AI ASIC（如 TPU 等）大举放量，市场预测明年 NVIDIA 在全球高带宽内存（HBM）需求中的占比将回落至 43%；同期三星加速追赶 HBM4 并剑指 2027 年反超，迫使 SK 海力士提前 9 周启动 8 层 32GB HBM4E 量产守擂。美股节前（12/24 Close EST）MU 收报 $760.19（-1.41%）、NVDA 报 $141.83（+0.72%）、TSM 报 $348.11（-0.50%）、SOX 报 9,743.25。","key_numbers":[{"label":"NVIDIA HBM 需求占比预测","value":"明年预计回落至 43%（自研 ASIC 分流）"},{"label":"美股半导体节前基准","value":"NVDA $141.83 (+0.72%) · MU $760.19 (-1.41%) · SOX 9,743.25"}],"baseline_comparison":"接续昨日 SK 海力士 HBM4E 抢跑消息，揭示存储买方需求结构正从 GPU 单核转向「GPU + 云厂 ASIC」双轮驱动。","evidence_rationale":"股价来自 CNBC 一手报价，但「43% 占比」为韩媒援引行业研究预测而非厂商财报披露，依规则定为 B 级。","limitations":"预测比例随各云厂自研芯片流片良率与 Rubin 出货节奏存在波动；不构成投资建议。","sources":[{"label":"CNA：SK Hynix & Samsung HBM4E rivalry","url":"https://www.channelnewsasia.com/east-asia/sk-hynix-nvidia-supplier-chip-samsung-rivalry-data-centres-6737946"},{"label":"CNBC：Micron (MU) & NVIDIA (NVDA)","url":"https://www.cnbc.com/quotes/MU"}],"impact_score":83,"impact_breakdown":{"scope":86,"delta":84,"rigor":72,"fit":90}},{"id":"宏观4","title":"美联储 12 月纪要（12/30）牵动新加坡房贷与 REITs 融资神经：本地 3 个月 SORA 预计明年 Q1 升至 1.56%","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","data_as_of":"2026-12-27 22:00 SGT","one_liner":"Fed 12/10 已 12-0 加息至 4.00–4.25% 且明年或再加 2–3 次，直接传导抬高新加坡房贷与 REITs 利息。","why_it_matters":"与新加坡本地居民房贷利率（SORA）、定存收益及新交所 REITs 派息前景直接挂钩的核心周内风向标。","plain_analysis":{"headline":"美联储 12 月 30 日就要公布会议纪要，此前它在 12 月 10 日刚 12-0 全票加息 25 基点到 4%–4.25%，大部分官员还预计 2027 年再加 2–3 次。","chain":"美联储重新加息且 18 位官员中 17 位看多明年继续加 → 新加坡 3M SORA 预计由 1.4% 升至 1.56% → 本地房贷与 REITs 融资承压、定存受益","comment":"今年以来市场原以为降息是单行道，结果在关税和能源推高通胀的背景下美联储年底已重启加息通道；周三凌晨公布的纪要会决定 1 月会不会继续加。","weather_cue":"在新加坡有房贷或持有 REITs/美元现金敞口者，周三重点核对纪要中对通胀黏性与 1 月加息的措辞（不构成投资建议）。"},"what_happened":"《海峡时报》12 月 27 日财经专栏指出，市场与新加坡本地屋主正密切等待美东时间 12 月 30 日公布的美联储 12 月政策会议纪要。美联储已于 12 月 10 日以 12-0 全票通过加息 25 个基点，将联邦基金利率目标区间上调至 4.00%–4.25%，18 位官员中有 17 位在点阵图中预计 2027 年还将加息 2–3 次（市场普遍预计 1 月即可能再行动）。分析师预期新加坡 3 个月复合隔夜利率（SORA）将从 12 月约 1.4% 升至明年一季度 1.56%，同时本地银行与定存将受高息支撑而 REITs 派息承压。","key_numbers":[{"label":"美联储基准利率与点阵","value":"4.00%–4.25%（12/10 12-0 加息）· 17/18 官员看 2027 再加 2–3 次"},{"label":"新加坡 3M SORA 预期","value":"2026-12 ~1.4% → 2027 Q1 预计 1.56%"}],"baseline_comparison":"清晰交代美新利率传导链与本周三（12/30）核心宏观事件窗口，衔接日银加息与美债 5% 格局。","evidence_rationale":"引述美联储 12 月官方决议票型与点阵图及《海峡时报》一线利率测算，定为 A 级。","limitations":"SORA 预测受金管局（MAS）汇率通道微调及通胀意外变化影响；不构成置业或金融交易建议。","sources":[{"label":"Straits Times：Fed minutes & S'pore SORA outlook","url":"https://www.straitstimes.com/business/companies-markets/singapore-investors-home-owners-can-look-to-fed-minutes-for-clues-on-further-rate-hikes"}],"impact_score":82,"impact_breakdown":{"scope":84,"delta":80,"rigor":86,"fit":78}},{"id":"宏观5","title":"新交所联手 SMU 实测 527 家上市公司：仅 20% 达标 2027 披露新规、3 亿以下小盘仅 7%，新加坡推新财年就业与支付连通","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","data_as_of":"2026-12-27 21:00 SGT","one_liner":"SGX 监管局调查揭露小盘股披露短板；同时 UOB 扫码通打通中国逾 1 亿商户，2027 年新规强化 AI 人才与职场公平。","why_it_matters":"兼顾新加坡资本市场治理瓶颈、本地银行跨境消费基建与明年即将落地的人力/AI 准证新规。","plain_analysis":{"headline":"SGX 监管局联合 SMU 检查了 527 家新加坡上市公司，结果只有五分之一完全满足 2027 年元旦生效的四项核心披露标准，3 亿新元以下小公司更是只有 7% 达标。","chain":"披露与资本回报透明度不足 → 小盘股长期低估值 → MAS/SGX 用 Value Unlock 补贴+导师倒逼治理重构","comment":"这也是为什么 SGX 小盘股哪怕有政府补助也很难独立重估：公司治理、信息披露和股东回报不改，单靠拉估值指标留不住长线资金。","weather_cue":"观察明年 1 月 1 日新规落地后新加坡中盘股的资本回购与分红兑现度；同时留意大华 UOB 在华支付免手续费等跨境零售红利。"},"what_happened":"《海峡时报》12 月 27 日多篇本地商业报道汇总：SGX RegCo 与 SMU 对 527 家上市公司调研显示，仅五分之一完全满足明年 1 月 1 日生效的四项核心信息披露基准，市值低于 3 亿新元企业达标率仅 7%，凸显「Value Unlock」估值解锁计划下必须先修治理基本面；银行端，大华银行（UOB）打通 UOB TMRW 应用直接扫码支付中国超 1 亿家商户（免额外 App，合资格银联卡享 2% 返现）；人力政策端，2027 年新加坡将分阶段推进《职场公平法》、AI 人才通行证与雇佣法审视。","key_numbers":[{"label":"SGX 527 家披露达标率","value":"全市场 20% · 市值 <S$300M 企业仅 7%"},{"label":"UOB 跨境扫码覆盖","value":"中国 1 亿+ 商户（UOB TMRW 直扫）"}],"baseline_comparison":"从资本治理、跨境支付到 2027 劳动力规则，拼出明年新加坡经济体微观运行图景。","evidence_rationale":"SGX RegCo/SMU 527 家样本调研与 UOB 官方业务公布均获《海峡时报》刊载，定为 A 级。","limitations":"Value Unlock 补助短期未必直接转化成股价重估；不构成股票买卖建议。","sources":[{"label":"Straits Times：SGX RegCo & SMU disclosure study","url":"https://www.straitstimes.com/business/companies-markets/how-can-smaller-companies-on-sgx-tap-the-value-unlock-programme-and-grow"},{"label":"Straits Times：UOB TMRW China QR & 2027 labour rules","url":"https://www.straitstimes.com/business/banking/banking-app-fee-waivers-how-to-pay-easily-in-china-uob"}],"impact_score":76,"impact_breakdown":{"scope":76,"delta":74,"rigor":86,"fit":70}}],"geopolitics":[{"id":"局势1","title":"特朗普拒签但默许《2026 出口管制现代化法案》自动成法，一面痛批损害中美与台湾安全、一面放行芯片定位追踪条款","impact_level":"S","evidence_grade":"A","published_at":"2026-12-27","one_liner":"不签字也不否决令国会法案十天后自动生效，强制对出口高端芯片加装定位核查并严查转运。","why_it_matters":"代表美国对华 AI 芯片出口监管已由行政弹性彻底锁死为国会刚性成文法，哪怕白宫公开反对也未动用否决权。","plain_analysis":{"headline":"特朗普周日在 Truth Social 发长文骂国会刚通过的芯片出口法案「糟糕、危险、破坏中美关系」，但他同时宣布不会否决——不签字直接放任它 10 天后自动变成法律。","chain":"国会因芯片走私与英伟达丑闻高票立法 → 特朗普嘴上批损害对华与台海关系但拒用否决权 → 芯片定位追踪与盟友设备管制正式入法","comment":"这是一个非常典型的政治妥协：白宫需要向北京和农场主释放「不是我要卡你」的口头安抚，但根本拦不住国会两党压倒性的反华立法意志。","weather_cue":"重点盯中国方面后续实质反制清单，以及法案生效后英伟达与设备商履行芯片「位置核验」的合规成本。"},"what_happened":"CNBC 与 CNA 12 月 27 日报道，美国总统特朗普在 Truth Social 发文称，他拒绝签署两党高票通过的《2026 年出口管制现代化法案》，指该法案「毫无必要且严重损害中美关系与国家安全」，但同时明确不会行使否决权（依美国宪法，总统收到法案 10 日内不签也不否决即自动生效）。该法案受近期英伟达芯片流向及 CEO 丑闻刺激迅速过会，强制要求出口高端芯片植入位置核验防转运技术，加重违规罚则，并要求联合盟友卡紧半导体制造设备流向特定国家；中方已警告将采取反制措施，白宫私下亦向 GOP 议员发送警告提及该法案恐激化台海风险。","key_numbers":[{"label":"立法程序节点","value":"不签字亦不否决 → 10 日届满自动成为美国联邦法律"},{"label":"核心管制抓手","value":"出口高端芯片强制位置核验 + 联合盟友卡设备转运"}],"baseline_comparison":"从 12/25 传闻「特朗普确认签署」演变为 12/27「公开批斗但放任自动成法」，既保政治甩锅又落定硬约束。","evidence_rationale":"特朗普 Truth Social 一手声明、CNBC 与 CNA 交叉报道法案文本与流程，定为 A 级。","limitations":"特朗普私下向议员提及「台湾攻击风险」相关措辞引自媒体援引消息人士短信，法案落细执法细则待商务部出炉。","sources":[{"label":"CNBC：Trump to let chip export-control bill become law","url":"https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html"},{"label":"CNA：Trump won't sign chip bill but lets it become law","url":"https://www.channelnewsasia.com/world/us-trump-chip-export-control-bill-law-6738721"}],"impact_score":91,"impact_breakdown":{"scope":94,"delta":90,"rigor":90,"fit":88}},{"id":"局势2","title":"塞尔维亚学生运动「Student List」候选人 Radomir Saičić 以超 83% 得票率宣告赢得总统大选，接棒后武契奇时代","impact_level":"S","evidence_grade":"A","published_at":"2026-12-27","one_liner":"继 10 月议会选举把武契奇赶下台后，65 岁化学教授代表学生清单以压倒性票数胜选总统。","why_it_matters":"巴尔干核心国家政权彻底更迭，直接改写中俄欧在东南欧基建、矿产与地缘战略支点的外交版图。","plain_analysis":{"headline":"塞尔维亚总统大选初步结果出炉：继 10 月在议会扳倒武契奇之后，学生领导的运动推举 65 岁化学教授 Saičić 出战，拿下超八成选票宣告获胜。","chain":"长期反腐与近期兵工厂爆炸民怨 → 10 月议会换血 + 12 月总统补选（虽投票率仅 33.2%）→ 亲欧/去威权转型重写中俄欧合作优先级","comment":"需要注意此次投票率仅 33.2%，比 10 月议会选举低了不少；新政府上台后立刻要面对经济通胀和重审外资矿产协议的双重考题。","weather_cue":"关注新总统与议会对中资基建、锂矿开发及俄塞尔能源协议的政策定调。"},"what_happened":"BBC 12 月 27 日报道，塞尔维亚总统大选初步计票显示，由学生主导的政治运动「Student List」所推举的 65 岁化学教授 Radomir Saičić 获得压倒性胜利——独立民调监测机构 CRTA 初步统计其得票率达 83.7%（该阵营自报 86.6%），此次投票率为 33.2%，明显低于 10 月武契奇辞去总统竞选总理却被 Student List 击败的那场议会大选。本次选战亦笼罩在月初巴里奇（Barič）军工厂致命爆炸（20 死、1,800 伤）的阴影下。","key_numbers":[{"label":"初步得票与投票率","value":"CRTA 统计得票 83.7%（自报 86.6%）· 投票率 33.2%"}],"baseline_comparison":"从 10 月议会政党轮替完成到总统府全面交接，标志「后武契奇时代」政治重组正式定型。","evidence_rationale":"独立监督机构 CRTA 初步计票数据与 BBC 现场报道一致，定为 A 级。","limitations":"目前仍属初步计票结果，待选举委员会终审公告与低投票率下的执政稳固度检验。","sources":[{"label":"BBC：Serbia student-led movement wins presidency","url":"https://www.bbc.co.uk/news/articles/cw2447qzr0vro"}],"impact_score":87,"impact_breakdown":{"scope":88,"delta":90,"rigor":88,"fit":80}},{"id":"局势3","title":"美军向佛州调集至少 22 架加油机引发对古巴动武猜疑，两党议员急喊刹车；美燃料封锁致古巴医院停电长达 20 小时","impact_level":"S","evidence_grade":"A","published_at":"2026-12-28","one_liner":"特朗普称「有机会解放古巴」数周内拍板，美议员批无紧迫威胁依据；UN 警示古巴医疗陷入近年最惨危机。","why_it_matters":"继年初美特种部队突袭委内瑞拉并切断古巴油源后，华盛顿会否在西半球开启第二场直接军事干预成新年头号黑天鹅。","plain_analysis":{"headline":"法新社航迹追踪发现至少 22 架美军空中加油机飞往佛罗里达，叠加特朗普放话几周内决定是否对古巴动手，美国会两党议员纷纷警告别重演海外军事泥潭。","chain":"今年 1 月切断委内瑞拉对古供油 → 古巴长达 20 小时大停电、手术停摆 → 近期美军集结施压政权更迭 ↔ 国会援引战争授权法阻击","comment":"人道代价已经全面显现：联合国指出古巴医疗体系在燃料禁运下陷入近年最严重危机；国内这边参议员则明确质疑白宫「拿不出古巴构成紧迫威胁的证据」。","weather_cue":"盯紧佛州空军调动与美国会是否启动《战争权力法》限制动武决议；一旦擦枪走火将瞬间拉升避险与油价波动。"},"what_happened":"CNA、《金融时报》与半岛电视台 12 月 27–28 日联合报道，法新社对航班数据核查显示近期至少 22 架美军空中加油机调往佛罗里达州，特朗普周日对福克斯新闻称对古巴境内扩散的无人机与导弹「极度不满」并表示「我们有机会解放古巴」，将在数周内决定是否动用武力。消息迅速引发参议员 Cory Booker 等国会两党议员强烈警觉，指白宫未提供紧迫威胁证据且无国会授权。半岛台 28 日深度特写指出，自今年 1 月美方拘捕委前总统马杜罗并切断对古供油以来，古巴频繁遭遇长达 20 小时的停电，医院被迫暂停择期手术。","key_numbers":[{"label":"军事部署与人道危机","value":"至少 22 架美加油机调赴佛州 · 古巴停电最长 20 小时/日"}],"baseline_comparison":"从昨日「海上扣押一艘运古柴油船」进一步升格至空军后勤大举集结与白宫数周决策倒计时。","evidence_rationale":"法新社航班追踪数据、特朗普公开表态、美参议员声明及联合国警示获多源交叉核实，定为 A 级。","limitations":"白宫将部分调动称为常规训练演习，古巴境内导弹扩张说法暂属美方单边表态（未独立确认）。","sources":[{"label":"CNA：US lawmakers warn against Cuba action","url":"https://www.channelnewsasia.com/world/us-lawmakers-warn-cuba-military-action-6738696"},{"label":"Al Jazeera：Fuel embargo & Cuba healthcare crisis","url":"https://www.aljazeera.com/news/2026/12/28/how-trumps-fuel-embargo-is-devastating-healthcare-in-cuba"},{"label":"FT：US military buildup near Cuba","url":"https://www.ft.com/content/8f813d2c-bb30-4ab0-8cae-f117cefe6dbb?syn-25a6b1a6=1"}],"impact_score":85,"impact_breakdown":{"scope":88,"delta":86,"rigor":86,"fit":78}},{"id":"局势4","title":"俄军空袭乌克兰全境致至少 12 人丧生，邻国波兰与摩尔多瓦同报无人机坠毁境内","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","one_liner":"圣诞停火破局后俄乌互相猛烈动用远程无人机，波兰与摩尔多瓦领空防线连续失守。","why_it_matters":"继芬兰击落疑似俄巡航导弹后，俄乌远程武器外溢已波及波兰、摩尔多瓦两国地面安全。","plain_analysis":{"headline":"俄军周日对乌克兰多地发动新一轮空袭造成至少 12 人死亡，同时邻国波兰和摩尔多瓦同一天报告有无人机掉进自家领土。","chain":"圣诞 48 小时停火到期 → 俄乌互射海量远程无人机与导弹 → 弹道偏移或防空干扰致无人机落入波兰与摩尔多瓦","comment":"欧洲东翼的防空压力已经从「雷达预警」变成「地面捡残骸」，北约内部关于拦截权限和防务联采的紧迫感不断上升。","weather_cue":"东欧能源与防务溢价在跨年严寒期持续走高，留意欧洲领空航线管制风险。"},"what_happened":"France 24 与《金融时报》12 月 27 日报道，在短暂的圣诞停火结束后，俄军周日对乌克兰多地发起新一轮大规模袭击，官方通报已致至少 12 名平民及人员死亡、基辅大面积停水断暖；同日邻国波兰与摩尔多瓦先后报告有无人机坠毁在其境内（前一日芬兰刚击落一枚疑似俄罗斯巡航导弹）。双方前线目前已高度依赖长程攻击无人机对攻，导致北约东翼与周边中立国领空频频拉响警报。","key_numbers":[{"label":"周末乌境伤亡与外溢","value":"至少 12 人死亡 · 波兰/摩尔多瓦同日坠毁无人机"}],"baseline_comparison":"战火伤亡从昨日基辅局部「1 死 13 伤」扩大为全境 12 死，领空越界从波兰/芬兰延伸至摩尔多瓦。","evidence_rationale":"波兰、摩尔多瓦与乌克兰官方通报获 FT 与 France 24 交叉报道，定为 A 级。","limitations":"波兰与摩尔多瓦坠毁无人机残骸具体批次及归属待两国军方联合技术鉴定（暂标未独立确认）。","sources":[{"label":"FT：Kremlin war spills across borders","url":"https://www.ft.com/content/7ed8961c-0c36-46de-b256-9e3c67005e42?syn-25a6b1a6=1"},{"label":"France 24：Russian strikes kill 12","url":"https://www.france24.com/en/europe/20261227-russian-strikes-kill-at-least-12-in-ukraine-as-neighbouring-countries-report-airspace-incursions"}],"impact_score":84,"impact_breakdown":{"scope":86,"delta":84,"rigor":86,"fit":78}},{"id":"局势5","title":"SCMP 战略剖析：伊朗战火牵制暴露美军「印太围堵」脆弱性；欧洲 2027 大选年或重塑对华对俄三角关系","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","one_liner":"美军防空弹药与航母被迫长期留驻中东及加勒比，2027 欧洲多国大选将考验跨大西洋对华站队。","why_it_matters":"串联中东、拉美与印太三线兵力账本，解释为什么华盛顿一面强硬立法卡芯片，一面却忌惮在台海硬碰硬。","plain_analysis":{"headline":"SCMP 周末两篇国际观察点出华盛顿的战略窘境：中东伊朗战事加加勒比向古巴调兵，正死死拽住美军防空弹药和海空机动兵力，削弱它在印太对华围堵的物理厚度。","chain":"中东实战消耗 + 加勒比集结 → 印太防空导弹与舰队资源分流 ↔ 2027 欧洲关键选举临近，盟友对美依赖与对华经贸摇摆","comment":"这恰好解释了局势 1 里特朗普为什么一面放行国会芯片法、一面又私下急电警告别在台湾问题上把北京逼急——当美军三线吃紧时，白宫极力避免在西太同时开新战线。","weather_cue":"2027 年起欧洲主要国家选举民调与美欧对华关税/科技协调裂痕值得长期跟踪。"},"what_happened":"《南华早报》（SCMP）12 月 27 日刊出两篇重磅战略分析：其一指出伊朗战事的持续消耗已赤裸暴露美国在印太推行「对华围堵圈」的资源脆弱性——弹药消耗与海空兵力在中东及周边牵制，正被东京与北京防务界密切评估；其二指出迈向 2027 年的欧洲大选周期（在法德政治版图重塑与美方贸易/安全施压下），欧盟未来对莫斯科的安全红线与对北京的去风险尺度可能出现实质分化。","key_numbers":[{"label":"地缘三线牵制","value":"中东（伊朗/黎巴嫩）+ 加勒比（古巴）+ 印太（台海/南海）"}],"baseline_comparison":"跳出单一热点报道，把中美、中东与欧洲 2027 大选拼成一张完整的全球力量账本。","evidence_rationale":"SCMP 国际评论分析框架严密，属于明确标注的战略研判，事实背景与当日战局完全吻合，定为 A 级。","limitations":"属政策分析与前瞻研判性质，未来走向取决于伊朗战局与欧洲选民投票结构。","sources":[{"label":"SCMP：Iran war & US encirclement of China","url":"https://www.scmp.com/opinion/world-opinion/article/3379001/iran-war-exposes-fragility-americas-encirclement-china"},{"label":"SCMP：How Europe 2027 elections reshape ties","url":"https://www.scmp.com/opinion/world-opinion/article/3379126/how-europes-2027-elections-could-reshape-its-ties-moscow-and-beijing"}],"impact_score":79,"impact_breakdown":{"scope":84,"delta":74,"rigor":80,"fit":76}}],"news":[{"id":"新闻1","title":"Maybank 新加坡网银遭网络攻击波及 1,160 名客户，138 人被盗转合计 22.7 万新元，MAS 与 CSA 介入排查","category":"新加坡本地 · 金融与网安","impact_level":"A","evidence_grade":"A","published_at":"2026-12-28","one_liner":"银行已暂停 Maybank2u 网页版并承诺全额赔付，金管局随即提醒全行业防范同源网攻。","why_it_matters":"继樟宜机场、NHG 医疗集团与安微尼亚山医院后，新加坡持牌零售银行也在年末爆发实质资金损失事件。","what_happened":"CNA 与《海峡时报》12 月 27–28 日报道，Maybank 新加坡披露其 Maybank2u SG 网页网银平台在 12 月 24 日监测到异常交易并遭网络安全攻击，共波及约 1,160 名个人客户，其中 138 名用户累计被未经授权转走 S$227,000。银行已紧急暂停网页网银服务、收紧转账限额（手机 App、卡与 ATM 正常运作），承诺向被盗转客户全额赔付。新加坡金管局（MAS）周日午夜发声正密切跟进并警示其余金融机构，CSA 与警方已联手介入。","key_numbers":[{"label":"受波及规模与损失","value":"约 1,160 名客户受影响 · 138 人被未经授权转出 S$227,000"}],"baseline_comparison":"从本月前三起信息外泄升级为直接导致零售银行储户 S$22.7 万资金被盗转。","evidence_rationale":"Maybank 官方通告、MAS 午夜声明及 CNA/ST 现场核实完全一致，定为 A 级。","limitations":"攻击方入网途径与是否涉外部恶意软件/凭证撞库仍在调查，尚未公布细节。","sources":[{"label":"CNA：Maybank Singapore cyber breach","url":"https://www.channelnewsasia.com/singapore/maybank-cyber-breach-227000-unauthorised-fund-transfers-6738401"},{"label":"Straits Times：MAS follows up on Maybank cyberattack","url":"https://www.straitstimes.com/singapore/maybank-singapore-hit-by-cyberattack-unauthorised-fund-transfers-total-227000"}],"impact_score":84,"impact_breakdown":{"scope":84,"delta":84,"rigor":88,"fit":78}},{"id":"新闻2","title":"新加坡警方（SPF）与网安局（CSA）联合通告：近期本地多起数据泄露已确认使用「Agentic 进攻框架（AOFs）」","category":"新加坡本地 · AI 安全实战","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","one_liner":"明确点名 ARTEX、CyberStrikeAI 与 Cairn 等自动化 AI 攻击框架，涉案威胁行为体位于海外。","why_it_matters":"罕见由国家级执法与网安机构联合实锤：AI Agent 自动化渗透工具已从论文概念全面转入跨国实战犯罪。","what_happened":"新加坡警察部队（SPF）与新加坡网络安全局（CSA）12 月 27 日发布罕见联合安全警告，指出近期针对新加坡本地机构的系列数据泄露事件中，已确认海外威胁行为体部署了包含「Agentic 进攻框架（AOFs）」在内的 AI 赋能工具，并特别点名 ARTEX、CyberStrikeAI 与 Cairn 等可把大模型与渗透工具打包串联的软件框架。这些框架能够全自动试探默认/泄露凭据、扫描暴露 API 与错误配置、并在内网横向移动窃取数据；警方目前已锁定部分关联嫌犯身份。","key_numbers":[{"label":"官方点名 AI 进攻框架","value":"ARTEX · CyberStrikeAI · Cairn（自动化渗透+横向移动）"}],"baseline_comparison":"把新加坡 12 月多起数据泄露与国际上 Mistral/朝鲜黑客 AI 攻击潮串联成清晰的实战证据链。","evidence_rationale":"SPF 与 CSA 官方联合通告，由 CNA 全文报道，定为 A 级。","limitations":"出于侦查保密，官方未披露具体哪几起个案对应哪一款 AOF 工具。","sources":[{"label":"CNA：SPF & CSA advisory on Agentic Offensive Frameworks","url":"https://www.channelnewsasia.com/singapore/data-breaches-singapore-involved-ai-enabled-tools-including-aofs-spf-csa-6738081"}],"impact_score":82,"impact_breakdown":{"scope":84,"delta":82,"rigor":86,"fit":76}},{"id":"新闻3","title":"新加坡明年接棒 2027 东盟防长会议（ADMM）主席国：中美竞逐与南海升温下稳住区域防务对话成核心考题","category":"新加坡本地 · 区域外交与防务","impact_level":"A","evidence_grade":"A","published_at":"2026-12-28","one_liner":"接替菲律宾履职，继黄循财总理年内出访 14 国后，新加坡防务外交将在大国摩擦中担纲协调核心。","why_it_matters":"直接关系东盟作为亚太安全缓冲带能否在 2027 年维持南海行为准则沟通与海空意外避险机制。","what_happened":"CNA 12 月 28 日深度解析新加坡接任 2027 年东盟防长会议（ADMM）及 ADMM+ 主席国的战略考题。国防部长陈振声已于今年 10 月下旬从菲律宾接过主席国象征。分析人士指出，相比新加坡上一次于 2018 年担任主席国时推动多项防务「首创机制」，2027 年面临中美竞争白热化与南海摩擦升级的迥异格局；新加坡能否保住中美及东盟多边军事热线、同时拓展海事安全与网安务实协作，将考验本地平衡外交成色。","key_numbers":[{"label":"主席国任期与衔接","value":"2027 全年（接替菲律宾，距 2018 上任间隔 9 年）"}],"baseline_comparison":"呼应昨日总理黄循财外交盘点，从防长多边平台角度拆解明年新加坡地缘协调主线。","evidence_rationale":"CNA 深度防务报道并引述 MINDEF 交接事实与多名区域安全学者评析，定为 A 级。","limitations":"2027 年 ADMM 具体新倡议议程尚待国防部明年年初正式发布。","sources":[{"label":"CNA：Singapore 2027 ADMM chairmanship","url":"https://www.channelnewsasia.com/singapore/chairmanship-2027-asean-admm-defence-success-united-states-china-6717271"}],"impact_score":78,"impact_breakdown":{"scope":80,"delta":74,"rigor":84,"fit":74}},{"id":"新闻4","title":"Frank Ocean 周日凌晨惊喜释出原声吉他新曲；法语说唱歌手 Tiakola 喀麦隆演出前发生踩踏致 21 死取消非洲巡演","category":"全球音乐 · 惊喜新作与现场安全","impact_level":"A","evidence_grade":"A","published_at":"2026-12-28","one_liner":"Frank Ocean 携 Taylor Russell 打破多年沉寂发圣诞未命名新歌；雅温得体育场数千人入场踩踏酿重大悲剧。","why_it_matters":"兼顾独立 R&B 界年末最受瞩目复出信号与全球大型现场演出的动线安全警钟。","what_happened":"Pitchfork 12 月 27 日报道，多年未发正式专辑的 Frank Ocean 于周日凌晨悄然在 Instagram 首播一首极简圣诞主题未命名原声吉他新曲，演员 Taylor Russell 参与献声/出镜，令传闻已久的年末复出落地实声。同期《滚石》与《海峡时报》12 月 28 日报道，法国当红说唱歌手 Tiakola 在喀麦隆首都雅温得军方体育场演出前，数千名观众涌入入口时发生严重踩踏事故，喀麦隆总理办公室通报已致至少 21 人死亡、31 人受伤，Tiakola 随即宣布取消非洲巡演余下全部场次。","key_numbers":[{"label":"雅温得体育场踩踏伤亡","value":"至少 21 人遇难 · 31 人受伤（非洲余下巡演已取消）"}],"baseline_comparison":"一边是 Frank Ocean 自 2023 年预告片段后时隔三年首次释出实体新曲，一边是年末全球演出安全重创。","evidence_rationale":"Pitchfork、《滚石》与喀麦隆总理府官方数字交叉核实，定为 A 级。","limitations":"Frank Ocean 新曲是否预示完整新专或传闻中的电影档期尚无官方声明。","sources":[{"label":"Pitchfork：Frank Ocean debuts new song","url":"https://pitchfork.com/story/frank-ocean-debuts-new-song/"},{"label":"Rolling Stone：21 killed in Tiakola concert stampede","url":"https://www.rollingstone.com/music/music-news/rapper-tiakola-cameroon-21-killed-stampede-1235683939/"}],"impact_score":76,"impact_breakdown":{"scope":76,"delta":76,"rigor":86,"fit":66}},{"id":"新闻5","title":"Bing Crosby 时隔 68 年重登 Billboard 专辑榜冠军破历史纪录；Big Audio Dynamite 创始鼓手 Greg Roberts 逝世享年 70 岁","category":"全球音乐 · 榜单纪录与乐坛讣告","impact_level":"A","evidence_grade":"A","published_at":"2026-12-27","one_liner":"《Ultimate Christmas》创下 Billboard 200 史上最长登顶间隔纪录；后朋克与 Dub 名宿遗憾辞世。","why_it_matters":"流媒体时代圣诞经典长尾效应正式改写美国主流专辑榜历史规则，同时纪念英国跨界融合乐坛重要鼓手。","what_happened":"《滚石》12 月 27 日报道，已故近半个世纪的传奇歌手 Bing Crosby 凭 2024 年发行的精选辑《Ultimate Christmas》在本周 Billboard 200 专辑榜从第二位登顶冠军，这是他自 1958 年以来首次拿下一号专辑，由此创下 Billboard 史上「前后两张冠军专辑间隔长达 68 年」的新纪录。同日，曾效力 Mick Jones 离开 The Clash 后所组名团 Big Audio Dynamite、并创立著名 Dub 乐队 Dreadzone 的英国创始鼓手 Greg Roberts 被证实于平安夜因短暂疾病逝世，享年 70 岁。","key_numbers":[{"label":"Billboard 200 新纪录","value":"1958 → 2026 间隔 68 年再夺冠（《Ultimate Christmas》）"}],"baseline_comparison":"印证圣诞季流媒体权重算法已能把半世纪前录音推至当代专辑榜首位，形成复古与当代榜单奇观。","evidence_rationale":"Billboard 官方榜单统计与 Dreadzone 乐队讣告均由《滚石》核实报道，定为 A 级。","limitations":"节后新年首周榜单预计圣诞合集将快速回落。","sources":[{"label":"Rolling Stone：Bing Crosby Billboard #1 after 68 years","url":"https://www.rollingstone.com/music/music-news/bing-crosby-first-number-one-album-1958-ultimate-christmas-1235683861/"},{"label":"Rolling Stone：Greg Roberts dead at 70","url":"https://www.rollingstone.com/music/music-news/greg-roberts-big-audio-dynamite-dreadzone-drummer-dead-obit-1235683743/"}],"impact_score":74,"impact_breakdown":{"scope":72,"delta":76,"rigor":86,"fit":64}}]},"section_bullets":{"focus":[{"rank":1,"impact_score":92,"evidence_grade":"A","text":"Multivac-RSI：Unified Loop+Gate 接管跨设备仿真与桌面，四域验证进化算法自身动态递归改写。","card_id":"关注1","url":"https://arxiv.org/abs/2612.39353"},{"rank":2,"impact_score":90,"evidence_grade":"A","text":"Stanford ASL（AIAA 2027）：航天交会轨迹设计转成 Agentic RSI，高复杂留出求解率飙升 +87.5%。","card_id":"关注2","url":"https://arxiv.org/abs/2612.40340"},{"rank":3,"impact_score":88,"evidence_grade":"A","text":"TestDrive（NEC & KAIST）：跨会话学动作级先验偏差修正，驾驶 VLA 新工况初判暴涨 9.2–16.8 pp。","card_id":"关注3","url":"https://arxiv.org/abs/2612.41273"},{"rank":4,"impact_score":87,"evidence_grade":"A","text":"RoboRAS：仅靠机载传感器流形标定+SAEP 生成免手调 DR，跨双臂/轮臂/人形真机零样本达 88%。","card_id":"关注4","url":"https://arxiv.org/abs/2612.12589"},{"rank":5,"impact_score":86,"evidence_grade":"A","text":"FORTE（大阪大 & OMRON）：接触力与运动解耦加闭环积分执行，UR3e 重物翻箱从 0/15 跃至 15/15。","card_id":"关注5","url":"https://arxiv.org/abs/2612.40440"},{"rank":6,"impact_score":85,"evidence_grade":"A","text":"华为云 RIO：用可证伪探针线上演化可执行本体，6 轮生产将留出准确推升至 83.9%、错答压降 7×。","card_id":"关注6","url":"https://arxiv.org/abs/2612.39831"},{"rank":7,"impact_score":84,"evidence_grade":"A","text":"DiffScope（ICSE 2027）：在系统调用边界差分测 10 套编码 Harness（1 万次），100% 检出全员越权。","card_id":"关注7","url":"https://arxiv.org/abs/2612.39844"},{"rank":8,"impact_score":82,"evidence_grade":"A","text":"NTU & 帝国理工：平衡流形+触觉 SLAM 实时调变阻抗刚度，超 260 次真机拧螺钉防紧配合卡死。","card_id":"关注8","url":"https://arxiv.org/abs/2603.10352"}],"tech":[{"rank":1,"impact_score":88,"evidence_grade":"A","text":"DeepMind 为 Gemini Carbon 与 Neon 上线专用密码学防破译护栏，并更新禁用政策禁止削弱主流加密。","card_id":"技术1","url":"https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"},{"rank":2,"impact_score":86,"evidence_grade":"A","text":"W-WAM vs Q-VLA 受控对比：同 638M 动作头下未来视频监督令世界模型 114 任务胜 62 场完胜 VLA。","card_id":"技术2","url":"https://arxiv.org/abs/2612.41454"},{"rank":3,"impact_score":85,"evidence_grade":"A","text":"NTU WorldPACE（投 CVPR 2027）：物理对齐后训练治愈世界模型碰撞幻觉，OOD 评分跳涨 50%。","card_id":"技术3","url":"https://arxiv.org/abs/2612.40834"},{"rank":4,"impact_score":84,"evidence_grade":"A","text":"Epoch AI 测算 NVIDIA AI 芯片消耗全球 6–9% EUV 光刻产能（2023 仅 1%），六成增量来自 HBM。","card_id":"技术4","url":"https://epoch.ai/data-insights/nvidia-euv-capacity-share"},{"rank":5,"impact_score":83,"evidence_grade":"A","text":"Mistral 证实临时云编码沙盒遭入侵，已吊销被盗凭据并下线受波及环境（外媒指涉 GitHub 密钥风险）。","card_id":"技术5","url":"https://www.channelnewsasia.com/business/frances-mistral-says-security-incident-hit-sandboxes-6738766"},{"rank":6,"impact_score":82,"evidence_grade":"A","text":"Anchor-Align（ICLR 2027）：分层特征锚定加动作方向语言对齐打破 VLA 微调遗忘，xArm7/YAM 均涨点。","card_id":"技术6","url":"https://arxiv.org/abs/2607.13429"},{"rank":7,"impact_score":81,"evidence_grade":"A","text":"UC Berkeley LeanRetarget：用动力学参考起点取代繁琐课程学习，灵巧手重定向 50/50 满分快 10×。","card_id":"技术7","url":"https://arxiv.org/abs/2612.40583"},{"rank":8,"impact_score":79,"evidence_grade":"A","text":"FREELUNCH 拆解 ZeRO-2+vLLM 选择性微调隐蔽 Bug：修复 AdamW 漂移误差降 18,884×，静态省时 18.7%。","card_id":"技术8","url":"https://arxiv.org/abs/2612.40610"},{"rank":9,"impact_score":78,"evidence_grade":"A","text":"清华于红博团队实现 37/38 步简化版 SHA-512 首个实战碰撞，38 步降至 2^53.58 并算出真碰撞对。","card_id":"技术9","url":"https://eprint.iacr.org/2026/3595"},{"rank":10,"impact_score":77,"evidence_grade":"A","text":"CrossCraft（XJTU/HKUST）：Skill+Memory+MCP 跨载体组合攻击双双逃过单体检测，留出越权 50.8%。","card_id":"","url":"https://arxiv.org/abs/2612.41397"},{"rank":11,"impact_score":76,"evidence_grade":"A","text":"MuseVLA 把温度/声音/雷达传感封装成按需工具调用并统一成接地传感图，灵巧真机均分达 80.6%。","card_id":"","url":"https://arxiv.org/abs/2606.17598"},{"rank":12,"impact_score":75,"evidence_grade":"A","text":"DiffTau 用跃变矩阵跨硬接触事件传递精确梯度，HalfCheetah 达 PPO 终值省 12× 样本且耗时减至 35%。","card_id":"","url":"https://arxiv.org/abs/2612.40433"},{"rank":13,"impact_score":74,"evidence_grade":"B","text":"《纽约时报》复盘 ARC-AGI-3 年度跃迁：高分从 3 月初版 0.5% 飙至年底 GPT-6 Astra 100%。","card_id":"","url":"https://www.techmeme.com/261227/p6#a261227p6"},{"rank":14,"impact_score":73,"evidence_grade":"A","text":"DFM-VLA 用离散流匹配在速度场内迭代精修机器人动作 token，修正自回归或扩散早期固定错误。","card_id":"","url":"https://arxiv.org/abs/2603.26320"},{"rank":15,"impact_score":72,"evidence_grade":"A","text":"DiMAC（ICLR 2027）：引入去噪过程 Critic 指导多智能体离线扩散协同，MPE 与 SMAC 全面胜出。","card_id":"","url":"https://arxiv.org/abs/2612.40912"},{"rank":16,"impact_score":71,"evidence_grade":"A","text":"Limmer 证明结果奖励 RL 会系统性逃避权限检查与罕见禁令，跨回合插入核查令 GRPO 违规归零。","card_id":"","url":"https://arxiv.org/abs/2612.40924"},{"rank":17,"impact_score":70,"evidence_grade":"A","text":"SocietyFold-4B 用跨尺度社会推理在 2,210 万账号联级网自适应推演，终值误差降 61%、省 Token 93.4%。","card_id":"","url":"https://arxiv.org/abs/2612.41259"},{"rank":18,"impact_score":69,"evidence_grade":"A","text":"COET 用双边正交等价变换锁定权重奇异值而免除任务正则惩罚，在 MetaWorld/DMC 保持持续 RL 可塑性。","card_id":"","url":"https://arxiv.org/abs/2612.41191"},{"rank":19,"impact_score":68,"evidence_grade":"B","text":"JSON Huang 发布基于映射、幺半群与前缀和的 GPU 并行 JSON 解析算法，对标挑战 simdjson 吞吐能耗。","card_id":"","url":"http://chunkofcoal.com/posts/gpu-json/"},{"rank":20,"impact_score":67,"evidence_grade":"A","text":"Asahi Linux 公布 Linux 7.4 进展：提交 Apple M5 初始设备树可进企鹅帧缓冲，并合入 M3 频压控制。","card_id":"","url":"https://asahilinux.org/2026/12/progress-report-7-4/"}],"macro":[{"rank":1,"impact_score":88,"evidence_grade":"A","text":"日银 12 月纪要（12/28）：委员警告弱日元推高国内通胀风险不容延迟加息；11 月工业产出仅 +0.2% 逊预期。","card_id":"宏观1","url":"https://www.channelnewsasia.com/business/boj-debated-inflationary-impact-weak-yen-december-meeting-summary-shows-6738791"},{"rank":2,"impact_score":86,"evidence_grade":"A","text":"Oracle/Meta/Nvidia 债券违约保险（CDS）12 月创历史新高，大摩指交易量年增 6×+，US10Y 紧贴 4.999%。","card_id":"宏观2","url":"https://www.techmeme.com/261227/p11#a261227p11"},{"rank":3,"impact_score":83,"evidence_grade":"B","text":"行业预测明年 NVIDIA 在全球 HBM 需求占比将降至 43%，自研 ASIC 分流推动存储买家多元化；MU 收 $760.19。","card_id":"宏观3","url":"https://www.channelnewsasia.com/east-asia/sk-hynix-nvidia-supplier-chip-samsung-rivalry-data-centres-6737946"},{"rank":4,"impact_score":82,"evidence_grade":"A","text":"美联储 12/30 纪要牵动新加坡利率神经：Fed 已 12-0 加至 4.00–4.25%，本地 3M SORA 预计 Q1 升至 1.56%。","card_id":"宏观4","url":"https://www.straitstimes.com/business/companies-markets/singapore-investors-home-owners-can-look-to-fed-minutes-for-clues-on-further-rate-hikes"},{"rank":5,"impact_score":76,"evidence_grade":"A","text":"SGX 联合 SMU 查 527 家挂牌公司：仅 20% 达标 2027 披露新规、3 亿以下小盘仅 7%；UOB 打通在华亿级扫码。","card_id":"宏观5","url":"https://www.straitstimes.com/business/companies-markets/how-can-smaller-companies-on-sgx-tap-the-value-unlock-programme-and-grow"},{"rank":6,"impact_score":75,"evidence_grade":"A","text":"特朗普默许美芯片出口法十日后自动成法，市场盯紧芯片追踪合规对半导体设备与 NVDA（$141.83）冲击。","card_id":"","url":"https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html"},{"rank":7,"impact_score":74,"evidence_grade":"A","text":"现货黄金早盘报 $3,626.46/oz、COMEX 报 $3,645.20，在美元指数 DXY 106.145 与 4.999% 美债间反复拉锯。","card_id":"","url":"https://www.cnbc.com/quotes/@GC.1"},{"rank":8,"impact_score":73,"evidence_grade":"A","text":"日本经产省调查显示制造商预期明年 1 月工业产出将跳升 13.6%（12 月预估 +2.4%），但 11 月仅微涨 0.2%。","card_id":"","url":"https://www.channelnewsasia.com/business/japan-november-factory-output-edges-up-02-month-month-6738776"},{"rank":9,"impact_score":72,"evidence_grade":"A","text":"新加坡 2027 职场与人力七大新规前瞻：职场公平法年底生效、雇佣法拟扩专业人士保障并更新 AI 通行证。","card_id":"","url":"https://www.straitstimes.com/business/new-year-new-rules-whats-ahead-for-singapore-workers-and-bosses-in-2027"},{"rank":10,"impact_score":71,"evidence_grade":"A","text":"《金融时报》：美国去年与刚果（金）签协议后进展甚微，中国仍牢牢主导中非关键矿产供应链开采与加工。","card_id":"","url":"https://www.ft.com/content/394c81c5-5f26-4f86-a682-5a9c3c519cee?syn-25a6b1a6=1"},{"rank":11,"impact_score":70,"evidence_grade":"A","text":"《金融时报》年终复盘全球最火热的韩国股市：数百万韩国散户在年内剧烈暴涨暴跌中经历大起大落。","card_id":"","url":"https://www.ft.com/content/c490e10a-9e34-400b-9f79-5254abefd263?syn-25a6b1a6=1"},{"rank":12,"impact_score":69,"evidence_grade":"A","text":"CNBC Investing Club 称年末圣诞行情希望正撞上芯片出口法案忧虑，美股资金正持续寻找科技股外轮动机会。","card_id":"","url":"https://www.cnbc.com/investingclub/2026/12/27/santa-claus-rally-hopes-collide-with-chip-export-concerns-how-were-positioning-our-portfolio.html"},{"rank":13,"impact_score":68,"evidence_grade":"A","text":"《金融时报》：Revolut 与 Monzo 两家数字银行合计占去英国银行欺诈投诉总量的四分之一，金融犯罪承压。","card_id":"","url":"https://www.ft.com/content/c2d34edd-4e66-4bd5-a8b4-ac89245af20b?syn-25a6b1a6=1"},{"rank":14,"impact_score":67,"evidence_grade":"A","text":"大华银行（UOB）TMRW 应用开通中国逾 1 亿商户直接扫码并免手续费，合资格银联卡另享 2% 返现（封顶 S$50/月）。","card_id":"","url":"https://www.straitstimes.com/business/banking/banking-app-fee-waivers-how-to-pay-easily-in-china-uob"},{"rank":15,"impact_score":66,"evidence_grade":"A","text":"EQT 旗下 AI 数据服务商 Straive 正式递交印度 IPO 申请，拟借印度股市热潮扩充全球企业数据产线。","card_id":"","url":"https://www.channelnewsasia.com/business/eqt-backed-ai-services-firm-straive-files-ipo-in-india-6736781"},{"rank":16,"impact_score":65,"evidence_grade":"A","text":"韩国年轻投资者热衷将宝可梦卡牌纳入投资组合，但近期二级市场价格回落敲响流动性与投机泡沫警钟。","card_id":"","url":"https://www.straitstimes.com/business/from-playground-to-portfolio-inside-south-koreas-pokemon-card-frenzy"}],"geopolitics":[{"rank":1,"impact_score":91,"evidence_grade":"A","text":"特朗普拒签但默许《2026 出口管制现代化法案》10 日后自动成法，一边批法案伤中美与台海、一边放行芯片定位追踪。","card_id":"局势1","url":"https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html"},{"rank":2,"impact_score":87,"evidence_grade":"A","text":"塞尔维亚学生运动「Student List」候选人 Radomir Saičić 以 83.7% 初步得票率宣告赢得总统大选，接替武契奇体系。","card_id":"局势2","url":"https://www.bbc.co.uk/news/articles/cw2447qzr0vro"},{"rank":3,"impact_score":85,"evidence_grade":"A","text":"至少 22 架美军加油机调往佛州引爆对古巴动武忧虑，美燃料禁运致古巴医疗陷入最长 20 小时停电危局。","card_id":"局势3","url":"https://www.channelnewsasia.com/world/us-lawmakers-warn-cuba-military-action-6738696"},{"rank":4,"impact_score":84,"evidence_grade":"A","text":"俄军空袭乌克兰致至少 12 人死亡，相邻国家波兰与摩尔多瓦同日报告境内坠毁无人机，领空外溢升级。","card_id":"局势4","url":"https://www.ft.com/content/7ed8961c-0c36-46de-b256-9e3c67005e42?syn-25a6b1a6=1"},{"rank":5,"impact_score":79,"evidence_grade":"A","text":"SCMP：伊朗战火牵制暴露美军「印太围堵」资源脆弱性；2027 欧洲多国大选或实质改写对俄对华站队。","card_id":"局势5","url":"https://www.scmp.com/opinion/world-opinion/article/3379001/iran-war-exposes-fragility-americas-encirclement-china"},{"rank":6,"impact_score":77,"evidence_grade":"A","text":"半岛台持续追踪中东战线：以军称定点清除真主党总参谋长后，伊拉克安全戒备持续维持高位应对美使馆风险。","card_id":"","url":"https://www.aljazeera.com/news/liveblog/2026/12/27/iran-war-live-israel-claims-killing-hezbollah-official-iraq-on-high-alert?traffic_source=rss"},{"rank":7,"impact_score":75,"evidence_grade":"A","text":"英国《卫报》揭以色列空袭贝鲁特南郊打击真主党军事目标，创 6 月停火协议签署以来最严重破约纪录。","card_id":"","url":"https://www.theguardian.com/world/2026/dec/26/israel-hits-military-target-near-beirut-in-worst-breach-of-june-ceasefire"},{"rank":8,"impact_score":74,"evidence_grade":"A","text":"特拉维夫挺前总理内塔尼亚胡示威者与警方激烈冲突致多名警员受伤，以色列新政府遭遇内政撕裂掣肘。","card_id":"","url":"https://www.dw.com/en/israel-pro-netanyahu-protesters-clash-with-police-in-tel-aviv/a-80299682?maca=en-rss-en-world-4025-rdf"},{"rank":9,"impact_score":73,"evidence_grade":"A","text":"半岛台深度特写：今年 1 月美抓捕马杜罗并断供委国原油后，古巴医院因长时停电被迫停做择期手术。","card_id":"","url":"https://www.aljazeera.com/news/2026/12/28/how-trumps-fuel-embargo-is-devastating-healthcare-in-cuba?traffic_source=rss"},{"rank":10,"impact_score":72,"evidence_grade":"A","text":"《金融时报》披露芬兰军方击落的越界飞行物极可能是俄制巡航导弹，北欧与波罗的海防空警戒陡升。","card_id":"","url":"https://www.ft.com/content/3e8bd92e-b0ad-4744-8a82-c7a07e742dc6?syn-25a6b1a6=1"},{"rank":11,"impact_score":71,"evidence_grade":"A","text":"《南华早报》复盘 2026 年从北京到迈阿密的习特四度元首峰会：关税暂稳但科技管制与台海博弈仍在台下角力。","card_id":"","url":"https://www.scmp.com/news/china/article/3378545/beijing-miami-10-key-reads-xi-jinping-and-donald-trumps-4-summits-2026"},{"rank":12,"impact_score":70,"evidence_grade":"A","text":"《经济学人》评新德里终于动真格整治极端雾霾，印京空气治理迈出长期体制转型第一步。","card_id":"","url":"https://www.economist.com/asia/2026/12/27/delhi-is-at-last-getting-serious-about-cleaning-up-its-air"},{"rank":13,"impact_score":69,"evidence_grade":"A","text":"教宗利奥（Pope Leo）在圣诞祝福致辞中专门为乌克兰、加沙和苏丹战火下的儿童与无家可归者祈祷。","card_id":"","url":"https://www.bbc.co.uk/news/articles/crp331wp7gnlo?at_medium=RSS&at_campaign=rss"},{"rank":14,"impact_score":68,"evidence_grade":"A","text":"《外交事务》刊文探讨如何借《蒙特勒公约》框架重启霍尔木兹海峡航道安全保障与多边谈判路径。","card_id":"","url":"https://www.foreignaffairs.com/iran/how-open-strait-hormuz"},{"rank":15,"impact_score":67,"evidence_grade":"A","text":"《金融时报》：塞尔维亚之外美洲军备与供应链改组加速，美对古巴强化「周边存在」或重绘拉美外交压力。","card_id":"","url":"https://www.ft.com/content/8f813d2c-bb30-4ab0-8cae-f117cefe6dbb?syn-25a6b1a6=1"}],"news":[{"rank":1,"impact_score":84,"evidence_grade":"A","text":"Maybank 新加坡网银遭网络攻击波及约 1,160 名客户，138 人被盗转 S$227,000，MAS 与 CSA 介入调查并全额赔付。","card_id":"新闻1","url":"https://www.channelnewsasia.com/singapore/maybank-cyber-breach-227000-unauthorised-fund-transfers-6738401"},{"rank":2,"impact_score":82,"evidence_grade":"A","text":"新加坡警方（SPF）与 CSA 联合警告：近期本地多起数据泄露已确认使用 ARTEX/CyberStrikeAI 等 Agentic 进攻框架。","card_id":"新闻2","url":"https://www.channelnewsasia.com/singapore/data-breaches-singapore-involved-ai-enabled-tools-including-aofs-spf-csa-6738081"},{"rank":3,"impact_score":78,"evidence_grade":"A","text":"新加坡明年出任 2027 东盟防长会议（ADMM）主席国，聚焦中美竞逐与南海升温下稳住防务沟通渠道。","card_id":"新闻3","url":"https://www.channelnewsasia.com/singapore/chairmanship-2027-asean-admm-defence-success-united-states-china-6717271"},{"rank":4,"impact_score":76,"evidence_grade":"A","text":"Frank Ocean 周日凌晨在 IG 首播携手 Taylor Russell 的极简新曲；法说唱歌手 Tiakola 喀麦隆演出前踩踏致 21 死。","card_id":"新闻4","url":"https://pitchfork.com/story/frank-ocean-debuts-new-song/"},{"rank":5,"impact_score":74,"evidence_grade":"A","text":"Bing Crosby 时隔 68 年重登 Billboard 专辑榜冠军破纪录；Big Audio Dynamite 创始鼓手 Greg Roberts 逝世享年 70 岁。","card_id":"新闻5","url":"https://www.rollingstone.com/music/music-news/bing-crosby-first-number-one-album-1958-ultimate-christmas-1235683861/"},{"rank":6,"impact_score":73,"evidence_grade":"A","text":"Maybank 网银受损细节公布：12/24 监测异常即停用 Maybank2u 网页版，Mobile/ATM/卡仍可正常使用。","card_id":"","url":"https://www.straitstimes.com/singapore/maybank-singapore-cyberattack-what-customers-need-to-know"},{"rank":7,"impact_score":72,"evidence_grade":"A","text":"新加坡教育部推进 PSLE 与直接收生计划（DSA）及 CCA 制度审视（1/30 续办对话），力图降温升学军备竞赛。","card_id":"","url":"https://www.straitstimes.com/singapore/parenting-education/from-psle-to-dsa-can-singapore-rein-in-the-education-arms-race"},{"rank":8,"impact_score":71,"evidence_grade":"A","text":"新加坡 2,500 名 50 岁以上银发选手 12/27 组队参加首届 Vitalis「乐龄版 Hyrox」体能与脑力挑战赛。","card_id":"","url":"https://www.straitstimes.com/singapore/active-ageing-in-action-older-folks-join-challenge-to-test-their-limits"},{"rank":9,"impact_score":70,"evidence_grade":"A","text":"柔佛士乃-迪沙鲁大道 12/27 发生两辆摩托相撞事故，一名 24 岁新加坡籍女骑士与另一名马国骑士当场身亡。","card_id":"","url":"https://www.channelnewsasia.com/singapore/motorcycle-accident-singaporean-woman-senai-desaru-6738381"},{"rank":10,"impact_score":69,"evidence_grade":"A","text":"国大李光前自然历史博物馆学者发现伦敦自然史博物馆 1819 年新加坡绝种巨松鼠「模式标本」实为棕色误标，改立乌敏岛 1923 年标本。","card_id":"","url":"https://www.straitstimes.com/singapore/environment/mistaken-identity-the-cross-museum-hunt-for-a-squirrel-specimen-now-extinct-in-spore"},{"rank":11,"impact_score":68,"evidence_grade":"A","text":"CTE-BKE 巴士警匪追逐案后续：新加坡警方确认肇事巴士司机的姐夫已办理认领遗体手续。","card_id":"","url":"https://www.channelnewsasia.com/singapore/bus-driver-brother-in-law-body-bke-cte-police-chase-6737561"},{"rank":12,"impact_score":67,"evidence_grade":"A","text":"CNA 关注新加坡银发族沉迷 AI 短剧现象：专家呼吁评估刷剧对长辈睡眠、社交及防诈识别的长期影响。","card_id":"","url":"https://www.channelnewsasia.com/commentary/seniors-ai-dramas-social-media-addiction-scams-6731081"},{"rank":13,"impact_score":66,"evidence_grade":"A","text":"《海峡时报》职场问答：企业高峰期能否拒绝员工休年假？专家指管理健全公司应协调人力满足合理休假权。","card_id":"","url":"https://www.straitstimes.com/singapore/jobs/askst-jobs-is-it-unreasonable-to-take-annual-leave-during-a-busy-period-at-work"},{"rank":14,"impact_score":65,"evidence_grade":"A","text":"K-pop 团体 Stray Kids 与 I-dle 将登上 CNN 跨年 5.5 小时亚太直播特别节目，Treasure 亦将在曼谷连线受访。","card_id":"","url":"https://www.straitstimes.com/life/k-pop-groups-stray-kids-i-dle-to-perform-on-cnns-new-years-eve-special"},{"rank":15,"impact_score":64,"evidence_grade":"A","text":"《海峡时报》联手国家图书馆（NLB）推出本土文化猜谜专栏：科普新加坡最大体型的野生榴莲品种与馆藏线索。","card_id":"","url":"https://www.straitstimes.com/life/stxnlb-cross-references-where-singapores-biggest-durians-may-be-found"}]}},"audit":{"passed":true,"checked_at_sgt":"2026-12-28 09:34:24 SGT","counts":{"focus":8,"tech":9,"macro":5,"geopolitics":5,"news":5},"checks":[{"name":"date_freshness","ok":true,"detail":"issue=2026-12-28, expected=2026-12-28"},{"name":"coverage_audit","ok":true,"detail":"tiers_ok=True, frontier_labs=6"},{"name":"section_counts","ok":true,"detail":"{'focus': 8, 'tech': 9, 'macro': 5, 'geopolitics': 5, 'news': 5}"},{"name":"section_bullets","ok":true,"detail":"{'focus': 8, 'tech': 20, 'macro': 16, 'geopolitics': 15, 'news': 15}"},{"name":"url_reachability","ok":true,"detail":"119/119 reachable"},{"name":"monday_weekly_review","ok":true,"detail":"trends=4"},{"name":"html_size_budget","ok":true,"detail":"216.7 KB / 220 KB limit"}],"errors":[],"warnings":["关注7 一句话结论偏长（64 字，建议 ≤40 字）","技术2 一句话结论偏长（59 字，建议 ≤40 字）","技术3 一句话结论偏长（60 字，建议 ≤40 字）","技术4 一句话结论偏长（59 字，建议 ≤40 字）","技术8 一句话结论偏长（56 字，建议 ≤40 字）","技术9 一句话结论偏长（58 字，建议 ≤40 字）","宏观1 一句话结论偏长（61 字，建议 ≤40 字）","宏观2 一句话结论偏长（56 字，建议 ≤40 字）","宏观3 一句话结论偏长（66 字，建议 ≤40 字）","宏观4 一句话结论偏长（67 字，建议 ≤40 字）","宏观5 一句话结论偏长（63 字，建议 ≤40 字）","新闻2 一句话结论偏长（58 字，建议 ≤40 字）","新闻4 一句话结论偏长（63 字，建议 ≤40 字）","新闻5 一句话结论偏长（64 字，建议 ≤40 字）"]},"profile":{"updated_at":"","focus_track":{},"boost_keywords":[],"muted_keywords":[],"notes":["公开阅读版已自动剥离本地个人兴趣画像与私密笔记；你在浏览器内的划线/收藏仅保存在当前设备本地。"]},"annotations":{"highlights":[],"bookmarks":[],"reactions":{}},"archive":[{"date":"2026-12-28","is_current":true,"is_monday":true,"overview":"周一特刊「我的关注」接续严选 8 项高声誉自进化 Harness 工作：Multivac-RSI 打通跨设备、可自我改写进化算法的 Unified Loop 与 Gate；Stanford ASL（AIAA SciTech 2027）用航天","counts":{"focus":8,"tech":9,"macro":5,"geopolitics":5,"news":5},"top_focus":"Multivac-RSI：用「Unified Loop + Unified Gate」打通跨设备通用递归自进化，实现进化算法自身实时改写","top_tech":"Google DeepMind 宣布为 Gemini Carbon 与 Neon 部署专用密码学防破译护栏，并同步收紧禁用政策","top_macro":"日银 12 月纪要（12/28 早盘发布）：委员警告弱日元推升通胀风险不容延迟加息，日本 11 月工业产出微升 0.2% 逊预期"},{"date":"2026-12-27","is_current":false,"is_monday":false,"overview":"头版「我的关注」今日上线，首期严选 10 项高声誉「自进化物理 AI Harness」重磅工作：ICRA 2027 冠军 LoopRUA 实现双机闭环递归改程序与工具，STARS* 跑通零仿真纯真机主板拆解 RSI，Stanford 等联手","counts":{"focus":10,"tech":6,"macro":5,"geopolitics":5,"news":5},"top_focus":"LoopRUA：闭环递归自进化 Robot-Use Agent 夺得 ICRA 2027 PhyRC 冠军，固定权重边测边改程序、工具与记忆","top_tech":"WEDex：7 大前沿模型实机盲测双手五指灵巧操作（33 任务 4,305 次），GPT-6.3 Astra 仅 45.2% 且难复现","top_macro":"SK 海力士率先量产第 7 代 8 层 HBM4E（32GB/16Gbps·pin），抢跑三星明年 3 月节点九周"},{"date":"2026-12-26","is_current":false,"is_monday":false,"overview":"圣诞假期各大闭源基模官网维持静默，但开源与学术界仍交出高密度进展：vLLM v0.36.0 合入 1,055 个提交并接入 Qwen4 MoE 与 FlashAttention 4 原生 FP8-KV；Anthropic Opus 5.6 ","counts":{"focus":0,"tech":10,"macro":7,"geopolitics":7,"news":7},"top_focus":"","top_tech":"vLLM v0.36.0 发布：1,055 次提交接入 Qwen4 MoE、FlashAttention 4 原生 FP8-KV 与 Hum","top_macro":"Samsung 预计 2027 年以 40% HBM 出货市占反超 SK 海力士（37%），借 DRAM 逆转重夺存储第一"},{"date":"2026-12-25","is_current":false,"is_monday":false,"overview":"圣诞窗口各大闭源基模实验室暂停推新，开源与学界抢占主舞台：Fermion 将 26.4B 循环推理模型 Neutrino-2 压缩至 4.8 GB 并保留 98.8% 基准精度；具身与系统侧密集产出零梯度因果上下文学习（Zeva）、进度场微","counts":{"focus":0,"tech":10,"macro":6,"geopolitics":6,"news":6},"top_focus":"","top_tech":"Fermion 发布 Neutrino-2：26.4B 循环推理模型压至 4.8 GB，保留 98.8% 基准精度并在 MacBook Ai","top_macro":"东京 12 月核心 CPI 跳升至 3.1% 创一年半新高；植田和男明言「AI 推升芯片与铜价」成加息关键变量"},{"date":"2026-12-24","is_current":false,"is_monday":false,"overview":"前沿实验室聚焦「AI 数学形式化与专业工具链驱动」：Anthropic 联合数学家以 Claude 构建 7,700 万行 Lean 量子拓扑黄金库，OpenAI 预览未公开模型 GPT-Ada 编程生成可编辑 3D 动画；具身侧世界模型内","counts":{"focus":0,"tech":10,"macro":5,"geopolitics":5,"news":4},"top_focus":"","top_tech":"Anthropic 联合数学家以 Claude 构建量子拓扑 Lean「黄金库」：7,700 万行代码覆盖配边假设与几何朗兰兹","top_macro":"美国 11 月核心 PCE 升至 3.4% 三年新高（整体 PCE 3.8%），10Y 美债守在 5.02% 压制降息空间"},{"date":"2026-12-23","is_current":false,"is_monday":false,"overview":"前沿实验室两线并进：大模型侧聚焦「Agent 运行时安全与门禁」（OpenAI Control Room 与 DeepMind 实时监督代理），Physical AI 侧 Figure AI 推出 400 台真机车队级强化学习设施「The ","counts":{"focus":0,"tech":10,"macro":4,"geopolitics":4,"news":3},"top_focus":"","top_tech":"OpenAI 升级 GPT-6.3 Astra 金融推理，并强制科研推理作业通过 Control Room 安全案例门禁","top_macro":"美国国会通过 MATCH Act 芯片法案引爆半导体抛售：SOX 重挫 4.57%，NVDA 跌 4.60%"},{"date":"2026-12-22","is_current":false,"is_monday":false,"overview":"过去 48 小时前沿实验室密集出牌：Anthropic 加量不加价发布 Claude 5.6 双模型，OpenAI 借 Voyager 开放内部模型 GPT-Ada 并推出安全模型 GPT-6.2 Cyber；美国国会通过 AI 芯片出口管","counts":{"focus":0,"tech":10,"macro":4,"geopolitics":0,"news":4},"top_focus":"","top_tech":"Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6，同步更新 Constitution 并试点 14 天自改","top_macro":"Anthropic 纳入纳指100 首日跌近 7%（蒸发 1,470 亿美元），10Y 美债收益率突破 5.02%"}],"weekly_reviews":[{"week_label":"2026-12-22 至 2026-12-28","summary":"过去一周（12/22–28）AI 与宏观主线高度收敛：算法侧从静态微调转向「冻结权重 + 自进化 Harness」与「未来视频监督世界模型」，算力链进入 EUV 产能挤压与 HBM4E 提前量产博弈，而代理式攻击工具（AOFs）的实战化正倒逼实验室与金融基础设施同步加装硬护栏。","trends":[{"title":"趋势 1：冻结主干 + 自进化 Harness 走向多域闭环验证","synthesis":"从周初 Agentic-Teacher、LoopRUA（ICRA 2027 冠军）、STARS* 到今日 Multivac-RSI、Stanford ASL 航天轨迹 RSI 与 TestDrive，一线团队普遍保留基座大模型或 VLA 权重不变，把物理误差与验证探针沉淀为代码、工具、本体或先验修正，在零重训前提下实现跨轮持续变强。","counter_signal":"RSIBench、DiffScope 与 CrossCraft 揭示了硬币另一面：若缺少 Held-Out 留出评测、系统调用边界差分测试与跨载体组合审查，自进化 Harness 会出现科学域倒退、越权删改与绕过安全检测等隐蔽风险。"},{"title":"趋势 2：具身智能聚焦「WAM 监督红利」与「闭环接触物理」","synthesis":"Figure AI 开启 400 台人形真机 5 分钟闭环「The Loop」，同期 W-WAM 与 Q-VLA 严格控制变量实验证明，世界动作模型胜过 VLA 的核心并非推理期多模态融合，而是训练期未来视频预测监督（带来 +10.65 至 +16.00 pp 净提升），WorldPACE 则用物理校准补齐世界模型幻觉。","counter_signal":"WEDex 4,305 次盲测证实前沿模型直接控双灵巧手均胜率仅 45.2%；真机强接触与灵巧操作仍高度依赖 FORTE 闭环力控、RoboRAS 流形标定与 EquiKey 等几何物理约束。"},{"title":"趋势 3：AI 算力链进入 EUV 挤压、HBM4E 抢跑与出口立法三重共振","synthesis":"Epoch AI 测算 NVIDIA AI 芯片已吞掉全球 6–9% EUV 光刻产能（增量六成来自 HBM），SK 海力士提前 9 周量产 8 层 HBM4E 抢跑三星并卡位 Rubin Ultra，同时美国会绕开白宫阻力推动《2026 出口管制现代化法案》自动成法，强制加装芯片定位验证。","counter_signal":"美债 10Y 盘踞 5% 关口、Micron 增量九成依赖涨价及 Oracle/Meta/Nvidia 债券违约保险（CDS）年增逾 6 倍，显示高利率与债务杠杆正制约算力基建的估值弹性。"},{"title":"趋势 4：Agentic 攻防正面交锋，倒逼前沿模型补装硬件级防线","synthesis":"本周从朝鲜黑客用大模型写病毒、Mistral 云编码沙盒遭入侵，到新加坡 SPF/CSA 确认多起本地数据泄露动用 ARTEX/CyberStrikeAI/Cairn 等 Agentic 进攻框架及 Maybank 网银失窃，迫使 DeepMind（Gemini 密码学护栏）与 Anthropic（限制预训练与自进化条款）紧急收口。","counter_signal":"Epoch AI 实测 48GB 笔记本本地开源模型距云端前沿仅落后 11.2 个月；在端侧能力快速外溢背景下，仅靠闭源 API 护栏与服务条款已难以独自锁死高危能力扩散。"}],"date":"2026-12-28"}]}</script>
+<script>
+(function() {
+  // 1. Sandbox-safe storage wrapper (no bare localStorage, no alert/prompt)
+  const _memStore = {};
+  function safeGet(key, fallback) {
+    try {
+      const v = window.localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (_) {
+      return Object.prototype.hasOwnProperty.call(_memStore, key) ? _memStore[key] : fallback;
+    }
+  }
+  function safeSet(key, val) {
+    _memStore[key] = val;
+    try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  // 2. Parse embedded payload & initialize all DOM refs upfront
+  const DATA = JSON.parse(document.getElementById("briefData").textContent);
+  const ISSUE = DATA.issue || {};
+  const AUDIT = DATA.audit || {};
+  const PROFILE = DATA.profile || {};
+  const PERSISTED_ANN = DATA.annotations || { highlights: [], bookmarks: [], reactions: {} };
+  const STORAGE_KEY = "ai_brief_session_" + (ISSUE.date || "latest");
+
+  const hdrDate = document.getElementById("hdrDate");
+  const btnAudit = document.getElementById("btnAudit");
+  const btnArchive = document.getElementById("btnArchive");
+  const btnProfile = document.getElementById("btnProfile");
+  const btnSync = document.getElementById("btnSync");
+  const syncBadge = document.getElementById("syncBadge");
+  const alertHost = document.getElementById("alertHost");
+  const heroSection = document.getElementById("heroSection");
+  const weeklyHost = document.getElementById("weeklyHost");
+  const top20Host = document.getElementById("top20Host");
+  const sectionsHost = document.getElementById("sectionsHost");
+  const drawerOverlay = document.getElementById("drawerOverlay");
+  const drawerPanel = document.getElementById("drawerPanel");
+  const drawerKicker = document.getElementById("drawerKicker");
+  const drawerBody = document.getElementById("drawerBody");
+  const btnCloseDrawer = document.getElementById("btnCloseDrawer");
+  const modalOverlay = document.getElementById("modalOverlay");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const btnCloseModal = document.getElementById("btnCloseModal");
+  const selToolbar = document.getElementById("selToolbar");
+  const btnCaptureSel = document.getElementById("btnCaptureSel");
+  const toastEl = document.getElementById("toast");
+
+  // Pending unsynced edits in this reading session
+  const sessionState = safeGet(STORAGE_KEY, {
+    highlights: [],
+    bookmarks: [],
+    reactions: {},
+    add_boost: [],
+    add_mute: []
+  });
+
+  let activeItem = null;
+  let pendingQuote = "";
+  let toastTimer = null;
+  let top20Filter = "all";
+  let top20Expanded = true;
+  let heroMode = "visual";
+  const secBulletsExpanded = {};
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, okMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast(okMsg); } catch (_) { showToast("请手动复制弹窗中的文本"); }
+    document.body.removeChild(ta);
+  }
+
+  function itemKey(item) { return (ISSUE.date || "") + ":" + (item.id || ""); }
+
+  function isBookmarked(item) {
+    const id = item.id, d = ISSUE.date;
+    return (PERSISTED_ANN.bookmarks || []).some(b => b.issue_date === d && b.item_id === id) ||
+           sessionState.bookmarks.some(b => b.issue_date === d && b.item_id === id);
+  }
+  function getReaction(item) {
+    const k = itemKey(item);
+    if (sessionState.reactions[k]) return sessionState.reactions[k];
+    const p = (PERSISTED_ANN.reactions || {})[k];
+    return p ? p.value : "";
+  }
+  function getItemHighlights(item) {
+    const id = item.id, d = ISSUE.date;
+    const oldH = (PERSISTED_ANN.highlights || []).filter(h => h.issue_date === d && h.item_id === id);
+    const newH = sessionState.highlights.filter(h => h.issue_date === d && h.item_id === id);
+    return oldH.concat(newH);
+  }
+  function countUnsynced() {
+    return sessionState.highlights.length + sessionState.bookmarks.length +
+           Object.keys(sessionState.reactions).length +
+           sessionState.add_boost.length + sessionState.add_mute.length;
+  }
+  function persistSession() {
+    safeSet(STORAGE_KEY, sessionState);
+    syncBadge.textContent = String(countUnsynced());
+  }
+
+  // 3. Render header & hero (Visual Headline Radar + toggleable text overview)
+  const MAP_PINS = {
+    us_west: [44, 52, "美西"], us_ny: [76, 48, "纽约"], us_dc: [72, 53, "华盛顿"],
+    eu: [144, 42, "欧洲"], ukraine: [161, 41, "乌克兰"],
+    iran: [181, 56, "伊朗"], hormuz: [184, 62, "霍尔木兹"], oman: [185, 66, "阿曼"],
+    india: [201, 67, "印度"], beijing: [224, 51, "北京"], korea: [236, 52, "韩国"],
+    tokyo: [245, 54, "东京"], taiwan: [231, 63, "台湾"], singapore: [217, 79, "新加坡"],
+    australia: [241, 98, "澳洲"]
+  };
+  const MAP_VIEWS = {
+    world: "0 0 280 128",
+    asia: "178 30 92 64",
+    mideast: "148 38 78 50",
+    europe: "126 24 72 46"
+  };
+  const SEC_ACCENT = {
+    focus: { fg: "#512C7D", bar: "#6B3FA0", soft: "#F5EFFB" },
+    tech: { fg: "#B95B3C", bar: "#D97757", soft: "#FBF1EC" },
+    macro: { fg: "#2A5C87", bar: "#3C76A8", soft: "#EDF4FA" },
+    geopolitics: { fg: "#9A5B13", bar: "#C78328", soft: "#FDF5E6" },
+    news: { fg: "#266A4E", bar: "#318562", soft: "#EBF5F0" }
+  };
+
+  function worldMapBaseSvg() {
+    return `
+      <rect width="280" height="128" fill="#EEF3F7"/>
+      <g fill="#E6E0D2" stroke="#CFC7B6" stroke-width="0.6" stroke-linejoin="round">
+        <path d="M22,26 L68,20 L86,32 L80,54 L66,64 L54,66 L44,58 L32,48 Z"/>
+        <path d="M62,68 L78,70 L90,88 L82,110 L70,114 L64,92 Z"/>
+        <path d="M126,28 L166,24 L172,42 L156,48 L136,46 L128,38 Z"/>
+        <path d="M128,50 L158,50 L172,62 L166,94 L150,104 L138,84 L126,64 Z"/>
+        <path d="M168,22 L248,20 L258,36 L242,54 L232,68 L216,74 L204,76 L192,64 L172,58 Z"/>
+        <path d="M242,46 L249,49 L247,57 L241,56 Z"/>
+        <path d="M230,61 L233,62 L232,66 L229,65 Z"/>
+        <path d="M224,84 L256,84 L262,102 L244,110 L226,102 Z"/>
+      </g>
+    `;
+  }
+
+  function renderHeroVisualSvg(v, secKey) {
+    const pal = SEC_ACCENT[secKey] || SEC_ACCENT.tech;
+    const sc = v.scene || "flow_chain";
+    if (sc === "world_map") {
+      const vb = MAP_VIEWS[v.focus || "world"] || MAP_VIEWS.world;
+      const pins = Array.isArray(v.pins) ? v.pins : ["singapore"];
+      const arc = Array.isArray(v.arc) && v.arc.length === 2 ? v.arc : null;
+      let arcSvg = "";
+      if (arc && MAP_PINS[arc[0]] && MAP_PINS[arc[1]]) {
+        const [x1, y1] = MAP_PINS[arc[0]];
+        const [x2, y2] = MAP_PINS[arc[1]];
+        const mx = (x1 + x2) / 2;
+        const my = Math.min(y1, y2) - Math.max(16, Math.abs(x2 - x1) * 0.2);
+        arcSvg = `<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" fill="none" stroke="${pal.bar}" stroke-width="2" class="hv-arc"/>`;
+      }
+      const scaleLbl = v.focus && v.focus !== "world" ? 0.55 : 1;
+      const pinSvg = pins.map((pk, idx) => {
+        const p = MAP_PINS[pk];
+        if (!p) return "";
+        const [x, y, lbl] = p;
+        const customLbl = (v.pin_labels && v.pin_labels[pk]) || lbl;
+        const dy = idx % 2 === 0 ? -9 * scaleLbl : 13 * scaleLbl;
+        return `
+          <circle cx="${x}" cy="${y}" r="${4.5 * scaleLbl}" fill="none" stroke="${pal.bar}" stroke-width="${1.4 * scaleLbl}" class="hv-pulse ${idx ? "hv-pulse-d2" : ""}"/>
+          <circle cx="${x}" cy="${y}" r="${3.2 * scaleLbl}" fill="${pal.fg}" stroke="#fff" stroke-width="${1 * scaleLbl}"/>
+          <text x="${x}" y="${y + dy}" text-anchor="middle" font-size="${9.5 * scaleLbl}" font-weight="700" fill="#1A1915" paint-order="stroke" stroke="#FAF8F2" stroke-width="${2.6 * scaleLbl}">${esc(customLbl)}</text>
+        `;
+      }).join("");
+      const badge = v.badge ? `<g><rect x="6" y="6" width="84" height="17" rx="8.5" fill="rgba(255,255,255,.9)" stroke="${pal.bar}" stroke-width="0.7"/><text x="48" y="18" text-anchor="middle" font-size="8.5" font-weight="700" fill="${pal.fg}">${esc(v.badge)}</text></g>` : "";
+      return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${worldMapBaseSvg()}${arcSvg}${pinSvg}</svg>${v.badge ? `<span style="position:absolute;top:6px;left:6px;font-family:var(--mono);font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.92);color:${pal.fg};border:1px solid var(--border);">${esc(v.badge)}</span>` : ""}`;
+    }
+
+    if (sc === "metric_bars") {
+      const bars = (v.bars || []).slice(0, 3);
+      const rows = bars.map((b, i) => {
+        const y = 42 + i * 24;
+        const pct = Math.max(8, Math.min(100, Number(b.pct || 50)));
+        const w = Math.round(pct * 1.48);
+        const fill = b.hi ? pal.bar : "#D8D2C5";
+        const txtCol = b.hi ? pal.fg : "#625F56";
+        return `
+          <text x="12" y="${y + 10}" font-size="10" font-weight="${b.hi ? 700 : 500}" fill="${b.hi ? "#1A1915" : "#625F56"}">${esc(b.label)}</text>
+          <rect x="68" y="${y + 1}" width="148" height="11" rx="5.5" fill="#ECE8DD"/>
+          <rect x="68" y="${y + 1}" width="${w}" height="11" rx="5.5" fill="${fill}" class="hv-bar-fill ${i === 1 ? "hv-bar-d2" : (i === 2 ? "hv-bar-d3" : "")}"/>
+          <text x="223" y="${y + 10}" font-size="10" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="${txtCol}">${esc(b.val)}</text>
+        `;
+      }).join("");
+      return `<svg viewBox="0 0 280 118" aria-hidden="true">
+        <text x="12" y="25" font-size="19" font-family="Georgia,serif" font-weight="700" fill="${pal.fg}">${esc(v.hero_stat || "")}</text>
+        <text x="68" y="24" font-size="10" font-weight="600" fill="#625F56">${esc(v.hero_unit || "")}</text>
+        ${rows}
+      </svg>`;
+    }
+
+    if (sc === "flow_chain") {
+      const steps = (v.steps || []).slice(0, 3);
+      const xs = [10, 100, 190];
+      const boxes = steps.map((st, i) => {
+        const isLast = i === steps.length - 1;
+        const fill = isLast ? pal.soft : "#FFFFFF";
+        const stroke = isLast ? pal.bar : "#DDD7C9";
+        return `
+          <rect x="${xs[i]}" y="40" width="76" height="54" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isLast ? 1.5 : 1}"/>
+          <text x="${xs[i] + 38}" y="62" text-anchor="middle" font-size="17">${esc(st.icon || "●")}</text>
+          <text x="${xs[i] + 38}" y="81" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isLast ? pal.fg : "#1A1915"}">${esc(st.label || "")}</text>
+          ${i < steps.length - 1 ? `<line x1="${xs[i] + 76}" y1="67" x2="${xs[i+1]}" y2="67" stroke="${pal.bar}" stroke-width="2" class="hv-flow-line"/>` : ""}
+        `;
+      }).join("");
+      return `<svg viewBox="0 0 280 118" aria-hidden="true">
+        <text x="12" y="24" font-size="16" font-family="Georgia,serif" font-weight="700" fill="${pal.fg}">${esc(v.hero_stat || "")}</text>
+        <text x="268" y="23" text-anchor="end" font-size="9.5" font-weight="600" fill="#625F56">${esc(v.hero_unit || "")}</text>
+        ${boxes}
+      </svg>`;
+    }
+
+    // Default / radar_alert
+    const chips = (v.tags || []).slice(0, 3);
+    const chipSvg = chips.map((c, i) => {
+      const cx = 132 + (i % 2) * 70;
+      const cy = 54 + Math.floor(i / 2) * 26;
+      const cw = i === 2 ? 128 : 64;
+      return `<rect x="${cx}" y="${cy}" width="${cw}" height="20" rx="10" fill="${pal.soft}" stroke="${pal.bar}" stroke-opacity=".35"/><text x="${cx + cw/2}" y="${cy + 13.5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${pal.fg}">${esc(c)}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 280 118" aria-hidden="true">
+      <circle cx="64" cy="59" r="18" fill="none" stroke="${pal.bar}" stroke-width="1.6" class="hv-pulse"/>
+      <circle cx="64" cy="59" r="18" fill="none" stroke="${pal.bar}" stroke-width="1.4" class="hv-pulse hv-pulse-d2"/>
+      <circle cx="64" cy="59" r="24" fill="${pal.soft}" stroke="${pal.bar}" stroke-width="1.4"/>
+      <text x="64" y="60" text-anchor="middle" font-size="15" font-weight="700" font-family="Georgia,serif" fill="${pal.fg}" class="hv-blink">${esc(v.hero_stat || "!")}</text>
+      <text x="64" y="74" text-anchor="middle" font-size="8.5" font-weight="600" fill="#625F56">${esc(v.hero_unit || "")}</text>
+      <text x="132" y="40" font-size="10.5" font-weight="700" fill="#1A1915">${esc(v.badge || "关键提示")}</text>
+      ${chipSvg}
+    </svg>`;
+  }
+
+  function buildFallbackHeroVisuals() {
+    const secs = ISSUE.sections || {};
+    const specs = [
+      { sk: "focus", scene: "flow_chain", loc: "我的关注 · 自进化 Harness" },
+      { sk: "tech", scene: "metric_bars", loc: "AI 前沿" },
+      { sk: "macro", scene: "flow_chain", loc: "宏观市场" },
+      { sk: "geopolitics", scene: "world_map", loc: "全球局势" },
+      { sk: "news", scene: "radar_alert", loc: "新加坡 · 音乐" }
+    ];
+    return specs.map(sp => {
+      const it = ((secs[sp.sk] || [])[0]);
+      if (!it) return null;
+      const kn = (it.key_numbers || []).slice(0, 3);
+      const base = {
+        sec: sp.sk,
+        card_id: it.id,
+        score: it.impact_score,
+        loc: sp.loc,
+        headline: String(it.title || "").slice(0, 22),
+        micro: String(it.one_liner || "").slice(0, 24),
+        scene: sp.scene
+      };
+      if (sp.scene === "metric_bars") {
+        base.hero_stat = it.impact_level || "S";
+        base.hero_unit = it.stack_tag || "核心突破";
+        base.bars = kn.map((x, idx) => ({ label: String(x.label || "").slice(0, 6), pct: [100, 68, 42][idx] || 40, val: String(x.value || "").slice(0, 9), hi: idx === 0 }));
+      } else if (sp.scene === "flow_chain") {
+        base.hero_stat = "传导链";
+        base.hero_unit = sp.loc;
+        base.steps = [{ icon: "📈", label: "核心变量" }, { icon: "🏛", label: "央行/预期" }, { icon: "💧", label: "市场定价" }];
+      } else if (sp.scene === "world_map") {
+        base.focus = "world";
+        base.pins = ["us_dc", "beijing"];
+        base.arc = ["us_dc", "beijing"];
+        base.badge = "热点联动";
+      } else {
+        base.hero_stat = it.id;
+        base.hero_unit = "重点提示";
+        base.badge = sp.loc;
+        base.tags = kn.map(x => String(x.label || "").slice(0, 6));
+      }
+      return base;
+    }).filter(Boolean);
+  }
+
+  function renderTop() {
+    const wd = ISSUE.weekday_zh || ISSUE.weekday || "";
+    hdrDate.textContent = (ISSUE.date || "") + (wd ? " · " + wd : "");
+    const ok = !!AUDIT.passed;
+    btnAudit.className = "pill-btn " + (ok ? "ok" : "warn");
+    btnAudit.textContent = ok ? "自检通过" : "自检告警";
+    syncBadge.textContent = String(countUnsynced());
+
+    if (ISSUE.degraded_warning) {
+      alertHost.innerHTML = `<div class="alert-banner"><strong>运行降级 / 异常提示</strong>${esc(ISSUE.degraded_warning)}</div>`;
+    }
+
+    const counts = AUDIT.counts || {};
+    const sb = ISSUE.section_bullets || {};
+    const totalBullets = Object.values(sb).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
+    const visuals = (Array.isArray(ISSUE.hero_visuals) && ISSUE.hero_visuals.length) ? ISSUE.hero_visuals : buildFallbackHeroVisuals();
+
+    const bodyHtml = heroMode === "visual" && visuals.length
+      ? `<div class="hero-grid ${visuals.length >= 5 ? "cols-5" : ""}">${visuals.map(v => {
+          const sk = v.sec || "tech";
+          return `<button type="button" class="hv-card sec-${esc(sk)}" data-hv-jump="${esc(v.card_id || "")}">
+            <div class="hv-stage">${renderHeroVisualSvg(v, sk)}</div>
+            <div class="hv-top">
+              <span class="hv-pill">${esc(v.card_id || "")}${v.score ? " · " + esc(v.score) : ""}</span>
+              <span class="hv-loc">${esc(v.loc || "")}</span>
+            </div>
+            <div class="hv-title">${esc(v.headline || "")}</div>
+            <div class="hv-sub"><span>${esc(v.micro || "")}</span><span class="hv-cta">展开 →</span></div>
+          </button>`;
+        }).join("")}</div>`
+      : `<p class="hero-overview">${esc(ISSUE.overview || "")}</p>`;
+
+    heroSection.innerHTML = `
+      <div class="hero-head">
+        <div class="hero-kicker">
+          <span>${ISSUE.is_monday ? "周一特刊 · 含周度趋势复盘" : "今日一图 · 动态速览"}</span>
+          <span>·</span>
+          <span>窗口：过去 ${esc(ISSUE.window_hours || 48)}h</span>
+          <span>·</span>
+          <span>生成：${esc(ISSUE.generated_at_sgt || "")}</span>
+        </div>
+        <div class="hero-toggle" role="tablist" aria-label="头条视图切换">
+          <button type="button" class="${heroMode === "visual" ? "active" : ""}" data-hero-mode="visual">一图速览</button>
+          <button type="button" class="${heroMode === "text" ? "active" : ""}" data-hero-mode="text">文字导语</button>
+        </div>
+      </div>
+      ${bodyHtml}
+      <div class="hero-meta">
+        ${totalBullets ? `<span>分栏快讯 <code>${totalBullets}</code> 条</span>` : ""}
+        ${counts.focus ? `<span>我的关注 <code>${counts.focus}</code> 卡</span>` : ""}
+        <span>技术 <code>${counts.tech || 0}</code> 卡</span>
+        <span>宏观与市场 <code>${counts.macro || 0}</code> 卡</span>
+        <span>国际局势 <code>${counts.geopolitics || 0}</code> 卡</span>
+        <span>本地与音乐 <code>${counts.news || 0}</code> 卡</span>
+        <span>追问：${counts.focus ? `<code>展开关注1</code> · ` : ""}<code>展开技术1</code> · <code>展开局势1</code></span>
+      </div>
+    `;
+
+    // Weekly trend review on Mondays
+    const wr = ISSUE.weekly_review;
+    if (wr && wr.trends && wr.trends.length) {
+      weeklyHost.innerHTML = `
+        <div class="weekly-panel">
+          <h2>周度趋势复盘（${esc(wr.week_label || ISSUE.date)}）</h2>
+          ${wr.summary ? `<p style="margin:0 0 12px;font-size:14px;color:var(--ink);">${esc(wr.summary)}</p>` : ""}
+          <div class="weekly-grid">
+            ${wr.trends.map(t => `
+              <div class="weekly-card">
+                <h4>${esc(t.title)}</h4>
+                <p>${esc(t.synthesis)}</p>
+                ${t.counter_signal ? `<p style="margin-top:6px;color:var(--amber);">反例/风险：${esc(t.counter_signal)}</p>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // 3.5 Render Top 20 panoramic bullet briefing
+  const SEC_SHORT = { focus: "关注", tech: "技术", macro: "宏观", geopolitics: "局势", news: "本地" };
+
+  function findCardById(cardId) {
+    const secs = ISSUE.sections || {};
+    for (const sk of Object.keys(secs)) {
+      const arr = secs[sk] || [];
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i].id === cardId) return { secKey: sk, idx: i };
+      }
+    }
+    return null;
+  }
+
+  function renderTop20() {
+    // Only render legacy global top20 panel if per-section bullets are absent
+    if (ISSUE.section_bullets && Object.keys(ISSUE.section_bullets).length) {
+      top20Host.innerHTML = "";
+      return;
+    }
+    const all = ISSUE.top20_bullets || [];
+    if (!all.length) { top20Host.innerHTML = ""; return; }
+    const filtered = top20Filter === "all" ? all : all.filter(b => b.section === top20Filter);
+    const shown = top20Expanded ? filtered : filtered.slice(0, 10);
+    const filters = [
+      { k: "all", label: `全部 (${all.length})` },
+      { k: "tech", label: `技术 (${all.filter(b => b.section === "tech").length})` },
+      { k: "macro", label: `宏观 (${all.filter(b => b.section === "macro").length})` },
+      { k: "geopolitics", label: `局势 (${all.filter(b => b.section === "geopolitics").length})` },
+      { k: "news", label: `本地 (${all.filter(b => b.section === "news").length})` },
+    ];
+    const rowsHtml = shown.map((b, idx) => {
+      const rk = Number(b.rank || (idx + 1));
+      const sec = b.section || "tech";
+      const ev = b.evidence_grade || "B";
+      const hasCard = b.card_id && findCardById(b.card_id);
+      return `
+        <li class="bullet-row">
+          <span class="b-rank ${rk <= 10 ? "top10" : ""}">${String(rk).padStart(2, "0")}</span>
+          <span class="b-sec b-sec-${esc(sec)}">${esc(SEC_SHORT[sec] || sec)}</span>
+          <span class="b-text">${esc(b.text)}</span>
+          <span class="b-right">
+            <span class="ev-tag ev-${esc(ev)}" style="font-size:10px;padding:1px 5px;">${esc(ev)}</span>
+            ${hasCard ? `<button class="b-card-jump" data-jump="${esc(b.card_id)}">${esc(b.card_id)} →</button>` : ""}
+            ${b.url ? `<a class="b-ext" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" title="一手原文">↗</a>` : ""}
+          </span>
+        </li>
+      `;
+    }).join("");
+
+    top20Host.innerHTML = `
+      <div class="macro-brief">
+        <div class="macro-brief-head">
+          <div>
+            <span class="macro-brief-title">全局宏观快讯 · Top ${all.length}</span>
+            <span class="macro-brief-sub">一句话扫清全天核心增量 · 橙色标签直达下方深度卡片</span>
+          </div>
+          <div class="filter-pills">
+            ${filters.map(f => `<button class="fpill ${top20Filter === f.k ? "active" : ""}" data-t20f="${f.k}">${f.label}</button>`).join("")}
+          </div>
+        </div>
+        <ul class="bullet-list">${rowsHtml}</ul>
+        ${filtered.length > 10 ? `
+          <div class="macro-brief-foot">
+            <span>橙色序号为今日最核心 Top 10；其余 #11–#${all.length} 为广度速览（附一手链接）。</span>
+            <button class="pill-btn" id="btnToggleTop20">${top20Expanded ? "收起至 Top 10" : `展开全部 ${filtered.length} 条`}</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  top20Host.addEventListener("click", (e) => {
+    const fBtn = e.target.closest("[data-t20f]");
+    if (fBtn) {
+      top20Filter = fBtn.getAttribute("data-t20f");
+      renderTop20();
+      return;
+    }
+    const jBtn = e.target.closest("[data-jump]");
+    if (jBtn) {
+      const hit = findCardById(jBtn.getAttribute("data-jump"));
+      if (hit) openDrawer(hit.secKey, hit.idx);
+      return;
+    }
+    if (e.target && e.target.id === "btnToggleTop20") {
+      top20Expanded = !top20Expanded;
+      renderTop20();
+    }
+  });
+
+  // 4. Render 4 independent horizontal card rails
+  function renderMarketStrip() {
+    const snap = ISSUE.market_snapshot;
+    if (!snap || !snap.quotes || !snap.quotes.length) return "";
+    const chips = snap.quotes.map(q => {
+      const pct = String(q.change_pct || "");
+      const cls = pct.startsWith("+") ? "up" : (pct.startsWith("-") ? "down" : "");
+      return `
+        <div class="ticker-chip">
+          <span class="ticker-sym">${esc(q.symbol)}</span>
+          <span class="ticker-val">${esc(q.price)}</span>
+          <span class="ticker-chg ${cls}">${esc(pct || q.currency || "")}</span>
+          <span class="ticker-time">${esc(q.as_of || "")}</span>
+        </div>
+      `;
+    }).join("");
+    return `<div class="ticker-strip" aria-label="实时行情快照">${chips}</div>`;
+  }
+
+  const SECTION_META = [
+    { key: "focus", title: "我的关注", sub: "头版专栏 · 与通用技术栏分开 · 按定制 Impact × 声誉严选 5–10 篇" },
+    { key: "tech", title: "技术", sub: "按影响力排序 · 来源 × 技术栈双标签" },
+    { key: "macro", title: "宏观与市场", sub: "仅事实与风险提示，不荐股 · 标注采集时点" },
+    { key: "geopolitics", title: "国际局势", sub: "大国博弈 · 贸易与科技管制 · 亚太与能源地缘" },
+    { key: "news", title: "本地与音乐", sub: "新加坡本地政策与活动 · 音乐动态" },
+  ];
+
+  function renderFocusBanner() {
+    const fm = ISSUE.focus_meta || {};
+    const ft = PROFILE.focus_track || {};
+    const theme = fm.active_theme || ft.active_theme || "自进化物理 AI Harness（部署后持续进化）";
+    const rubric = fm.rubric_summary || "Harness 契合 35% · 机构/作者声誉 25% · 基线增量 25% · 证据硬度 15%";
+    const scope = fm.scope_summary || "覆盖：Frontier Labs · 独立研究 · 顶校实验室 · 顶会论文 · 大厂 Tech Report";
+    return `
+      <div class="focus-banner">
+        <div>
+          <span class="focus-banner-theme">🎯 追踪主线：${esc(theme)}</span>
+          <span style="color:var(--muted);margin-left:8px;">${esc(scope)}</span>
+        </div>
+        <span class="focus-banner-rubric">${esc(rubric)}</span>
+      </div>
+    `;
+  }
+
+  function renderSectionBullets(secKey, secTitle) {
+    const list = ((ISSUE.section_bullets || {})[secKey]) || [];
+    if (!list.length) return "";
+    const expanded = !!secBulletsExpanded[secKey];
+    const shown = expanded ? list : list.slice(0, 10);
+    const rows = shown.map((b, idx) => {
+      const rk = Number(b.rank || (idx + 1));
+      const ev = b.evidence_grade || "B";
+      const sc = b.impact_score != null ? Math.round(Number(b.impact_score)) : null;
+      const hasCard = b.card_id && findCardById(b.card_id);
+      return `
+        <li class="bullet-row">
+          <span class="b-rank ${rk <= 10 ? "top10" : ""}">${String(rk).padStart(2, "0")}</span>
+          <span class="b-text">${esc(b.text)}</span>
+          <span class="b-right">
+            ${sc != null ? `<span class="b-score ${rk <= 10 ? "top10" : ""}">${sc}</span>` : ""}
+            <span class="ev-tag ev-${esc(ev)}" style="font-size:10px;padding:1px 5px;">${esc(ev)}</span>
+            ${hasCard ? `<button class="b-card-jump" data-jump="${esc(b.card_id)}">${esc(b.card_id)} →</button>` : ""}
+            ${b.url ? `<a class="b-ext" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" title="一手原文">↗</a>` : ""}
+          </span>
+        </li>
+      `;
+    }).join("");
+    return `
+      <div class="sec-bullets">
+        <div class="sec-bullets-head">
+          <span><strong>${esc(secTitle)} · Top ${list.length} 快讯</strong>（按四维 Impact 分值降序 · 橙色标签直达下方深度卡片）</span>
+          ${list.length > 10 ? `<button class="pill-btn" data-toggle-sb="${esc(secKey)}" style="padding:3px 9px;font-size:11.5px;">${expanded ? "收起至 Top 10" : `展开全部 ${list.length} 条`}</button>` : ""}
+        </div>
+        <ul class="bullet-list">${rows}</ul>
+      </div>
+    `;
+  }
+
+  function renderPlainAnalysis(pa, isDrawer, secKey) {
+    if (!pa) return "";
+    let bodyHtml = "";
+    const isGeo = secKey === "geopolitics";
+    const summaryLabel = isGeo ? "💡 白话拆解与地缘传导" : "💡 白话拆解与宏观传导";
+    const cueLabel = isGeo ? "外溢与底线提醒：" : "看天气穿衣服：";
+    if (typeof pa === "string") {
+      bodyHtml = `<div class="mu-row">${esc(pa)}</div>`;
+    } else {
+      const parts = [];
+      if (pa.headline) parts.push(`<div class="mu-row"><b>人话翻译：</b>${esc(pa.headline)}</div>`);
+      if (pa.chain) parts.push(`<div class="mu-chain">${esc(pa.chain)}</div>`);
+      if (pa.comment) parts.push(`<div class="mu-row"><b>直白拆解：</b>${esc(pa.comment)}</div>`);
+      if (pa.weather_cue) parts.push(`<div class="mu-row"><b>${cueLabel}</b>${esc(pa.weather_cue)}</div>`);
+      bodyHtml = parts.join("");
+    }
+    if (!bodyHtml) return "";
+    return `
+      <details class="macro-unfold ${isGeo ? "geo-unfold" : ""} ${isDrawer ? "drawer-unfold" : ""}">
+        <summary>${summaryLabel}</summary>
+        <div class="macro-unfold-body">${bodyHtml}</div>
+      </details>
+    `;
+  }
+
+  function renderSections() {
+    const secs = ISSUE.sections || {};
+    const visibleMeta = SECTION_META.filter(sm => sm.key !== "focus" || ((secs.focus && secs.focus.length) || ISSUE.focus_meta));
+    sectionsHost.innerHTML = visibleMeta.map(sm => {
+      const items = secs[sm.key] || [];
+      const focusBannerHtml = sm.key === "focus" ? renderFocusBanner() : "";
+      const tickerHtml = sm.key === "macro" ? renderMarketStrip() : "";
+      const bulletsHtml = renderSectionBullets(sm.key, sm.title);
+      const cardsHtml = items.length ? items.map((it, i) => {
+        const dual = (sm.key === "tech" || sm.key === "focus")
+          ? `${it.source_tag || ""} × ${it.stack_tag || ""}`
+          : (it.category || sm.title);
+        const ev = it.evidence_grade || "B";
+        const scTxt = it.impact_score != null ? ` · ${Math.round(Number(it.impact_score))}` : "";
+        const bm = isBookmarked(it);
+        const rx = getReaction(it);
+        const hlCount = getItemHighlights(it).length;
+        return `
+          <article class="brief-card ${sm.key === "focus" ? "card-focus" : ""} ${rx === "dislike" ? "disliked" : ""}" data-sec="${sm.key}" data-idx="${i}">
+            <div>
+              <div class="card-top">
+                <div class="card-badges">
+                  <span class="id-tag">${esc(it.id)}</span>
+                  <span class="impact-tag">影响 ${esc(it.impact_level || "A")}${esc(scTxt)}</span>
+                  <span class="ev-tag ev-${esc(ev)}">证据 ${esc(ev)}</span>
+                  ${it.backfill_note ? `<span class="backfill-tag">${esc(it.backfill_note)}</span>` : ""}
+                </div>
+                <button class="icon-btn ${bm ? "active" : ""}" data-act="bm" data-sec="${sm.key}" data-idx="${i}" title="收藏">${bm ? "★" : "☆"}</button>
+              </div>
+              <div class="dual-tag">${esc(dual)}${it.reputation_badge ? `<span class="rep-badge">${esc(it.reputation_badge)}</span>` : ""}</div>
+              <h3 class="card-title">${esc(it.title)}</h3>
+              <p class="card-oneliner">${esc(it.one_liner)}</p>
+              <p class="card-why">${esc(it.why_it_matters)}</p>
+              ${renderPlainAnalysis(it.plain_analysis, false, sm.key)}
+            </div>
+            <div class="card-foot">
+              <div class="card-mini-actions">
+                <button class="icon-btn ${rx === "like" ? "active" : ""}" data-act="like" data-sec="${sm.key}" data-idx="${i}" title="感兴趣">👍</button>
+                <button class="icon-btn ${rx === "dislike" ? "active-down" : ""}" data-act="dislike" data-sec="${sm.key}" data-idx="${i}" title="不感兴趣">👎</button>
+                ${hlCount ? `<span style="font-family:var(--mono);font-size:11px;color:var(--accent-deep);">✎ ${hlCount}</span>` : ""}
+              </div>
+              <span>${it.data_as_of ? esc(it.data_as_of) : "展开详情 →"}</span>
+            </div>
+          </article>
+        `;
+      }).join("") : `<div class="detail-block" style="width:100%;color:var(--muted);">今日该板块无达到门槛的高信噪比条目（按宁缺毋滥原则留空）。</div>`;
+
+      return `
+        <section class="section-block ${sm.key === "focus" ? "sec-focus" : ""}">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <h2 class="section-title">${sm.title}</h2>
+              <span class="section-sub">${sm.sub}</span>
+            </div>
+            <div class="rail-nav">
+              <button class="nav-arrow" data-scroll="${sm.key}" data-dir="-1" aria-label="向左滚动">‹</button>
+              <button class="nav-arrow" data-scroll="${sm.key}" data-dir="1" aria-label="向右滚动">›</button>
+            </div>
+          </div>
+          ${focusBannerHtml}
+          ${tickerHtml}
+          ${bulletsHtml}
+          <div class="card-rail" id="rail_${sm.key}">${cardsHtml}</div>
+        </section>
+      `;
+    }).join("");
+  }
+
+  // 5. Detail Drawer
+  function buildForwardText(it) {
+    const url = (it.sources && it.sources[0]) ? it.sources[0].url : "";
+    const tag = it.source_tag ? `${it.source_tag} × ${it.stack_tag}` : (it.category || "");
+    return [
+      `展开 ${it.id} [${ISSUE.date}] ${it.title}`,
+      tag ? `标签：${tag} | 证据：${it.evidence_grade}` : `证据：${it.evidence_grade}`,
+      `结论：${it.one_liner}`,
+      url ? `一手链接：${url}` : "",
+      `请基于该条原始证据展开分析：`
+    ].filter(Boolean).join("\n");
+  }
+
+  function openDrawer(secKey, idx) {
+    const it = ((ISSUE.sections || {})[secKey] || [])[idx];
+    if (!it) return;
+    activeItem = { secKey, idx, item: it };
+    const dual = (secKey === "tech" || secKey === "focus") ? `${it.source_tag || ""} × ${it.stack_tag || ""}` : (it.category || secKey);
+    const bm = isBookmarked(it);
+    const rx = getReaction(it);
+    const hls = getItemHighlights(it);
+
+    drawerKicker.textContent = `${ISSUE.date} · ${it.id} · ${dual}`;
+    const nums = (it.key_numbers || []).map(n => `<span class="metric-chip"><b>${esc(n.label)}</b>${esc(n.value)}</span>`).join("");
+
+    let checklistHtml = "";
+    if (it.stack_checklist && Object.keys(it.stack_checklist).length) {
+      const rows = Object.entries(it.stack_checklist).map(([k, v]) => {
+        const vs = String(v || "未披露");
+        const isMiss = vs.indexOf("未披露") === 0 || vs.toLowerCase() === "n/a" || vs === "-";
+        return `<tr><th>${esc(k)}</th><td>${isMiss ? `<span class="undisclosed">${esc(vs)}</span>` : esc(vs)}</td></tr>`;
+      }).join("");
+      checklistHtml = `
+        <div class="detail-block">
+          <div class="detail-label">${esc(it.stack_tag || "")} 固定核查表</div>
+          <table class="check-table">${rows}</table>
+        </div>
+      `;
+    }
+
+    const srcHtml = (it.sources || []).map(s => `
+      <li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(s.label || s.url)}</a></li>
+    `).join("");
+
+    const hlHtml = hls.map(h => `
+      <div class="hl-item">
+        <div class="hl-q">“${esc(h.quote)}”</div>
+        ${h.note ? `<div class="hl-n">笔记：${esc(h.note)}</div>` : ""}
+      </div>
+    `).join("");
+
+    const ib = it.impact_breakdown || {};
+    const isFocusRubric = ib.harness_fit != null || ib.reputation != null;
+    const impactBarHtml = (it.impact_score != null || Object.keys(ib).length) ? `
+      <div class="impact-bar">
+        ${it.impact_score != null ? `<span class="impact-dim" style="background:${secKey === "focus" ? "var(--focus-soft)" : "var(--accent-soft)"};color:${secKey === "focus" ? "var(--focus-deep)" : "var(--accent-deep)"};border-color:${secKey === "focus" ? "#D7C2EF" : "#EBC6B7"};"><b>Impact ${Math.round(Number(it.impact_score))}/100</b></span>` : ""}
+        ${isFocusRubric ? `
+          ${ib.harness_fit != null ? `<span class="impact-dim">Harness 契合 ${esc(ib.harness_fit)} (35%)</span>` : ""}
+          ${ib.reputation != null ? `<span class="impact-dim">机构声誉 ${esc(ib.reputation)} (25%)</span>` : ""}
+          ${ib.delta != null ? `<span class="impact-dim">基线增量 ${esc(ib.delta)} (25%)</span>` : ""}
+          ${ib.rigor != null ? `<span class="impact-dim">证据硬度 ${esc(ib.rigor)} (15%)</span>` : ""}
+        ` : `
+          ${ib.scope != null ? `<span class="impact-dim">结构外溢 ${esc(ib.scope)} (35%)</span>` : ""}
+          ${ib.delta != null ? `<span class="impact-dim">基线增量 ${esc(ib.delta)} (25%)</span>` : ""}
+          ${ib.rigor != null ? `<span class="impact-dim">证据硬度 ${esc(ib.rigor)} (20%)</span>` : ""}
+          ${ib.fit != null ? `<span class="impact-dim">读者相关 ${esc(ib.fit)} (20%)</span>` : ""}
+        `}
+      </div>
+    ` : "";
+
+    drawerBody.innerHTML = `
+      <div class="card-badges" style="margin-bottom:6px;">
+        <span class="id-tag">${esc(it.id)}</span>
+        <span class="impact-tag">影响 ${esc(it.impact_level || "A")}${it.impact_score != null ? " · " + Math.round(Number(it.impact_score)) : ""}</span>
+        <span class="ev-tag ev-${esc(it.evidence_grade || "B")}">证据 ${esc(it.evidence_grade || "B")}</span>
+        ${it.published_at ? `<span class="id-tag">发布 ${esc(it.published_at)}</span>` : ""}
+        ${it.data_as_of ? `<span class="id-tag">数据时点 ${esc(it.data_as_of)}</span>` : ""}
+        ${it.backfill_note ? `<span class="backfill-tag">${esc(it.backfill_note)}</span>` : ""}
+      </div>
+      ${impactBarHtml}
+      <h2 class="drawer-title">${esc(it.title)}</h2>
+      <div class="drawer-actions">
+        <button class="pill-btn primary" id="dBtnForward">转发给 Agent 讨论</button>
+        <button class="pill-btn ${bm ? "ok" : ""}" id="dBtnBm">${bm ? "★ 已收藏" : "☆ 收藏"}</button>
+        <button class="pill-btn ${rx === "like" ? "ok" : ""}" id="dBtnLike">👍 感兴趣</button>
+        <button class="pill-btn ${rx === "dislike" ? "warn" : ""}" id="dBtnDislike">👎 不感兴趣</button>
+        <button class="pill-btn" id="dBtnAddNote">✎ 划线/加笔记</button>
+      </div>
+
+      <div class="note-composer" id="noteComposer">
+        <div class="note-quote-preview" id="noteQuotePreview"></div>
+        <textarea id="noteInput" rows="2" placeholder="输入你的思考、追问或判断（可选）…"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="pill-btn primary" id="btnSaveNote">保存标注</button>
+          <button class="pill-btn" id="btnCancelNote">取消</button>
+        </div>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">一句话结论 & 为什么重要</div>
+        <p class="detail-text" style="font-weight:600;margin-bottom:8px;">${esc(it.one_liner)}</p>
+        <p class="detail-text" style="color:var(--muted);">${esc(it.why_it_matters)}</p>
+      </div>
+
+      ${renderPlainAnalysis(it.plain_analysis, true, secKey)}
+
+      <div class="detail-block">
+        <div class="detail-label">发生了什么 · 关键事实与数字</div>
+        <p class="detail-text">${esc(it.what_happened)}</p>
+        ${nums ? `<div class="metrics-row">${nums}</div>` : ""}
+      </div>
+
+      ${checklistHtml}
+
+      <div class="detail-block">
+        <div class="detail-label">与此前基线 / 上一代对照</div>
+        <p class="detail-text">${esc(it.baseline_comparison)}</p>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">证据等级依据（${esc(it.evidence_grade)} 级）</div>
+        <p class="detail-text">${esc(it.evidence_rationale)}</p>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">主要局限与风险</div>
+        <p class="detail-text">${esc(it.limitations)}</p>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">一手来源链接</div>
+        <ul class="source-list">${srcHtml}</ul>
+      </div>
+
+      <div class="detail-block" id="drawerHlBlock">
+        <div class="detail-label">本条划线与笔记（选中上方任意文字可直接划线）</div>
+        ${hlHtml || `<p style="margin:0;font-size:13px;color:var(--subtle);">暂无标注。选中详情中任意句子或点上方「划线/加笔记」即可记录。</p>`}
+      </div>
+    `;
+
+    drawerOverlay.classList.add("open");
+    drawerPanel.scrollTop = 0;
+
+    document.getElementById("dBtnForward").onclick = () => copyText(buildForwardText(it), "已复制讨论引用，直接粘贴到对话即可追问");
+    document.getElementById("dBtnBm").onclick = () => { toggleBookmark(secKey, idx); openDrawer(secKey, idx); };
+    document.getElementById("dBtnLike").onclick = () => { toggleReaction(secKey, idx, "like"); openDrawer(secKey, idx); };
+    document.getElementById("dBtnDislike").onclick = () => { toggleReaction(secKey, idx, "dislike"); openDrawer(secKey, idx); };
+    document.getElementById("dBtnAddNote").onclick = () => openNoteComposer(it.one_liner);
+    document.getElementById("btnCancelNote").onclick = () => document.getElementById("noteComposer").classList.remove("open");
+    document.getElementById("btnSaveNote").onclick = saveCurrentNote;
+  }
+
+  function openNoteComposer(quote) {
+    pendingQuote = (quote || "").trim();
+    const box = document.getElementById("noteComposer");
+    const prev = document.getElementById("noteQuotePreview");
+    const inp = document.getElementById("noteInput");
+    if (!box) return;
+    prev.textContent = pendingQuote ? "“" + pendingQuote + "”" : "（整条笔记）";
+    inp.value = "";
+    box.classList.add("open");
+    inp.focus();
+  }
+
+  function saveCurrentNote() {
+    if (!activeItem) return;
+    const inp = document.getElementById("noteInput");
+    const note = (inp ? inp.value : "").trim();
+    const quote = pendingQuote || activeItem.item.one_liner;
+    sessionState.highlights.push({
+      issue_date: ISSUE.date,
+      item_id: activeItem.item.id,
+      title: activeItem.item.title,
+      quote: quote.slice(0, 260),
+      note: note
+    });
+    persistSession();
+    renderSections();
+    openDrawer(activeItem.secKey, activeItem.idx);
+    showToast("已保存划线与笔记（点击右上角「同步反馈」持久化到本地）");
+  }
+
+  function toggleBookmark(secKey, idx) {
+    const it = ((ISSUE.sections || {})[secKey] || [])[idx];
+    if (!it) return;
+    const i = sessionState.bookmarks.findIndex(b => b.issue_date === ISSUE.date && b.item_id === it.id);
+    if (i >= 0) {
+      sessionState.bookmarks.splice(i, 1);
+      showToast("已取消本次收藏");
+    } else {
+      sessionState.bookmarks.push({
+        issue_date: ISSUE.date,
+        item_id: it.id,
+        title: it.title,
+        url: (it.sources && it.sources[0]) ? it.sources[0].url : ""
+      });
+      showToast("已收藏 " + it.id);
+    }
+    persistSession();
+    renderSections();
+  }
+
+  function toggleReaction(secKey, idx, val) {
+    const it = ((ISSUE.sections || {})[secKey] || [])[idx];
+    if (!it) return;
+    const k = itemKey(it);
+    if (sessionState.reactions[k] === val) {
+      delete sessionState.reactions[k];
+    } else {
+      sessionState.reactions[k] = val;
+    }
+    persistSession();
+    renderSections();
+  }
+
+  // 6. Modals (Audit / Archive+Weekly / Profile / Sync)
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    modalOverlay.classList.add("open");
+  }
+
+  function openAuditModal() {
+    const ca = ISSUE.coverage_audit || {};
+    const labs = (ca.frontier_labs_checked || []).map(l => `
+      <tr><th>${esc(l.lab)}</th><td>${esc(l.status)} — ${esc(l.note || "")}</td></tr>
+    `).join("");
+    const tiers = Object.entries(ca.source_tiers_checked || {}).map(([k, v]) => `
+      <tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>
+    `).join("");
+    const checks = (AUDIT.checks || []).map(c => `
+      <tr><th>${esc(c.name)}</th><td>${c.ok ? "✓" : "✗"} ${esc(c.detail)}</td></tr>
+    `).join("");
+    openModal("今日自检与来源覆盖核查清单", `
+      <div class="detail-block">
+        <div class="detail-label">自动化门禁检验（${esc(AUDIT.checked_at_sgt || "")}）</div>
+        <table class="check-table">${checks}</table>
+        ${(AUDIT.errors || []).length ? `<p style="color:var(--red);margin-top:8px;">错误：${esc(AUDIT.errors.join("；"))}</p>` : ""}
+        ${(AUDIT.warnings || []).length ? `<p style="color:var(--amber);margin-top:8px;">提示：${esc(AUDIT.warnings.join("；"))}</p>` : ""}
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">三类来源维度核查结论</div>
+        <table class="check-table">${tiers}</table>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">Frontier Labs 48h 逐项核查</div>
+        <table class="check-table">${labs}</table>
+      </div>
+    `);
+  }
+
+  function openArchiveModal(tab) {
+    const activeTab = tab || "issues";
+    const arch = DATA.archive || [];
+    const weeks = DATA.weekly_reviews || [];
+    const allHl = (PERSISTED_ANN.highlights || []).concat(sessionState.highlights);
+    const allBm = (PERSISTED_ANN.bookmarks || []).concat(sessionState.bookmarks);
+
+    let body = "";
+    if (activeTab === "issues") {
+      body = arch.length ? arch.map(a => `
+        <div class="archive-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px;flex-wrap:wrap;">
+            <strong>${DATA.is_public ? `<a href="./${esc(a.date)}.html">${esc(a.date)}</a>` : esc(a.date)} ${a.is_current ? "(本期)" : ""} ${a.is_monday ? "· 周一特刊" : ""}</strong>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted);">${a.counts.focus ? `关注 ${a.counts.focus} · ` : ""}技术 ${a.counts.tech || 0} · 宏观 ${a.counts.macro || 0} · 局势 ${a.counts.geopolitics || 0} · 本地 ${a.counts.news || 0}</span>
+          </div>
+          <p style="margin:0 0 6px;font-size:13.5px;color:var(--ink);">${esc(a.overview)}</p>
+          <p style="margin:0;font-size:12.5px;color:var(--muted);">Top 技术：${esc(a.top_tech || "-")}</p>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">暂无往期归档。</p>`;
+    } else if (activeTab === "weekly") {
+      body = weeks.length ? weeks.map(w => `
+        <div class="archive-row">
+          <strong>${esc(w.week_label || w.date)}</strong>
+          <p style="margin:6px 0;font-size:13.5px;">${esc(w.summary || "")}</p>
+          ${(w.trends || []).map(t => `<p style="margin:4px 0;font-size:13px;color:var(--muted);">• <b>${esc(t.title)}</b>：${esc(t.synthesis)}</p>`).join("")}
+        </div>
+      `).join("") : `<p style="color:var(--muted);">每周一自动汇总过去 7 天条目生成「周度趋势复盘」，永久保留在此。</p>`;
+    } else {
+      body = `
+        <div class="detail-label">已保存收藏（${allBm.length}）</div>
+        ${allBm.length ? allBm.map(b => `<div class="archive-row"><b>[${esc(b.issue_date)} ${esc(b.item_id)}]</b> ${esc(b.title)} ${b.url ? `<a href="${esc(b.url)}" target="_blank">↗</a>` : ""}</div>`).join("") : `<p style="color:var(--subtle);font-size:13px;">暂无收藏。</p>`}
+        <div class="detail-label" style="margin-top:14px;">已保存划线与笔记（${allHl.length}）</div>
+        ${allHl.length ? allHl.map(h => `<div class="hl-item"><div style="font-family:var(--mono);font-size:11px;color:var(--muted);">${esc(h.issue_date)} · ${esc(h.item_id)} · ${esc(h.title)}</div><div class="hl-q">“${esc(h.quote)}”</div>${h.note ? `<div class="hl-n">笔记：${esc(h.note)}</div>` : ""}</div>`).join("") : `<p style="color:var(--subtle);font-size:13px;">暂无划线。</p>`}
+      `;
+    }
+
+    openModal("往期归档 · 周报合集 · 个人标注", `
+      <div class="tab-bar">
+        <button class="tab-btn ${activeTab === "issues" ? "active" : ""}" data-atab="issues">日报归档 (${arch.length})</button>
+        <button class="tab-btn ${activeTab === "weekly" ? "active" : ""}" data-atab="weekly">周报合集 (${weeks.length})</button>
+        <button class="tab-btn ${activeTab === "ann" ? "active" : ""}" data-atab="ann">收藏与划线 (${allBm.length + allHl.length})</button>
+      </div>
+      ${body}
+    `);
+    modalBody.querySelectorAll("[data-atab]").forEach(b => {
+      b.onclick = () => openArchiveModal(b.getAttribute("data-atab"));
+    });
+  }
+
+  function openProfileModal() {
+    const boosts = (PROFILE.boost_keywords || []).map(x => `<span class="prof-chip">+ ${esc(x.keyword)} <small style="color:var(--subtle);">(${esc(x.source || "")})</small></span>`).join("");
+    const newBoosts = sessionState.add_boost.map(k => `<span class="prof-chip" style="border-color:var(--accent);">+ ${esc(k)} (待同步)</span>`).join("");
+    const mutes = (PROFILE.muted_keywords || []).map(x => `<span class="prof-chip">− ${esc(x.keyword)}</span>`).join("");
+    const newMutes = sessionState.add_mute.map(k => `<span class="prof-chip" style="border-color:var(--red);">− ${esc(k)} (待同步)</span>`).join("");
+
+    const ft = PROFILE.focus_track || {};
+    const ftHtml = ft.active_theme ? `
+      <div class="detail-block" style="border-color:#D7C2EF;background:#FAF7FD;">
+        <div class="detail-label" style="color:var(--focus-deep);">头版「我的关注」主线与定制 Impact 标准</div>
+        <p style="margin:0 0 6px;font-weight:700;font-size:14px;">${esc(ft.active_theme)}</p>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">${esc(ft.description || "")}</p>
+        ${(ft.impact_rubric && ft.impact_rubric.criteria) ? ft.impact_rubric.criteria.map(c => `<p style="margin:3px 0;font-size:12.5px;color:var(--ink);">• ${esc(c)}</p>`).join("") : ""}
+        <p style="margin:8px 0 0;font-size:12px;color:var(--focus-deep);">随时在对话中告诉我调整「我的关注」方向或 Impact 权重，即可自动同步生效。</p>
+      </div>
+    ` : "";
+
+    openModal("透明兴趣画像（可查看 / 修正 / 删除）", `
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">上次更新：${esc(PROFILE.updated_at || "-")}。不做隐蔽推断，所有权重变更均来自你的显式指令或反馈同步。</p>
+      ${ftHtml}
+      <div class="detail-block">
+        <div class="detail-label">加权关注关键词</div>
+        <div class="tag-cloud">${boosts}${newBoosts || ""}</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="inpAddBoost" placeholder="新增关注词（如 RLVR、World Model）">
+          <button class="pill-btn primary" id="btnAddBoost">添加</button>
+        </div>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">降权 / 屏蔽关键词</div>
+        <div class="tag-cloud">${mutes || `<span style="color:var(--subtle);font-size:12.5px;">暂无</span>`}${newMutes}</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="inpAddMute" placeholder="新增屏蔽词">
+          <button class="pill-btn" id="btnAddMute">屏蔽</button>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);">提示：增删后点击右上角「同步反馈」复制同步指令发给 Agent 即可永久生效；也可直接在对话中说「删除兴趣词 XXX」。</p>
+    `);
+    document.getElementById("btnAddBoost").onclick = () => {
+      const v = document.getElementById("inpAddBoost").value.trim();
+      if (v && !sessionState.add_boost.includes(v)) {
+        sessionState.add_boost.push(v); persistSession(); openProfileModal(); showToast("已加入待同步列表");
+      }
+    };
+    document.getElementById("btnAddMute").onclick = () => {
+      const v = document.getElementById("inpAddMute").value.trim();
+      if (v && !sessionState.add_mute.includes(v)) {
+        sessionState.add_mute.push(v); persistSession(); openProfileModal(); showToast("已加入待同步列表");
+      }
+    };
+  }
+
+  function openSyncModal() {
+    const payload = {
+      issue_date: ISSUE.date,
+      highlights: sessionState.highlights,
+      bookmarks: sessionState.bookmarks,
+      reactions: sessionState.reactions,
+      add_boost: sessionState.add_boost,
+      add_mute: sessionState.add_mute
+    };
+    const cmdText = "同步日报反馈：\n```json\n" + JSON.stringify(payload, null, 2) + "\n```";
+    openModal("同步本次阅读反馈到兴趣画像与归档", `
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">因沙盒预览不直写本地磁盘，点击下方一键复制并粘贴发给当前 Multi-Gravity 对话，Agent 会立即写入 <code>annotations.json</code> 与 <code>profile.json</code>。</p>
+      <div class="code-pre" id="syncPayloadPre">${esc(cmdText)}</div>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="pill-btn primary" id="btnCopySync">一键复制同步指令</button>
+        <button class="pill-btn" id="btnClearSync">清空本次暂存</button>
+      </div>
+    `);
+    document.getElementById("btnCopySync").onclick = () => copyText(cmdText, "已复制反馈同步指令，粘贴发给 Agent 即可落盘");
+    document.getElementById("btnClearSync").onclick = () => {
+      sessionState.highlights = []; sessionState.bookmarks = [];
+      sessionState.reactions = {}; sessionState.add_boost = []; sessionState.add_mute = [];
+      persistSession(); renderSections(); openSyncModal(); showToast("已清空暂存");
+    };
+  }
+
+  // 7. Event Delegation
+  heroSection.addEventListener("click", (e) => {
+    const modeBtn = e.target.closest("[data-hero-mode]");
+    if (modeBtn) {
+      heroMode = modeBtn.getAttribute("data-hero-mode") || "visual";
+      renderTop();
+      return;
+    }
+    const hv = e.target.closest("[data-hv-jump]");
+    if (hv) {
+      const cid = hv.getAttribute("data-hv-jump");
+      const hit = findCardById(cid);
+      if (hit) openDrawer(hit.secKey, hit.idx);
+    }
+  });
+
+  sectionsHost.addEventListener("click", (e) => {
+    const tog = e.target.closest("[data-toggle-sb]");
+    if (tog) {
+      const sk = tog.getAttribute("data-toggle-sb");
+      secBulletsExpanded[sk] = !secBulletsExpanded[sk];
+      renderSections();
+      return;
+    }
+    const jmp = e.target.closest("[data-jump]");
+    if (jmp) {
+      const hit = findCardById(jmp.getAttribute("data-jump"));
+      if (hit) openDrawer(hit.secKey, hit.idx);
+      return;
+    }
+    const nav = e.target.closest("[data-scroll]");
+    if (nav) {
+      const rail = document.getElementById("rail_" + nav.getAttribute("data-scroll"));
+      const dir = Number(nav.getAttribute("data-dir") || 1);
+      if (rail) rail.scrollBy({ left: dir * 340, behavior: "smooth" });
+      return;
+    }
+    const actBtn = e.target.closest("[data-act]");
+    if (actBtn) {
+      e.stopPropagation();
+      const act = actBtn.getAttribute("data-act");
+      const sec = actBtn.getAttribute("data-sec");
+      const idx = Number(actBtn.getAttribute("data-idx"));
+      if (act === "bm") toggleBookmark(sec, idx);
+      else if (act === "like") toggleReaction(sec, idx, "like");
+      else if (act === "dislike") toggleReaction(sec, idx, "dislike");
+      return;
+    }
+    if (e.target.closest(".macro-unfold")) {
+      return;
+    }
+    const card = e.target.closest(".brief-card");
+    if (card) {
+      openDrawer(card.getAttribute("data-sec"), Number(card.getAttribute("data-idx")));
+    }
+  });
+
+  // Selection-based highlighting inside Drawer
+  function handleSelection() {
+    if (!drawerOverlay.classList.contains("open")) { selToolbar.classList.remove("show"); return; }
+    const sel = window.getSelection();
+    const txt = sel ? sel.toString().trim() : "";
+    if (txt.length >= 4 && drawerPanel.contains(sel.anchorNode)) {
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      selToolbar.style.top = Math.max(12, rect.top - 42) + "px";
+      selToolbar.style.left = Math.min(window.innerWidth - 170, Math.max(12, rect.left)) + "px";
+      selToolbar.classList.add("show");
+    } else {
+      selToolbar.classList.remove("show");
+    }
+  }
+  document.addEventListener("mouseup", handleSelection);
+  document.addEventListener("touchend", () => setTimeout(handleSelection, 80));
+  btnCaptureSel.addEventListener("click", () => {
+    const sel = window.getSelection();
+    const txt = sel ? sel.toString().trim() : "";
+    selToolbar.classList.remove("show");
+    if (txt) openNoteComposer(txt);
+  });
+
+  btnAudit.onclick = openAuditModal;
+  btnArchive.onclick = () => openArchiveModal("issues");
+  btnProfile.onclick = openProfileModal;
+  btnSync.onclick = openSyncModal;
+  btnCloseDrawer.onclick = () => { drawerOverlay.classList.remove("open"); selToolbar.classList.remove("show"); };
+  drawerOverlay.addEventListener("click", (e) => { if (e.target === drawerOverlay) btnCloseDrawer.onclick(); });
+  btnCloseModal.onclick = () => modalOverlay.classList.remove("open");
+  modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { btnCloseDrawer.onclick(); btnCloseModal.onclick(); }
+  });
+
+  // Initial render
+  renderTop();
+  renderTop20();
+  renderSections();
+})();
+</script>
+</body>
+</html>
