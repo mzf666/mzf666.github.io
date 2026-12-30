@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自进化物理 AI Harness 深度调研 Survey（2026-12-30）</title>
+<style>
+:root{--bg:#FAF9F5;--sidebar:#F3F0E8;--card:#FFFFFF;--ink:#1A1915;--muted:#625F56;--border:#E4DFD3;--accent:#D97757;--accent-dark:#B95B3C;--accent-soft:#FBF0EC;--green:#266A4E;--green-soft:#EAF4EF;--blue:#2A5C87;--blue-soft:#EBF2F8;--amber:#9A6316;--amber-soft:#FBF4E6;--purple:#6B4684;--purple-soft:#F3EEF7;--teal:#1F6F78;--teal-soft:#E8F4F5;--shadow:0 2px 10px rgba(26,25,21,0.05);--serif:Georgia,"Songti SC","Noto Serif CJK SC","STSong",serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace;}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+a{color:var(--blue);text-decoration:none;border-bottom:1px dotted rgba(42,92,135,0.45);}
+a:hover{color:var(--accent-dark);border-bottom-color:var(--accent-dark);}
+code,.mono{font-family:var(--mono);}
+code{background:#F1EDE4;color:#3A352D;padding:1px 5px;border-radius:4px;font-size:0.88em;}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);letter-spacing:-0.01em;line-height:1.32;}
+h1{font-size:1.88rem;margin:0 0 10px;}
+h2{font-size:1.42rem;margin:26px 0 11px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+h3{font-size:1.12rem;margin:18px 0 8px;}
+h4{font-size:0.98rem;margin:12px 0 5px;color:var(--accent-dark);}
+p{margin:7px 0 11px;}
+ul,ol{margin:6px 0 11px;padding-left:22px;}
+li{margin-bottom:4px;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:274px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);position:fixed;top:0;bottom:0;left:0;z-index:40;display:flex;flex-direction:column;overflow:hidden;transition:transform 0.2s ease;}
+.sb-head{padding:16px 15px 11px;border-bottom:1px solid var(--border);}
+.sb-kicker{font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent-dark);margin-bottom:3px;}
+.sb-title{font-family:var(--serif);font-size:1.02rem;font-weight:700;line-height:1.35;}
+.sb-meta{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.sb-search{padding:9px 13px;border-bottom:1px solid var(--border);position:relative;}
+.sb-search input{width:100%;padding:7px 9px;font-size:12.5px;border-radius:6px;border:1px solid #D8D1C2;background:var(--card);color:var(--ink);outline:none;}
+.sb-search input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(217,119,87,0.16);}
+.search-results{position:absolute;left:13px;right:13px;top:44px;z-index:60;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 26px rgba(26,25,21,0.14);max-height:310px;overflow-y:auto;display:none;}
+.search-results.open{display:block;}
+.sr-item{padding:7px 10px;border-bottom:1px solid #F0ECE2;cursor:pointer;font-size:12.5px;}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover{background:var(--accent-soft);}
+.sr-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;background:#EFEAE0;color:var(--muted);margin-right:5px;}
+.sb-nav{flex:1;overflow-y:auto;padding:7px 9px 16px;}
+.nav-group{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;padding:9px 8px 3px;}
+.nav-btn{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border:none;background:transparent;color:var(--ink);padding:6px 9px;border-radius:6px;cursor:pointer;font-size:12.8px;line-height:1.35;margin-bottom:2px;transition:background 0.14s;}
+.nav-btn:hover{background:rgba(217,119,87,0.1);}
+.nav-btn.active{background:var(--card);color:var(--accent-dark);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.nav-pill{font-size:10px;font-family:var(--mono);color:var(--muted);background:#E8E3D8;padding:1px 6px;border-radius:10px;flex-shrink:0;margin-left:5px;}
+.nav-btn.active .nav-pill{background:var(--accent-soft);color:var(--accent-dark);}
+.sb-foot{padding:9px 13px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;}
+.main{margin-left:274px;flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(250,249,245,0.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:9px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0;}
+.menu-btn{display:none;border:1px solid var(--border);background:var(--card);color:var(--ink);border-radius:6px;padding:5px 9px;font-size:13px;cursor:pointer;}
+.crumb{font-size:12.8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-actions{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.btn{border:1px solid var(--border);background:var(--card);color:var(--ink);padding:5px 10px;border-radius:6px;font-size:12.2px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all 0.14s;}
+.btn:hover{border-color:var(--accent);color:var(--accent-dark);}
+.btn.active,.btn-accent{background:var(--accent);border-color:var(--accent);color:#FFF;}
+.btn-accent:hover{background:var(--accent-dark);color:#FFF;}
+.content{max-width:960px;width:100%;margin:0 auto;padding:22px 26px 60px;}
+.section{display:none;}
+.section.active{display:block;animation:fadeIn 0.16s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.hero-meta{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 16px;}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.2px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid transparent;}
+.b-terra{background:var(--accent-soft);color:var(--accent-dark);border-color:#EFCFC4;}
+.b-green{background:var(--green-soft);color:var(--green);border-color:#C7E2D5;}
+.b-blue{background:var(--blue-soft);color:var(--blue);border-color:#C6DAEC;}
+.b-amber{background:var(--amber-soft);color:var(--amber);border-color:#EAD8B5;}
+.b-purple{background:var(--purple-soft);color:var(--purple);border-color:#DACBE6;}
+.b-teal{background:var(--teal-soft);color:var(--teal);border-color:#C0DFE2;}
+.b-gray{background:#EFECE4;color:var(--muted);border-color:#DDD6C8;}
+.glance{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;padding:13px 16px;margin:13px 0 20px;box-shadow:var(--shadow);}
+.glance-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11.8px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent-dark);gap:8px;flex-wrap:wrap;}
+.glance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:8px;}
+.g-box{background:#FAF8F2;border:1px solid #EAE4D7;border-radius:6px;padding:8px 10px;font-size:12.8px;}
+.g-box strong{display:block;font-size:10.8px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;}
+.card,.paper-card,.stmt-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:15px 0;box-shadow:var(--shadow);}
+.stmt-card{border-left:4px solid var(--accent);}
+.card-head,.paper-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:9px;margin-bottom:11px;border-bottom:1px solid #EFECE4;}
+.card-title,.paper-name{font-family:var(--serif);font-size:1.12rem;font-weight:700;margin:0;}
+.card-sub,.paper-meta{font-size:12.2px;color:var(--muted);margin-top:2px;}
+.stmt-claim{background:#FAF8F3;border:1px solid #EAE4D8;border-radius:8px;padding:11px 14px;margin:8px 0 10px;font-size:14.2px;line-height:1.68;color:var(--ink);}
+.math-block{background:#F6F3EB;border:1px solid #E3DCCD;border-radius:8px;padding:11px 14px;margin:10px 0;font-family:var(--serif);font-size:14.5px;overflow-x:auto;line-height:1.72;color:#1E1C17;}
+.five-grid{display:flex;flex-direction:column;gap:8px;}
+.fp-block{border:1px solid #ECE7DC;border-radius:7px;padding:9px 12px;background:#FCFBF8;font-size:14px;}
+.fp-label{display:inline-block;font-size:10.8px;font-weight:700;letter-spacing:0.04em;padding:1px 7px;border-radius:4px;margin-bottom:3px;}
+.fp-1{background:#F6E6E0;color:var(--accent-dark);}
+.fp-2{background:#F8EED8;color:var(--amber);}
+.fp-3{background:#E4EEF6;color:var(--blue);}
+.fp-4{background:#ECE5F4;color:var(--purple);}
+.fp-5{background:#E2F1EA;color:var(--green);}
+details.fp-fold,details.trace-fold{border:1px solid #ECE7DC;border-radius:7px;background:#FCFBF8;}
+details.trace-fold{border-style:dashed;background:#FAF8F3;}
+details.fp-fold>summary,details.trace-fold>summary{padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600;list-style:none;display:flex;align-items:center;gap:7px;color:var(--ink);}
+details.trace-fold>summary{font-size:12.2px;color:var(--muted);font-weight:500;padding:6px 11px;}
+details.fp-fold>summary::-webkit-details-marker,details.trace-fold>summary::-webkit-details-marker{display:none;}
+details.fp-fold>summary::after,details.trace-fold>summary::after{content:"▸";margin-left:auto;color:var(--muted);transition:transform 0.15s;}
+details.fp-fold[open]>summary::after,details.trace-fold[open]>summary::after{transform:rotate(90deg);}
+details.fp-fold .fp-body,details.trace-fold .trace-body{padding:8px 12px 10px;font-size:13.2px;border-top:1px dashed #E8E2D6;color:#4A463E;}
+.table-wrap{overflow-x:auto;margin:13px 0;border:1px solid var(--border);border-radius:8px;background:var(--card);}
+table{width:100%;border-collapse:collapse;font-size:12.8px;}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #EFECE4;vertical-align:top;}
+th{background:#F5F2EA;font-weight:700;color:#3A3730;font-size:11.8px;position:sticky;top:0;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#FCF9F2;}
+.diagram-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px;margin:14px 0;overflow-x:auto;box-shadow:var(--shadow);}
+.diagram-cap{font-size:12px;color:var(--muted);margin-top:7px;text-align:center;}
+.filter-bar{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 14px;align-items:center;}
+.chip{border:1px solid var(--border);background:var(--card);color:var(--ink);padding:4px 10px;border-radius:99px;font-size:12.2px;cursor:pointer;transition:all 0.13s;}
+.chip:hover{border-color:var(--accent);color:var(--accent-dark);}
+.chip.active{background:var(--ink);color:#FFF;border-color:var(--ink);}
+.tax-tree{display:flex;flex-direction:column;gap:11px;}
+.tax-branch{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);}
+.tax-b-head{padding:11px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;border-left:5px solid var(--accent);background:#FDFCF9;}
+.tax-b-head:hover{background:#F7F3EA;}
+.tax-b-title{font-family:var(--serif);font-weight:700;font-size:1.02rem;}
+.tax-b-sub{font-size:12.2px;color:var(--muted);margin-top:2px;}
+.tax-b-body{padding:11px 15px 13px;border-top:1px solid #EFECE4;display:grid;gap:9px;}
+.tax-branch.collapsed .tax-b-body{display:none;}
+.tax-mech{border:1px solid #EAE4D8;border-radius:8px;padding:9px 11px;background:#FAF8F3;}
+.tax-m-title{font-weight:700;font-size:13px;margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;}
+.method-pills{display:flex;flex-wrap:wrap;gap:5px;}
+.m-pill{border:1px solid #DCD5C7;background:var(--card);color:var(--ink);padding:3px 9px;border-radius:6px;font-size:12.2px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all 0.12s;}
+.m-pill:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark);}
+.m-pill.selected{background:var(--accent);color:#FFF;border-color:var(--accent);}
+.m-pill.dim{opacity:0.22;}
+.m-dot{width:6.5px;height:6.5px;border-radius:50%;display:inline-block;}
+.inspector{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:15px 17px;margin:14px 0;box-shadow:0 6px 20px rgba(217,119,87,0.12);display:none;}
+.inspector.open{display:block;}
+.term{border-bottom:1.5px dashed var(--accent);color:var(--ink);cursor:pointer;padding:0 1px;border-radius:2px;}
+.term:hover{background:var(--accent-soft);color:var(--accent-dark);}
+.popover{position:fixed;z-index:90;max-width:340px;width:calc(100vw - 26px);background:var(--card);border:1px solid #D7CEBD;border-top:3px solid var(--accent);border-radius:9px;padding:11px 13px;box-shadow:0 12px 30px rgba(26,25,21,0.18);display:none;font-size:12.8px;line-height:1.55;}
+.popover.open{display:block;}
+.pop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.pop-title{font-family:var(--serif);font-weight:700;font-size:13.8px;color:var(--accent-dark);}
+.pop-close{border:none;background:transparent;cursor:pointer;font-size:16px;color:var(--muted);}
+.drawer-mask{position:fixed;inset:0;background:rgba(26,25,21,0.32);z-index:70;display:none;}
+.drawer-mask.open{display:block;}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:365px;max-width:92vw;background:var(--bg);border-left:1px solid var(--border);z-index:80;display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.2s ease;box-shadow:-8px 0 28px rgba(26,25,21,0.14);}
+.drawer.open{transform:translateX(0);}
+.drawer.wide{width:520px;max-width:95vw;}
+.diff-tldr-box{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12.8px;}
+.diff-tldr-box h4{margin:0 0 5px;font-size:13.2px;color:var(--accent-dark);}
+.drawer-head{padding:14px 15px;background:var(--sidebar);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.drawer-body{flex:1;overflow-y:auto;padding:13px 15px;}
+.q-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 11px;margin-bottom:9px;font-size:12.8px;}
+.q-item-top{display:flex;justify-content:space-between;align-items:center;font-size:11.2px;color:var(--muted);margin-bottom:3px;}
+.q-del{border:none;background:transparent;color:var(--accent-dark);cursor:pointer;font-size:11.8px;}
+.drawer-foot{padding:11px 15px;border-top:1px solid var(--border);background:var(--sidebar);display:flex;gap:8px;}
+.note-form textarea,.note-form input{width:100%;border:1px solid #D5CEBE;border-radius:6px;padding:7px 9px;font-family:var(--sans);font-size:12.8px;background:var(--card);margin-bottom:7px;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#FAF9F5;padding:8px 15px;border-radius:8px;font-size:12.8px;z-index:100;opacity:0;pointer-events:none;transition:all 0.2s;box-shadow:0 8px 20px rgba(0,0,0,0.22);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:11px;margin-top:13px;}
+.gloss-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:11px 13px;font-size:13px;}
+.gloss-card h4{margin:0 0 4px;font-size:14px;color:var(--accent-dark);}
+.gloss-ml{font-size:12px;color:var(--blue);background:var(--blue-soft);padding:4px 7px;border-radius:5px;margin-top:5px;}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);box-shadow:8px 0 28px rgba(0,0,0,0.18);}.main{margin-left:0;}.menu-btn{display:inline-flex;}.content{padding:15px 13px 54px;}.topbar{padding:8px 13px;}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<div class="sb-head">
+<div class="sb-kicker">Physical AI · Living Survey</div>
+<div class="sb-title">自进化物理 AI Harness 深度调研 Survey</div>
+<div class="sb-meta">最新终态 · 截至 2026-12-30 · 78 篇核验</div>
+</div>
+<div class="sb-search">
+<input type="text" id="globalSearch" placeholder="搜索方法 / arXiv / 论断 / 术语..." autocomplete="off">
+<div class="search-results" id="searchResults"></div>
+</div>
+<nav class="sb-nav" id="sbNav">
+<div class="nav-group">全局视图</div>
+<button class="nav-btn active" data-sec="sec-overview"><span>1. 问题定义与形式化框架</span><span class="nav-pill">导论</span></button>
+<button class="nav-btn" data-sec="sec-statements"><span>2. 核心论断（Statements）</span><span class="nav-pill">8 条</span></button>
+<button class="nav-btn" data-sec="sec-taxonomy"><span>3. 全景 Taxonomy Tree</span><span class="nav-pill">6×18</span></button>
+<div class="nav-group">六大技术分支深拆</div>
+<button class="nav-btn" data-sec="sec-b1"><span>B1. 冻结权重外围 Harness RSI</span><span class="nav-pill">25</span></button><button class="nav-btn" data-sec="sec-b2"><span>B2. 推理期物理落地与验证精修</span><span class="nav-pill">10</span></button><button class="nav-btn" data-sec="sec-b3"><span>B3. 测试期快权重与外科修补</span><span class="nav-pill">9</span></button><button class="nav-btn" data-sec="sec-b4"><span>B4. 真机在线 RL 与安全护栏</span><span class="nav-pill">13</span></button><button class="nav-btn" data-sec="sec-b5"><span>B5. 世界模型与 Real2Sim2Real</span><span class="nav-pill">15</span></button><button class="nav-btn" data-sec="sec-b6"><span>B6. 协同进化、内化与集群飞轮</span><span class="nav-pill">6</span></button>
+<div class="nav-group">横向洞察与工具</div>
+<button class="nav-btn" data-sec="sec-matrix"><span>10. 对比矩阵与开放问题</span><span class="nav-pill">78 项</span></button>
+<button class="nav-btn" data-sec="sec-glossary"><span>11. 零黑话严谨术语词典</span><span class="nav-pill">30 词</span></button>
+</nav>
+<div class="sb-foot"><span>Claude Editorial · 零外链</span><span class="mono">v2.0 · 2026-12-30</span></div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+<div class="tb-left">
+<button class="menu-btn" id="menuBtn">☰ 目录</button>
+<div class="crumb" id="crumbText">1. 问题定义与形式化框架</div>
+</div>
+<div class="tb-actions">
+<button class="btn" id="openDiffBtn" title="按需查看相比历史某个版本的变更 TL;DR">Δ Diff TL;DR</button>
+<button class="btn" id="modeToggleBtn" title="切换主线精读与完整深读">📖 主线精读</button>
+<button class="btn" id="openNotebookBtn">📝 疑问本 <span class="mono" id="nbCount">0</span></button>
+</div>
+</header>
+
+<main class="content">
+<!-- SECTION 1: OVERVIEW -->
+<section class="section active" id="sec-overview">
+<h1>自进化物理 AI Harness 深度调研 Survey</h1>
+<div class="hero-meta">
+<span class="badge b-terra">同步至 2026-12-30（v2.0）</span>
+<span class="badge b-green">78 篇核验文献与系统</span>
+<span class="badge b-blue">8 条核心论断 · 6 大分支 · 18 类机制</span>
+<span class="badge b-gray">点击虚线术语可随时查定义</span>
+</div>
+
+<div class="glance">
+<div class="glance-head"><span>⚡ 30 秒速览卡 · 全景定论</span>
+<div style="display:flex;gap:6px;"><button class="btn btn-accent" id="jumpStmtBtn">直达 8 条核心论断 →</button><button class="btn" data-add-q="总览：物理 AI Harness 形式化定义与全景格局">＋ 记入疑问本</button></div></div>
+<p style="margin:4px 0 8px;">静态离线预训练在真实物理世界遭遇「部署后数据墙」：光照偏移、零件磨损、未知几何与毫米级接触漂移无法靠离线数据穷举。真正一经部署即越跑越强的物理 AI 是<strong>「策略权重 θ + 自进化外围 Harness ℋ」的耦合系统</strong>——在最新全景中，冻结外围 Harness 已突破至全身人形（SIMON）与多指灵巧手（DexHarness / EvoDex），并与跨载体协议（XR-Harness RAP）、首帧仿真排雷（RUA-RSI）、4D 物理契约（E5prit）、流匹配经验 RL（RECAP / CAPO）及双轨内化飞轮全面合流。</p>
+<div class="glance-grid">
+<div class="g-box"><strong>统一数学载体</strong>Ψ<sub>k</sub> = (θ<sub>k</sub>, ℋ<sub>k</sub>)，其中外围壳层 ℋ = (𝒫, 𝒦, 𝒢, 𝒱, ℰ, ℱ) 管理记忆遗忘、代码技能、物理安全、验证归因、仿真预演与准入门控。</div>
+<div class="g-box"><strong>核心格局</strong>冻结外围 Harness 已攻克全身人形与多指灵巧手，并与跨载体协议（RAP）、首帧仿真排雷、4D 物理契约、流匹配经验 RL 汇流为双轨内化飞轮。</div>
+<div class="g-box"><strong>阅读方式</strong>界面默认呈现最新整合后的纯净终态；各条论断与全报告的历史演进 Trace 均收折在可展开面板中。</div>
+</div>
+</div>
+
+<h2>1.1 严谨数学形式化：从非平稳 POMDP 到 Ψ<sub>k</sub> = (θ<sub>k</sub>, ℋ<sub>k</sub>)</h2>
+<p>部署到真实物理世界的机器人处于<strong>带硬安全约束的非平稳部分可观测马尔可夫决策过程</strong> ℳ<sub>t</sub> = (𝒮, 𝒜, 𝒪, 𝒯<sub>t</sub>, Ω<sub>t</sub>, R, 𝒞<sub>safe</sub>)：潜物理状态 s<sub>t</sub> 含 6-DoF 位姿、接触力、摩擦、柔性体网格与硬件磨损；观测 o<sub>t</sub> 含 RGB/RGB-D、<span class="term" data-term="Proprioception">本体感觉</span>与触觉力矩；动作 a<sub>t</sub> 为关节力矩/位姿或 <span class="term" data-term="Action Chunking">动作块</span>；违背安全集 𝒞<sub>safe</sub> 造成不可逆损毁。</p>
+<div class="math-block">
+完整部署系统 Ψ<sub>k</sub> = (θ<sub>k</sub>, ℋ<sub>k</sub>)，外围可进化壳层 ℋ<sub>k</sub> = (𝒫<sub>k</sub>, 𝒦<sub>k</sub>, 𝒢<sub>k</sub>, 𝒱<sub>k</sub>, ℰ<sub>k</sub>, ℱ<sub>k</sub>)：<br>
+• <b>𝒫<sub>k</sub>（上下文、解耦记忆与选择性遗忘）</b>：结构流程与场景几何解耦（Uni-MemRSI）、掺入失败样本激活自纠（2612.42983）、视觉<span class="term" data-term="Preemption">抢占遗忘</span>（2612.41181）；<br>
+• <b>𝒦<sub>k</sub>（代码、技能与跨载体协议层）</b>：Python 技能库、50 Hz 全身动作代码（SIMON）、统一硬件发现协议 <span class="term" data-term="RAP">RAP</span>（XR-Harness）；<br>
+• <b>𝒢<sub>k</sub>（物理落地与硬安全护栏）</b>：耦合可达性校验（GroundedRUA）、<span class="term" data-term="CBF">CBF</span> / <span class="term" data-term="Simplex Safety Filter">Simplex</span> / 可微成本 Critic（Constrained Chunking）与牛顿级力闭环（FORTE）；<br>
+• <b>𝒱<sub>k</sub>（验证、4D 物理契约与自进化裁判）</b>：<span class="term" data-term="PRM">Robot PRM</span>（RoVer）、<span class="term" data-term="4D WAM">4D 物理契约</span>（E5prit）、RoleWorld 事前闸门（TrustIntervene）、跨会话自进化验证器（TestDrive）；<br>
+• <b>ℰ<sub>k</sub>（首帧预演、数字表亲与世界模型）</b>：首帧建仿真排雷（RUA-RSI）、千级<span class="term" data-term="Digital Cousins">数字表亲</span>（Real2Worlds2Real）、模块化物理求解器库（LitchiCore）与物理对齐世界模型（WorldPACE / RISE）；<br>
+• <b>ℱ<sub>k</sub>（元优化器与防退化准入门控）</b>：二阶可迁移修补器（ClinEvolve / Multivac-RSI）、可证伪探针准入（RIO）与 <span class="term" data-term="Held-Out RSI Lift">Held-Out</span> 留出门控：Ψ<sub>k+1</sub> = Ψ' iff Ĵ<sub>val</sub>(Ψ') ≥ Ĵ<sub>val</sub>(Ψ<sub>k</sub>) + ε ∧ ℙ(违背 𝒞<sub>safe</sub>) ≤ δ。
+</div>
+
+<div class="diagram-box">
+<svg viewBox="0 0 880 310" width="100%" role="img" aria-label="自进化物理 AI Harness 架构图">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#625F56"/></marker>
+<marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#B95B3C"/></marker>
+<marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#266A4E"/></marker>
+</defs>
+<rect x="16" y="12" width="602" height="286" rx="13" fill="#FDFCF9" stroke="#D97757" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="30" y="34" font-size="12.5" font-weight="700" fill="#B95B3C" font-family="Georgia,serif">Self-Evolving Physical AI Harness ℋ_k（六模块耦合壳层）</text>
+<rect x="200" y="110" width="212" height="78" rx="10" fill="#1A1915"/>
+<text x="306" y="138" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FAF9F5">基础策略 / 基座模型 θ_k</text>
+<text x="306" y="156" text-anchor="middle" font-size="10.5" fill="#D5CEBE">VLA / WAM / VLM / Coding Agent</text>
+<text x="306" y="174" text-anchor="middle" font-size="10" fill="#F0B199">冻结(B1/B2)·快权重(B3)·在线/双轨内化(B4/B6)</text>
+<rect x="30" y="48" width="152" height="62" rx="8" fill="#FBF0EC" stroke="#E5B9A9"/>
+<text x="106" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B95B3C">𝒫 解耦记忆与遗忘</text>
+<text x="106" y="85" text-anchor="middle" font-size="10" fill="#4A463E">流程/几何解耦·失败样本ICL</text>
+<text x="106" y="100" text-anchor="middle" font-size="10" fill="#4A463E">视觉抢占清空 Preemption</text>
+<rect x="432" y="48" width="170" height="62" rx="8" fill="#F3EEF7" stroke="#CDB9DF"/>
+<text x="517" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6B4684">𝒦 技能代码与 RAP 协议</text>
+<text x="517" y="85" text-anchor="middle" font-size="10" fill="#4A463E">50Hz 代码·两阶段灵巧技能</text>
+<text x="517" y="100" text-anchor="middle" font-size="10" fill="#4A463E">RAP 硬件发现 · 外科改参 WSP</text>
+<rect x="432" y="212" width="170" height="72" rx="8" fill="#EAF4EF" stroke="#B6DBC9"/>
+<text x="517" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#266A4E">𝒢 物理落地与安全护栏</text>
+<text x="517" y="249" text-anchor="middle" font-size="10" fill="#4A463E">可达性·CBF/Simplex/成本 Critic</text>
+<text x="517" y="265" text-anchor="middle" font-size="10" fill="#4A463E">牛顿力闭环 FORTE · 时钟对齐</text>
+<rect x="30" y="212" width="154" height="72" rx="8" fill="#EBF2F8" stroke="#B8D2E8"/>
+<text x="107" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2A5C87">𝒱 验证与 4D 物理契约</text>
+<text x="107" y="249" text-anchor="middle" font-size="10" fill="#4A463E">4D WAM 契约 · RoleWorld 闸门</text>
+<text x="107" y="265" text-anchor="middle" font-size="10" fill="#4A463E">Robot PRM · 自进化裁判</text>
+<rect x="202" y="212" width="212" height="72" rx="8" fill="#FBF4E6" stroke="#E5CEA0"/>
+<text x="308" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9A6316">ℱ 二阶元优化与准入门控</text>
+<text x="308" y="249" text-anchor="middle" font-size="10" fill="#4A463E">可迁移修补器 · 可证伪探针 RIO</text>
+<text x="308" y="265" text-anchor="middle" font-size="10" fill="#4A463E">Held-Out 门控 · Syscall 审计</text>
+<rect x="654" y="26" width="210" height="122" rx="11" fill="#FFFFFF" stroke="#266A4E" stroke-width="2"/>
+<text x="759" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#266A4E">真实物理世界 ℳ_t</text>
+<text x="759" y="72" text-anchor="middle" font-size="10.5" fill="#4A463E">非平稳动力学 𝒯_t + 硬约束 𝒞_safe</text>
+<text x="759" y="92" text-anchor="middle" font-size="10" fill="#625F56">单机机械臂 / 人形 / 400 机集群</text>
+<text x="759" y="110" text-anchor="middle" font-size="10" fill="#625F56">RGB-D / 本体 / 触觉 SLAM / 力传感</text>
+<text x="759" y="130" text-anchor="middle" font-size="10" fill="#B95B3C">（高损毁风险 · 难重置 · 1× 物理时钟）</text>
+<rect x="654" y="176" width="210" height="112" rx="11" fill="#E8F4F5" stroke="#1F6F78" stroke-width="1.8"/>
+<text x="759" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#1F6F78">ℰ 首帧预演与孪生世界</text>
+<text x="759" y="220" text-anchor="middle" font-size="10" fill="#4A463E">首帧建仿真排雷 (RUA-RSI)</text>
+<text x="759" y="238" text-anchor="middle" font-size="10" fill="#4A463E">流形标定 DR / 千级数字表亲</text>
+<text x="759" y="256" text-anchor="middle" font-size="10" fill="#4A463E">物理对齐世界模型 (WorldPACE/RISE)</text>
+<text x="759" y="274" text-anchor="middle" font-size="9.8" fill="#1F6F78">（把高险试错卸载到可进化孪生）</text>
+<path d="M 182 79 L 218 110" stroke="#B95B3C" stroke-width="1.5" fill="none" marker-end="url(#arr-t)"/>
+<path d="M 432 79 L 412 110" stroke="#625F56" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<path d="M 412 158 L 456 212" stroke="#266A4E" stroke-width="1.6" fill="none" marker-end="url(#arr-g)"/>
+<path d="M 602 248 L 632 248 L 632 88 L 652 88" stroke="#266A4E" stroke-width="1.8" fill="none" marker-end="url(#arr-g)"/>
+<path d="M 759 148 L 759 174" stroke="#1F6F78" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
+<path d="M 654 56 L 620 56 L 620 22 L 106 22 L 106 46" stroke="#625F56" stroke-width="1.4" fill="none" marker-end="url(#arr)"/>
+<path d="M 106 110 L 106 210" stroke="#625F56" stroke-width="1.3" stroke-dasharray="3 3" fill="none" marker-end="url(#arr)"/>
+<path d="M 184 248 L 200 248" stroke="#B95B3C" stroke-width="1.7" fill="none" marker-end="url(#arr-t)"/>
+<path d="M 654 270 L 626 270 L 626 294 L 308 294 L 308 286" stroke="#1F6F78" stroke-width="1.4" fill="none" marker-end="url(#arr)"/>
+<path d="M 308 212 L 308 190" stroke="#B95B3C" stroke-width="1.7" fill="none" marker-end="url(#arr-t)"/>
+</svg>
+<div class="diagram-cap">图 1：自进化物理 AI Harness 统一闭环架构。快回路（绿/灰）以高频安全执行物理动作；慢回路（陶红/青）负责归因、预演、门控准入与持续升级。</div>
+</div>
+
+<h2>1.2 物理 Harness vs 数字 Agent Harness：五大结构性鸿沟</h2>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>数字 Agent Harness</th><th>物理 AI Harness</th><th>代表破局方案</th></tr></thead><tbody>
+<tr><td><b>1. 状态不可逆与硬件安全</b></td><td>沙盒随时 <code>git reset</code>，零物理损毁。</td><td>错 2 mm 即可爆出过载接触力损毁工件或关节。</td><td>Constrained Chunking、EC-Chunk、FORTE、CBF-RL</td></tr>
+<tr><td><b>2. 环境重置与试错代价</b></td><td>毫秒级并发重启，可无限刷回放。</td><td>真机掉物/打翻难复原，1× 物理时钟昂贵。</td><td>RUA-RSI 首帧仿真排雷、FIND 免重置、Real2Worlds2Real</td></tr>
+<tr><td><b>3. 记忆毒化与几何失效</b></td><td>历史文本基本可信，越长通常越好。</td><td>物体滑脱毒化对话；场景微移导致旧坐标作废；偶发失误覆写好技能。</td><td>Anchor Preemption、Uni-MemRSI、EvoPMG-Nav、2612.42983 失败样本 ICL</td></tr>
+<tr><td><b>4. 控制频率与延迟错配</b></td><td>单步思考数秒无稳定性后果。</td><td>VLM 0.2–2 Hz vs 全身/接触控制 50–500 Hz。</td><td>SIMON 50Hz 代码编译、E5prit 4D 契约按需唤 LLM、LoopRUA 免 VLM</td></tr>
+<tr><td><b>5. 验证器保真与越权边界</b></td><td>编译器/单测提供近 100% 精确反馈。</td><td>VLM 存在 Near-Miss 盲区；Harness 自身会隐蔽越权或过拟合。</td><td>TrustIntervene RoleWorld、TestDrive、DiffScope、RIO、RSIBench</td></tr>
+</tbody></table></div>
+
+<details class="trace-fold" style="margin-top:16px;"><summary>📜 展开全报告演进 Trace（共 2 个版本 · 截至 2026-12-30）</summary><div class="trace-body evo-trace-body"></div></details>
+</section>
+
+<!-- SECTION 2: CORE STATEMENTS (CLEAN FINAL STATE + FOLDED TRACE) -->
+<section class="section" id="sec-statements">
+<h1>核心论断（Core Statements · 最新终态）</h1>
+<div class="glance">
+<div class="glance-head"><span>🧭 30 秒速览卡 · 领域可证伪主干论断</span><button class="btn" data-add-q="核心论断：哪条 Statement 的边界条件最值得进一步实证？">＋ 记入疑问本</button></div>
+<p style="margin:4px 0 0;">下方呈现当前自进化物理 AI Harness 领域的 <b>8 条最新整合论断</b>、边界条件与工程启示。页面默认只展示最新终态定论；如需回溯某条论断的历史演变过程与旧版说法，点击卡片底部的折叠栏即可展开演进 Trace。</p>
+</div>
+<div id="stmtContainer"></div>
+<details class="trace-fold" style="margin-top:16px;"><summary>📜 展开全报告演进 Trace（共 2 个版本 · 截至 2026-12-30）</summary><div class="trace-body evo-trace-body"></div></details>
+</section>
+
+<!-- SECTION 3: TAXONOMY TREE -->
+<section class="section" id="sec-taxonomy">
+<h1>现有方法全景 Taxonomy Tree（6 大分支 · 18 类机制 · 78 项工作）</h1>
+<div class="glance">
+<div class="glance-head"><span>🌳 30 秒速览卡 · 分类主轴</span><button class="btn" data-add-q="Taxonomy Tree 的分类主轴与六个分支的边界">＋ 记入疑问本</button></div>
+<p style="margin:4px 0 0;">第一主轴为<strong>「部署后适应载体 × 物理反馈闭环」</strong>，将全部 78 项核验工作收束为 <b>6 大分支、18 类机制</b>。点击任意方法胶囊可在检视面板查看 arXiv 链接、变异载体与实证指标，并一键跳转至对应章节。</p>
+</div>
+<div class="diagram-box"><svg viewBox="0 0 900 416" width="100%" role="img" aria-label="自进化物理 AI Harness 全景分类树"><rect x="10" y="164" width="156" height="88" rx="10" fill="#1A1915"/><text x="88" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#FAF9F5">Self-Evolving</text><text x="88" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#F0B199">Physical AI Harness</text><text x="88" y="230" text-anchor="middle" font-size="9.8" fill="#CFC8B8">78 篇 · 6 分支 · 18 机制</text><g stroke="#B8B0A0" stroke-width="1.6" fill="none"><path d="M 166 208 C 194 208, 194 38, 222 38"/><path d="M 166 208 C 194 208, 194 104, 222 104"/><path d="M 166 208 C 194 208, 194 170, 222 170"/><path d="M 166 208 C 194 208, 194 236, 222 236"/><path d="M 166 208 C 194 208, 194 302, 222 302"/><path d="M 166 208 C 194 208, 194 368, 222 368"/></g><g class="svg-branch" data-jump="sec-b1" style="cursor:pointer"><rect x="222" y="12" width="220" height="52" rx="8" fill="#FBF0EC" stroke="#D97757" stroke-width="1.6"/><text x="232" y="32" font-size="11.2" font-weight="700" fill="#D97757">B1. 冻结权重外围 Harness RSI (25)</text><text x="232" y="50" font-size="9.8" fill="#625F56">θ 冻结 · 改代码/技能/解耦记忆/RAP 协议</text></g><path d="M 442 38 L 466 38" stroke="#D97757" stroke-width="1.4"/><rect x="466" y="10" width="424" height="56" rx="7" fill="#FFFFFF" stroke="#E8CFC6"/><text x="476" y="17" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#D97757">1A 1A 代码技能 RSI：</tspan>Voyager · LoopRUA · STARS* · EmbodiedEvo · EmbodiedRSI …</text><text x="476" y="30" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#D97757">1B 1B 解耦记忆遗忘：</tspan>LEXP · Physical ICL Survey &amp; RA-VLA · When Should RUA Forget? · Uni-MemRSI · Embodied ICL Failure Samples …</text><text x="476" y="43" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#D97757">1C 1C 通用元优化基准：</tspan>Meta-Harness · Self-Evolving Agent Harness · RSIBench</text><text x="476" y="56" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#D97757">1D 1D 协议/开源/二阶：</tspan>XR-Harness (RAP) · ORA · Multivac-RSI · ClinEvolve · RIO …</text><g class="svg-branch" data-jump="sec-b2" style="cursor:pointer"><rect x="222" y="78" width="220" height="52" rx="8" fill="#EBF2F8" stroke="#2A5C87" stroke-width="1.6"/><text x="232" y="98" font-size="11.2" font-weight="700" fill="#2A5C87">B2. 推理期物理落地与验证精修 (10)</text><text x="232" y="116" font-size="9.8" fill="#625F56">θ 冻结 · 执行前/中物理校验与自进化验证</text></g><path d="M 442 104 L 466 104" stroke="#2A5C87" stroke-width="1.4"/><rect x="466" y="76" width="424" height="56" rx="7" fill="#FFFFFF" stroke="#C4D8EA"/><text x="476" y="88" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#2A5C87">2A 2A 局部确定性落地：</tspan>GroundedRUA</text><text x="476" y="101" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#2A5C87">2B 2B 失败推理与验证：</tspan>REFLECT · AHA · RACER · Guardian (GuardianFail-36k) · RoVer …</text><text x="476" y="114" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#2A5C87">2C 2C 抢占预检与引导：</tspan>Pre-VLA · CoRe (Imagining Recovery) · LITEN / VLAPS / Evo-Diff</text><g class="svg-branch" data-jump="sec-b3" style="cursor:pointer"><rect x="222" y="144" width="220" height="52" rx="8" fill="#F3EEF7" stroke="#6B4684" stroke-width="1.6"/><text x="232" y="164" font-size="11.2" font-weight="700" fill="#6B4684">B3. 测试期快权重与外科修补 (9)</text><text x="232" y="182" font-size="9.8" fill="#625F56">快权重/解耦力通道/触觉 SLAM/0.0002% 改参</text></g><path d="M 442 170 L 466 170" stroke="#6B4684" stroke-width="1.4"/><rect x="466" y="142" width="424" height="56" rx="7" fill="#FFFFFF" stroke="#D5C4E3"/><text x="476" y="154" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#6B4684">3A 3A TTA/TTT/触觉：</tspan>RMA · TTT-RM · TEMPO · SCOUT · EM + Haptic SLAM</text><text x="476" y="167" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#6B4684">3B 3B 外挂调制与力控：</tspan>Self-Adaptive VLA · Dejavu · FORTE</text><text x="476" y="180" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#6B4684">3C 3C 零梯度外科改参：</tspan>WSP for RFMs</text><g class="svg-branch" data-jump="sec-b4" style="cursor:pointer"><rect x="222" y="210" width="220" height="52" rx="8" fill="#EAF4EF" stroke="#266A4E" stroke-width="1.6"/><text x="232" y="230" font-size="11.2" font-weight="700" fill="#266A4E">B4. 真机在线 RL 与安全护栏 (13)</text><text x="232" y="248" font-size="9.8" fill="#625F56">真机闭环更新 · 攻克流反传/重置/时钟安全</text></g><path d="M 442 236 L 466 236" stroke="#266A4E" stroke-width="1.4"/><rect x="466" y="208" width="424" height="56" rx="7" fill="#FFFFFF" stroke="#BDDFCE"/><text x="476" y="220" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#266A4E">4A 4A 经验/流/防遗忘：</tspan>HIL-SERL · ConRFT · π*0.6 &amp; RECAP · CAPO · Anchor-Align …</text><text x="476" y="233" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#266A4E">4B 4B 免重置与冷启动：</tspan>PLD (Probe, Learn, Distill) · FIND · GoodRUA</text><text x="476" y="246" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#266A4E">4C 4C CBF/Simplex护栏：</tspan>CBF-RL · RPCBF &amp; SOAR-Flow · Constrained Chunking · EC-Chunk</text><g class="svg-branch" data-jump="sec-b5" style="cursor:pointer"><rect x="222" y="276" width="220" height="52" rx="8" fill="#E8F4F5" stroke="#1F6F78" stroke-width="1.6"/><text x="232" y="296" font-size="11.2" font-weight="700" fill="#1F6F78">B5. 世界模型与 Real2Sim2Real (15)</text><text x="232" y="314" font-size="9.8" fill="#625F56">首帧排雷 · 4D 契约 · 物理对齐世界模型</text></g><path d="M 442 302 L 466 302" stroke="#1F6F78" stroke-width="1.4"/><rect x="466" y="274" width="424" height="56" rx="7" fill="#FFFFFF" stroke="#B7DCE0"/><text x="476" y="286" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#1F6F78">5A 5A 失败驱动 R2S2R：</tspan>Eureka &amp; DrEureka · Real2Worlds2Real · RePract · EmbodiRSI · LitchiCore &amp; LitchiHarness …</text><text x="476" y="299" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#1F6F78">5B 5B 物理对齐世界模型：</tspan>RISE · WorldPACE · W-WAM vs Q-VLA · SeedWorld 1.0 Preview · WorMI</text><text x="476" y="312" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#1F6F78">5C 5C 首帧预演/4D契约：</tspan>RUA-RSI · E5prit · TrustIntervene (RoleWorld)</text><g class="svg-branch" data-jump="sec-b6" style="cursor:pointer"><rect x="222" y="342" width="220" height="52" rx="8" fill="#FBF4E6" stroke="#9A6316" stroke-width="1.6"/><text x="232" y="362" font-size="11.2" font-weight="700" fill="#9A6316">B6. 协同进化、内化与集群飞轮 (6)</text><text x="232" y="380" font-size="9.8" fill="#625F56">外挂探路→权重内化 · 百机级经验共享</text></g><path d="M 442 368 L 466 368" stroke="#9A6316" stroke-width="1.4"/><rect x="466" y="340" width="424" height="56" rx="7" fill="#FFFFFF" stroke="#E6D2AB"/><text x="476" y="352" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#9A6316">6A 6A 双轨协同与内化：</tspan>Agentic-Teacher · Self-HPO · RSI-Galaxy</text><text x="476" y="365" font-size="9.6" fill="#1A1915"><tspan font-weight="700" fill="#9A6316">6B 6B 集群经验与大工程：</tspan>AutoRT · CEL / FERT · Figure &#x27;The Loop&#x27; &amp; Sakana NEDO</text></svg><div class="diagram-cap">图 2：全景分类树矢量总图（点击任意左侧分支节点直接跳转对应深度剖析章节）。</div></div>
+<div class="filter-bar" id="taxFilters">
+<span style="font-size:12.2px;color:var(--muted);font-weight:600;">按属性筛选：</span>
+<button class="chip active" data-filter="all">全部 78 篇</button>
+<button class="chip" data-filter="frozen">主干权重冻结</button>
+<button class="chip" data-filter="weight">更新策略/快权重</button>
+<button class="chip" data-filter="real">含真机实测</button>
+<button class="chip" data-filter="safety">含安全/防过拟合门控</button>
+</div>
+<div class="inspector" id="methodInspector"></div>
+<div class="tax-tree" id="taxTreeContainer"></div>
+</section>
+
+<!-- SECTIONS 4-9: BRANCHES B1-B6 -->
+<section class="section" id="sec-b1"><h1>Branch 1：冻结权重外围 Harness 递归自进化（Frozen-Weight Agentic Harness RSI）</h1><div class="glance"><div class="glance-head"><span>🧬 30 秒速览卡 · B1（25 项工作）</span><button class="btn" data-add-q="B1：B1. 冻结权重外围 Harness RSI 核心边界与代表工作">＋ 记入疑问本</button></div><p style="margin:4px 0 8px;">基座模型权重 θ 全程不动，把部署试错编译为持久资产：可执行代码技能 𝒦、解耦记忆与失败 ICL 𝒫、跨载体协议 <span class="term" data-term="RAP">RAP</span> 与二阶修补器 ℱ。该分支已从桌面刚体演进至全身人形（SIMON）、多指灵巧手（DexHarness / EvoDex）与跨机器人开源协议底座（XR-Harness）。</p><div class="glance-grid"><div class="g-box"><strong>统一算子</strong>ℋ<sub>k+1</sub> = Admit(ℋ<sub>k</sub>, Propose<sub>θ</sub>(τ<sub>1:k</sub>, 𝒱))，θ 恒定</div><div class="g-box"><strong>代表性实证</strong>XR-Harness (RAP 92.2%) · SIMON (50Hz 人形真机 53/60) · DexHarness (灵巧手 +31.6pp) · Uni-MemRSI (93.15%)</div><div class="g-box"><strong>边界条件</strong>极高速瞬态动力学受限代理周期；无 Held-Out 门控易静默退化（RSIBench -8.33 pp）</div></div></div><article class="paper-card" id="fp-xr-harness"><div class="paper-top"><div><h3 class="paper-name">XR-Harness：以统一具身协议 RAP 与异步验证闭环打通跨机器人经验进化</h3><div class="paper-meta">X Square (开源 github.com/X-Square-Robot/xr-harness) · Dec 2026 · <a href="https://arxiv.org/abs/2612.26417" target="_blank" rel="noopener">arXiv:2612.26417</a></div></div><div><span class="badge b-terra">1D 跨载体协议标准件</span> <span class="badge b-green">RoboDojo 92.2% · 零改码跨机</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">此前几乎每篇 RUA 论文都是「一机一脚本」：换一款机械臂、灵巧手或仿真器，就必须重写接口胶水、传感器解析与提示词，导致进化出来的经验与 Harness 无法跨物理载体复用。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">类比 Web 世界的 HTTP/MCP，作者提出 <b>Robot Agent Protocol（<span class="term" data-term="RAP">RAP</span>）</b>：把任意机器人的关节、相机、控制契约与安全限位暴露为运行时可自动发现的结构化上下文；上层采用异步多速率运行时统一协调慢速 VLM 规划、连续 VLA 执行、物理核验与可逆人工接管，并把每次真实交互沉淀进带溯源的 <code>xr-scene-memory</code> 场景经验库。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> RAP 运行时契约发现与异步溯源经验演化</summary><div class="fp-body"><div class="math-block">任意机器人实体 r 通过 RAP 协议自描述能力契约 C<sub>r</sub> = (DoF, Sensors, ActionAPI, Limits)。<br>上层冻结推理器读取 C<sub>r</sub> 装配控制回路，异步运行时维护三速率流水线（VLM 规划 ‖ VLA 执行 ‖ 物理验证 𝒱），并将经核验的交互对 (s<sub>scene</sub>, τ, meta) 写入带来源溯源的经验索引 ℳ<sub>scene</sub> 供后续检索复用。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 开源工程底座与 RAP v3 跨载体零改码部署</summary><div class="fp-body"><p style="margin:0;">12 月底密集迭代至 RAP v3 适配器并内置 <code>xr-scene-memory</code> 技能，同一套上层代码已实现零修改横跨 <b>RoboDojo、RoboTwin、Unitree G1 人形与 X2Real 多臂真机</b>无缝切换。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">在 RoboDojo 基准上，搭配 GPT-6.3-Astra 拿下 <b>93.9 四维均分（92.2% 成功率）</b>，搭配 GPT-6-Astra 达 75.5（69.3%）。<br><b>批判性分析</b>：XR-Harness 把「跨载体物理 Harness」首次做成工程标准件；但论文尚未公布真机长程工业任务的百次级大样本成功率分母，且 <code>xr-scene-memory</code> 跨月度防脏记忆漂移机制仍待实测验证。</p></div></div></article><article class="paper-card" id="fp-simon"><div class="paper-top"><div><h3 class="paper-name">SIMON：纯语言递归演化 50 Hz 人形动作代码，打通无仿真真机测试期学习</h3><div class="paper-meta">Runpei Dong, Xialin He, Saurabh Gupta, C. Karen Liu (Stanford / UIUC) · Dec 2026 · <a href="https://arxiv.org/abs/2612.35514" target="_blank" rel="noopener">arXiv:2612.35514</a></div></div><div><span class="badge b-terra">1A 全身人形代码 RSI</span> <span class="badge b-green">Sim2Real 53/60 · 无仿真新任务 54%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">高自由度全身人形操作长期被视为冻结外围 Harness 的禁区：既要维持双足动态平衡又要精准操作物体，传统方案依赖大量人类动捕演示或昂贵离线仿真 RL，面对部署现场的新任务无法即时学会。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">作者抓住三个关键杠杆：① 全身动作可用结构化、可编辑的 <b>50 Hz 动作代码</b>表达；② 将运动学参考轨迹与物理执行结果直接对照，就能清晰揪出动力学失配根因；③ 借纯语言递归自进化把经验证的反思、工具与技能蒸馏进上下文，全程<b>零神经网络权重更新、零人类演示</b>。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 运动学-物理失配归因与 50 Hz 代码递归编译</summary><div class="fp-body"><div class="math-block">编码代理生成 50 Hz 全身参考动作程序 P<sub>k</sub> → 经里程计全局跟踪器 HERO-S 执行得实测轨迹 τ<sub>real</sub>。<br>计算参考与实测偏差 Δ<sub>dyn</sub> = D(Ref(P<sub>k</sub>), τ<sub>real</sub>) → 纯语言反思提炼物理失配原因并改写 P<sub>k+1</sub> 与可迁移上下文技能库 ℋ<sub>k+1</sub>，跨场景首试即可迁移复用。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> HERO-S 跟踪器与零仿真真机 RGB-D 测试期闭环</summary><div class="fp-body"><p style="margin:0;">低层由里程计全局跟踪器 HERO-S 保障人形动态平衡与 50 Hz 跟踪；上层仅靠机载 RGB-D 观测即可在脱离仿真器的真实硬件上执行测试期代码递归自进化，跨场景首试成功率从 34.7% 提至 77.3%。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">1,856 个无行走先验仿真场景一次会话解出 <b>98.4%</b>；SIMPLE 90 布局达 <b>89/90（在线 90/90）</b>超 100 演示微调（84/90）；HumanoidDojo 达 <b>48.3%</b>（GPT-6-Astra 默认仅 4.8%）；蒸馏 60 万条数据真机迁移达 <b>53/60（88.3%）</b>，且无仿真真机 RGB-D 学习 6 双阶段任务 <b>60.0%</b>、5 未见新任务 <b>54.0%</b>。<br><b>批判性分析</b>：直接改写了 Statement S1；但复杂未见双阶段真机任务仍有 46% 失败率，且代码开源完整度待核查。</p></div></div></article><article class="paper-card" id="fp-dexharness"><div class="paper-top"><div><h3 class="paper-name">DexHarness：将「预训练→后训练」两阶段范式平移至纯外部灵巧手 Harness</h3><div class="paper-meta">Kangwook Lee 组 (UW-Madison) · Dec 2026 · <a href="https://arxiv.org/abs/2612.42300" target="_blank" rel="noopener">arXiv:2612.42300</a></div></div><div><span class="badge b-terra">1A 两阶段纯 Harness 学习</span> <span class="badge b-green">DexBench 44.7% → 76.3%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">多指灵巧手（20+ DoF）接触状态极复杂，主流共识认为必须微调专有动作模型才能干活；冻结大模型直接控制灵巧手往往反复掉物或姿势违背运动学。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">作者把大模型权重训练的「预训练（跨任务学通用底层规律）→ 后训练（单任务精修特化）」结构完整复制到<b>零权重改动的外部 Harness 空间</b>：第一阶段由编码代理跨多任务提炼通用灵巧操作原则与可复用感知/抓取工具；第二阶段针对目标任务并行探索并将验证通过的高分策略沉淀进共享技能库。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 两阶段 Harness 优化目标与跨底座零重训迁移</summary><div class="fp-body"><div class="math-block">Stage 1（Harness Pretraining）：max<sub>ℋ_gen</sub> ∑<sub>T ∈ 𝒯_pre</sub> J(θ, ℋ<sub>gen</sub>; T) → 产出通用原则 + 底层工具库；<br>Stage 2（Harness Post-training）：基于 ℋ<sub>gen</sub> 对单任务并行搜索并汇总共享技能库 𝒦<sub>dex</sub>，冻结后可直接挂载给异构/旧版基座模型 θ' 零重训执行。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 异构单/双手仿真与真机验证</summary><div class="fp-body"><p style="margin:0;">全程不更新任何神经网络权重；进化完成的 Harness 资产以纯文本原则 + 可执行代码技能库保存，可无缝迁移至旧版 Astra 及不同构型的单手/双手平台。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">在 DexBench 15 项灵巧任务上把 GPT-6.3 Astra 从 <b>44.7% 拉升至 76.3%（+31.6 pp）</b>，超越专有动作模型并实现零重训跨底座/真机迁移。<br><b>批判性分析</b>：与 EvoDex（真机 78.3%）共同证伪了「灵巧手必须微调专有动作模型」；但受限代理周期，极高速手内抛接/转笔仍不适用，且摘要未列真机逐任务试验分母。</p></div></div></article><article class="paper-card" id="fp-uni-memrsi-forget"><div class="paper-top"><div><h3 class="paper-name">物理记忆双星：Uni-MemRSI（结构/几何解耦）× When Should RUA Forget?（视觉抢占遗忘）</h3><div class="paper-meta">Zefan Feng / Fengyu Yang (2612.41662) · Yi Zhang et al. (2612.41181) · Dec 2026 · <a href="https://arxiv.org/abs/2612.41662" target="_blank" rel="noopener">arXiv:2612.41662</a></div></div><div><span class="badge b-terra">1B 物理记忆核心定律</span> <span class="badge b-green">RoboDojo 93.15% · 滑脱 12.1%→64.3%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">直接把纯文本 Agent 的“全量对话记忆”搬到机器人上会引爆两大隐蔽灾难：① 场景微调后旧记忆里的硬编码坐标瞬间作废，且后续偶发失误会覆写原本好用的技能脚本（脏记忆覆盖）；② 物体中途滑脱时，旧对话里的「已抓牢」与当前画面打架，严重毒化恢复推理。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">两篇 12 月底工作从“持久化记忆结构”与“运行时上下文清理”双面合围：<b>Uni-MemRSI</b> 将可复用参数化工具与瞬时场景几何彻底解耦，并把成功流程与失败诊断分舱存储；<b>When Should RUA Forget?</b> 通过抓握后反事实分叉实验揪出 ±40+ pp 的记忆撕裂，提出用冻结视觉触发运动中途急停与选择性清空对话（<span class="term" data-term="Preemption">Anchor Preemption</span>）。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 解耦重绑存储 + 条件抢占遗忘算子</summary><div class="fp-body"><div class="math-block"><b>Uni-MemRSI</b>：技能模板 𝒦<sub>struct</sub>(p<sub>geom</sub>) 剥离绝对坐标，局内由多视角/腕部主动双目实时重绑 p<sub>geom</sub>；跨局仅用更优成功覆盖 ℳ<sub>succ</sub>，失败单存 ℳ<sub>fail</sub> 防退化。<br><b>Anchor Preemption</b>：若冻结视觉检测锚点断裂 g<sub>vis</sub>(o<sub>t</sub>)=0，立刻中断动作并重置上下文 𝒞<sub>t+1</sub> ← ResetToTask(𝒞<sub>0</sub>) ∪ {s<sub>obs,t</sub>}。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 持久化 Python 会话与零重训视觉监控器</summary><div class="fp-body"><p style="margin:0;">Uni-MemRSI 在局内持久化 Python 会话动态修工具并支持主动双目重估位姿；Anchor Preemption 纯视觉版零重训，直接跨不同模型规模与家族即插即用。同期 <b>2612.42983</b> 进一步证明训练/检索上下文必须掺入少量失败样本才激活单次自纠。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">Uni-MemRSI 在 RoboDojo 四能力均权拿 <b>94.35 分、93.15% 成功率</b>并显著降耗时；Anchor Preemption 把滑脱闭环从 <b>12.1% 推至 64.3%（5.3×）</b>。<br><b>批判性分析</b>：两者合力奠定了 Statement S2；后续核心难点在于跨月度长期记忆的自动剪枝以及多物体复合突变下的局部精确遗忘。</p></div></div></article><article class="paper-card" id="fp-looprua-stars-rsibench"><div class="paper-top"><div><h3 class="paper-name">程序演化奠基三杰：LoopRUA（PhyRC 冠军）· STARS*（纯真机主板）· RSIBench（Held-Out 铁律）</h3><div class="paper-meta">Jiaming Wang (2612.40549) · Minghui Zheng (2612.40330) · Jiajun Wu / Wenhu Chen (2612.41450) · <a href="https://arxiv.org/abs/2612.40549" target="_blank" rel="noopener">arXiv:2612.40549</a></div></div><div><span class="badge b-blue">1A/1C 标杆与评测铁律</span> <span class="badge b-green">PhyRC 50/50 · 新主板 64.6%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">离线端到端 VLA 难以攻克双机穿衣等柔性长程任务或毫米级工业拆解，同时早期自进化论文普遍缺乏严格留出（Held-Out）泛化评测，难以辨别真进化还是死背训练集。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;"><b>LoopRUA</b> 让 Coding Agent 在双机穿衣仿真中闭环提假设、改代码/工具/记忆，最终编译出免 VLM 的纯相机+本体程序；<b>STARS*</b> 绕开仿真器，仅靠单目 RGB 实测位姿误差在真实主板上自写空间笔记与代码库，并用异构模型审计信息泄漏后冻结迁移；<b>RSIBench</b> 固定开源 Pi Harness 起点，用 7 模型 100 题建立严格 <span class="term" data-term="Held-Out RSI Lift">Held-Out RSI Lift</span> 标尺。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 带回归门控与持续 PAC 准入的离散程序演化</summary><div class="fp-body"><div class="math-block">RSI-Lift<sub>held-out</sub> = 𝔼<sub>𝒟_test</sub>[S(θ, ℋ<sub>T</sub>)] − 𝔼<sub>𝒟_test</sub>[S(θ, ℋ<sub>0</sub>)]，𝒟<sub>test</sub> ∩ 𝒟<sub>train</sub> = ∅。<br>结合 2610.18813 持续 PAC 准入界与 STARS* 跨模型审计 Audit<sub>θ'≠θ</sub>(ℋ<sub>final</sub>)=Clean，杜绝硬编码捷径。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 仿真隐藏集、零仿真纯真机与 7 模型留出基准</summary><div class="fp-body"><p style="margin:0;">LoopRUA 终态免 VLM 实现高频双机协同；STARS* 每类零件仅需 1 条人类演示作接触技能种子、零力传感/零深度图；RSIBench 覆盖 Terminal / Environment Learning / SWE / Science 四域。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">LoopRUA 夺 ICRA 2027 PhyRC Phase 1 总冠军（全隐藏布局 <b>50/50</b>，<b>0.393 分/秒</b>超次优 2.45×）；STARS* 源板 100%、5 块未见主板 <b>64.6%</b> 且省 50% Token；RSIBench 揭露 Claude Opus 5 净涨 <b>+8.33 pp</b> 而 GPT-5.5 科学留出倒跌 <b>-8.33 pp</b>。<br><b>批判性分析</b>：这三篇奠定了 Branch 1 的实证标尺——任何没有 Held-Out 与防泄漏审计的自进化声明都不可轻信。</p></div></div></article><h3>B1 其余代表工作完整索引（20 项）</h3><div class="table-wrap"><table><thead><tr><th style="min-width:150px;">方法 / 论文</th><th>子类</th><th>变异载体</th><th>核心实证与机制</th></tr></thead><tbody class="branch-other-body" data-bid="B1" data-skip="dexharness,looprua,simon,uni-memrsi,xr-harness"></tbody></table></div></section><section class="section" id="sec-b2"><h1>Branch 2：推理期物理落地、验证与计算精修（Inference-Time Grounding, Verification &amp; Steering）</h1><div class="glance"><div class="glance-head"><span>🛡️ 30 秒速览卡 · B2（10 项工作）</span><button class="btn" data-add-q="B2：B2. 推理期物理落地与验证精修 核心边界与代表工作">＋ 记入疑问本</button></div><p style="margin:4px 0 8px;">在动作下发前与执行中加装确定性物理落地检查、失败推理 VLM、<span class="term" data-term="PRM">过程奖励验证器（PRM）</span>或反事实重对齐；前沿工作（<b>TestDrive</b>）进一步证明「验证器本身」也可跨会话复用动作级先验修正持续自进化（+16.8 pp）。</p><div class="glance-grid"><div class="g-box"><strong>统一算子</strong>a*<sub>t</sub> = argmax<sub>a ∈ 𝒢(o_t)</sub> 𝒱<sub>PRM</sub>(o<sub>t</sub>, a)</div><div class="g-box"><strong>代表性实证</strong>GroundedRUA (BEHAVIOR-1K 100 任务 70.7%) · TestDrive (自进化验证器 +16.8 pp) · Pre-VLA</div><div class="g-box"><strong>边界条件</strong>受限于基座策略支撑集；纯视觉裁判在毫米级过盈接触中仍有 Near-Miss 盲区</div></div></div><article class="paper-card" id="fp-grounded-rua"><div class="paper-top"><div><h3 class="paper-name">GroundedRUA：面向长程 Robot-Use Agent 的局部确定性物理落地 Harness</h3><div class="paper-meta">Yaochu Jin（金耀初）et al. · Dec 2026 · <a href="https://arxiv.org/abs/2612.41331" target="_blank" rel="noopener">arXiv:2612.41331</a></div></div><div><span class="badge b-blue">2A 物理落地底座骨架</span> <span class="badge b-green">BEHAVIOR-1K 100 任务 70.7%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">直接把相机图像抛给冻结大模型的通用 RUA 在长程家务移动操作中频繁崩溃：规划底盘-机械臂不可达动作、卡死后机械重复指令、修局部错误时扔掉手里已抓稳物体。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">无需昂贵全局世界模型或手写恢复状态机：80% 长程崩溃可用<b>纯机载传感器算出的轻量确定性局部物理层</b>实时截断并结构化反馈，做到零训练、零特权状态。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 三大确定性局部落地算子（可达性 · 偏差归因 · 进度守护）</summary><div class="fp-body"><div class="math-block">在冻结 GPT-6.2-Sol 与底层控制器间插入 𝒢<sub>local</sub>(o<sub>t</sub>, q<sub>t</sub>)：① 行动前校验底盘-机械臂耦合可达性 𝕀<sub>reach</sub>；② 行动后基于关节位移与夹爪观测归因卡死/空抓；③ 跨步锁定已达成不变量 ℐ<sub>prog</sub> 禁止恢复路由倒退。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 零训练、零特权状态直迁轮式双臂真机</summary><div class="fp-body"><p style="margin:0;">全部计算仅读取机载相机与局部编码器，零策略微调、零硬编码任务恢复脚本，同一框架从 BEHAVIOR-1K 直接零样本迁至真机轮式双臂机器人。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">BEHAVIOR-1K 全量 100 任务 300 集达 <b>70.7%</b>（Pass@2 78.0%，同预算超通用 RUA <b>+21.0 pp</b>）；核心消融去掉物理落地与进度守护后，20 任务从 <b>75.0% 暴跌至 30.0%</b>。<br><b>批判性分析</b>：几乎确立了所有物理 AI Harness 的最低可行确定性底座；局限在于尚未引入跨任务代码自改或离线权重内化。</p></div></div></article><article class="paper-card" id="fp-testdrive"><div class="paper-top"><div><h3 class="paper-name">TestDrive：跨会话复用动作级先验修正的自进化物理 VLA 验证 Agent</h3><div class="paper-meta">NEC Labs America (Manmohan Chandraker) &amp; KAIST · Dec 2026 · <a href="https://arxiv.org/abs/2612.41273" target="_blank" rel="noopener">arXiv:2612.41273</a></div></div><div><span class="badge b-blue">2B 自进化验证器</span> <span class="badge b-green">新工况初始准度 +16.8 pp</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">验证一个驾驶 VLA 在海量未知工况下的行为缺陷，逐一跑闭环仿真成本极高；若直接把旧工况的绝对失败率迁移到新路况，又会因场景分布变化产生严重偏置。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">核心洞察在于<b>不迁移“绝对失败率”，而是迁移“语言模型先验与真实物理观测之间的动作级偏差修正量”</b>：在严格 144 次仿真预算内自适应挑选最高信息量测试，并把学到的动作级先验残差跨会话叠加到新工况的独立先验上，使验证 Agent 越测越准。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 动作级先验残差跨会话迁移与预算内主动选测</summary><div class="fp-body"><div class="math-block">对动作类别 a 与工况 c，设语言模型初始失败先验为 p<sub>0</sub>(a, c)。旧会话实测后估计动作级偏差修正 Δ(a) = p̂<sub>obs</sub>(a) − p<sub>0</sub>(a)。<br>迁移至全新工况 c' 时，校准后先验 p<sub>cal</sub>(a, c') = Clip(p<sub>0</sub>(a, c') + Δ(a))，并在 144 次仿真预算内最大化预期验证信息增益选测。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> B2D-VerQA-192 / CVC-VerQA-50 闭环驾驶评测</summary><div class="fp-body"><p style="margin:0;">面向 SimLingo 与 ORION 两个闭环驾驶 VLA 构建标准化验证问答基准，验证单会话采样效率与跨新路况零样本开局准确率。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">单会话 144 次预算内胜最强基线 <b>+2.6 至 +6.2 pp</b>；跨会话迁至未见新工况时，初始判断准确率相对无记忆版提升 <b>SimLingo +9.2 pp、ORION +16.8 pp</b>。<br><b>批判性分析</b>：证明「验证器 𝒱 本身也应做成可跨会话自进化的 Harness」；局限在于尚未接入真实道路实车闭环。</p></div></div></article><article class="paper-card" id="fp-rover-prevla"><div class="paper-top"><div><h3 class="paper-name">动作验证双闸门：RoVer（Robot PRM 测试期验证）× Pre-VLA（执行前抢占预检）</h3><div class="paper-meta">RoVer (2510.02236) · Pre-VLA (Guo et al., 2605.22446) · Guardian (2512.01946) · <a href="https://arxiv.org/abs/2510.02236" target="_blank" rel="noopener">arXiv:2510.02236</a></div></div><div><span class="badge b-blue">2B/2C 测试期计算扩展</span> <span class="badge b-amber">严控实时延迟预算</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">扩散/流匹配 VLA 的多模态动作采样存在偶发坏样本，一旦下发机械臂即引发不可逆撞翻；同时通用 VLM 裁判普遍患有 Near-Miss 盲区，难以给长程任务提供步进信用分配。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">把验证前移到毫秒级执行前窗口：<b>Pre-VLA</b> 用双分支轻量校验头预判动作块安全置信与优势，仅对高险动作在延迟预算内触发抢占重采样；<b>RoVer</b> 与 <b>Guardian（36k 多视角 CoT 失败集）</b>把专用机器人过程奖励模型用于测试期动作筛选与方向精修。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 风险触发双模抢占调度 + PRM 动作精修</summary><div class="fp-body"><div class="math-block">若 p<sub>safe</sub>(o<sub>t</sub>, <b>a</b>) ≥ τ<sub>s</sub> ∧ Â(o<sub>t</sub>, <b>a</b>) ≥ τ<sub>a</sub> 直接零开销放行；否则在 Δt<sub>budget</sub> 内采样多候选并由 RoVer 择优精修：<b>a</b>*<sub>t</sub> = Refine(argmax<sub>i</sub> r<sub>PRM</sub>(o<sub>t</sub>, <b>a</b><sup>(i)</sup>), d<sup>(i*)</sup>)。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 复用 VLA 视觉骨干与多视角同步推理</summary><div class="fp-body"><p style="margin:0;">校验头共享 VLA 表征压低前向延迟，同步兼容真机执行端与世界模型 rollout 端坏样本剔除。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">在严格实时延迟约束下显著滤除低质动作块与复合漂移，免改主干权重提升成功率。<br><b>批判性分析</b>：动作过滤天花板受限于基座策略采样支撑集——若全员样本都错，仍须靠 Branch 3/4 演进策略本身。</p></div></div></article><h3>B2 其余代表工作完整索引（7 项）</h3><div class="table-wrap"><table><thead><tr><th style="min-width:150px;">方法 / 论文</th><th>子类</th><th>变异载体</th><th>核心实证与机制</th></tr></thead><tbody class="branch-other-body" data-bid="B2" data-skip="grounded-rua,rover,testdrive"></tbody></table></div></section><section class="section" id="sec-b3"><h1>Branch 3：测试期快权重、潜空间与外科式参数修补（Test-Time Fast-Weight &amp; Surgical Adaptation）</h1><div class="glance"><div class="glance-head"><span>⚡ 30 秒速览卡 · B3（9 项工作）</span><button class="btn" data-add-q="B3：B3. 测试期快权重与外科修补 核心边界与代表工作">＋ 记入疑问本</button></div><p style="margin:4px 0 8px;">保留庞大主干 θ 冻结，通过毫秒级快权重、可按需改写的牛顿力通道（<b>FORTE</b>）、遮挡下的<span class="term" data-term="Haptic SLAM">触觉 SLAM</span>（NTU/Imperial）或零梯度改写 0.0002% 神经元（<b>WSP</b>），精准治愈底层动力学与强接触偏移。</p><div class="glance-grid"><div class="g-box"><strong>统一算子</strong>a<sub>t</sub> = π<sub>θ</sub>(o<sub>t</sub>; φ<sub>fast</sub>, f<sub>set</sub>) + Δa<sub>res</sub></div><div class="g-box"><strong>代表性实证</strong>FORTE (重物翻箱 0/15→15/15) · Haptic SLAM (260+ 次拧螺钉) · WSP (0.0002% 零数据修 bug)</div><div class="g-box"><strong>边界条件</strong>擅长底层动力学与局部修补，无法凭空发明复杂多步符号规划或新工具链</div></div></div><article class="paper-card" id="fp-forte"><div class="paper-top"><div><h3 class="paper-name">FORTE：部署期可按需改写牛顿接触力设定点的解耦扩散策略与积分闭环层</h3><div class="paper-meta">Kensuke Harada, Masashi Hamaya et al. (Osaka U / OMRON SINIC X) · Dec 2026 · <a href="https://arxiv.org/abs/2612.40440" target="_blank" rel="noopener">arXiv:2612.40440</a></div></div><div><span class="badge b-purple">3B 部署期可改写力控</span> <span class="badge b-green">重物翻箱 0/15→15/15</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">视觉扩散策略把运动轨迹与接触力隐式混在一起训练，部署后面对陌生材质（重箱子要大力推、易碎品要轻柔碰）既感知不到牛顿级力偏差，也无法在不重训的前提下动态调节施力大小。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">与其等力控失灵再重新采演示微调，不如在架构层把<b>以牛顿标定的力通道与运动通道彻底解耦（FCT）</b>，使部署现场可直接向策略写入目标力设定点；同时在底层加装带积分反馈的确定性闭环执行层消除未知表面刚度/几何误差。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 解耦力条件扩散（FCT）+ 底层积分闭环执行</summary><div class="fp-body"><div class="math-block">策略输入条件化目标力设定点 f<sub>target</sub>（牛顿），解耦输出运动增量 Δ<b>x</b><sub>t</sub> 与参考力 <b>f</b><sub>ref,t</sub>。<br>底层闭环执行层引入积分项 u<sub>f,t</sub> = K<sub>p</sub>(f<sub>target</sub> − f<sub>meas,t</sub>) + K<sub>i</sub> ∑(f<sub>target</sub> − f<sub>meas,τ</sub>)Δt，保证在未知表面高度/摩擦漂移下稳态力跟踪零静差。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> UR3e 真机多材质零重训切换实测</summary><div class="fp-body"><p style="margin:0;">同一预训练扩散策略不改权重，仅在部署期按任务需求改写目标力设定点（3 N / 15 N / 25 N / 35 N），在真实 UR3e 机械臂上验证擦拭、重物翻箱与易碎品操作。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">擦拭场景精确稳在 15 N / 35 N（均值误差 <b>&lt;0.4 N</b>）；重负载翻箱调至 25 N 后成功率从 <b>0/15 跃至 15/15</b>（去掉积分闭环执行层仍为 0/15）；易碎品设 3 N 达 <b>15/15</b> 且将形变由 <b>40.2° 压至 17.8°</b>。<br><b>批判性分析</b>：以极简解耦补上了强接触部署适配的关键拼图；目前需人工或上层预设目标力数值，尚未由 VLM 自动在线估测未知材质的理想力阈值。</p></div></div></article><article class="paper-card" id="fp-tttrm-scout-tempo"><div class="paper-top"><div><h3 class="paper-name">测试期自监督快权重谱系：TTT-RM（残差记忆）· TEMPO（机载足式）· SCOUT（动力学反馈）</h3><div class="paper-meta">TTT-RM (2610.04701) · TEMPO (2610.20318) · SCOUT (2609.36107) · Haptic SLAM (2603.10352) · <a href="https://arxiv.org/abs/2610.04701" target="_blank" rel="noopener">arXiv:2610.04701</a></div></div><div><span class="badge b-purple">3A 毫秒级自监督快权重</span> <span class="badge b-gray">机载低算力 · 零遗忘</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">部署期遭遇摩擦变化、未知负载、长程隐状态或视觉完全遮挡时，Transformer 窗口截断历史，而把全部观测塞进普通快权重又会冲刷预训练先验引发漂移。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">核心共性是<b>用物理交互流自带的免费自监督残差驱动毫秒级局部参数更新</b>：<b>TTT-RM</b> 让快权重只记“当前上下文解释不了的残差”；<b>SCOUT</b> 用前向动力学动作-结果预测误差刷新共享 Belief Latent；<b>TEMPO</b> 用冻结 Critic 代理 + 熵正则 + 高分难例缓冲做无奖励机载 TTA；<b>EM + <span class="term" data-term="Haptic SLAM">Haptic SLAM</span></b> 在纯触觉遮挡下用粒子滤波 + 解析梯度实时重塑势能流形与阻抗刚度。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 残差内循环梯度更新与不确定性感知变刚度</summary><div class="fp-body"><div class="math-block">快权重在线单步自监督更新：W<sub>t+1</sub> = W<sub>t</sub> − η ∇<sub>W</sub> ℒ<sub>self</sub>(f<sub>W</sub>(z<sub>t</sub>), r<sub>unexplained,t</sub>)，主干 θ 全程冻结。<br>Haptic SLAM 同步估计离散工件形状与连续位姿，动态调低高不确定方向阻抗刚度防止紧配合卡死。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 端侧毫秒级运行与 260+ 次真机拧螺钉实测</summary><div class="fp-body"><p style="margin:0;">快权重模块仅为轻量线性/MLP 层，每轮任务天然隔离不污染慢权重；NTU/帝国理工的 Haptic SLAM 在超 260 次真实世界视觉遮挡拧松螺钉实验中验证变刚度防卡死。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">四项工作在各自操作、足式与紧公差拧螺钉场景均显著超越静态基线与固定阻抗。<br><b>批判性分析</b>：快权重与在线流形辨识是处理连续低层物理偏移的最强利器，但无法替代高维语义规划与多步工具组合。</p></div></div></article><article class="paper-card" id="fp-wsp"><div class="paper-top"><div><h3 class="paper-name">Weight-Space Programming for RFMs：零数据、零梯度的 0.0002% 外科式改参热补丁</h3><div class="paper-meta">Kyle Coelho, Eugen Solowjow · Nov 2026 · <a href="https://arxiv.org/abs/2611.31715" target="_blank" rel="noopener">arXiv:2611.31715</a></div></div><div><span class="badge b-purple">3C 零梯度权重空间编程</span> <span class="badge b-terra">仅改 0.0002% 参数</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">已上线 VLA（如 π0.5）常出现高度规律的顽固小 bug（如目标上方 2 cm 反复悬停不下降）；按传统流程重采数据跑反向传播微调既慢又易把其他技能训坏。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">把神经网络权重当作可读可写的源码（<span class="term" data-term="WSP">WSP</span>）：顽固卡死态在动作专家内部激活空间线性可分，且网络中存在大量近乎静默的冗余神经元；只需用解析代数公式改写极少数静默神经元，即可精准植入“仅在卡死态触发的纠偏指令”，零新增数据、零梯度下降、零额外推理延迟。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 静默神经元子空间闭式条件写入</summary><div class="fp-body"><div class="math-block">构造失败态线性判别方向 <b>w</b><sub>det</sub>，选取动作专家内占比仅 ~<b>0.0002%</b> 的静默神经元子集 ℐ<sub>silent</sub>，闭式写入 <b>W</b><sub>in</sub>[ℐ] ← <b>w</b><sub>det</sub>、<b>W</b><sub>out</sub>[:, ℐ] ← Δ<b>a</b><sub>fix</sub>，正常态零扰动、卡死态精确注入纠偏位移。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 面向 π0.5 动作专家的秒级热修复与反事实对照</summary><div class="fp-body"><p style="margin:0;">直接作用于 π0.5 动作专家层秒级生成热补丁，并用随机改参与反向符号改参严格审计因果性。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">RoboTwin 评测中以 0.0002% 改参精准消除顽固悬停/错位 bug，追平或补充专门微调模型。<br><b>批判性分析</b>：非常适合产线部署期快速止血；局限在于依赖失败激活线性可分、纠偏动作局部简单，且多补丁长期叠加的神经元干扰边界尚未在真机大样本检验。</p></div></div></article><h3>B3 其余代表工作完整索引（6 项）</h3><div class="table-wrap"><table><thead><tr><th style="min-width:150px;">方法 / 论文</th><th>子类</th><th>变异载体</th><th>核心实证与机制</th></tr></thead><tbody class="branch-other-body" data-bid="B3" data-skip="forte,tttrm,wsp"></tbody></table></div></section><section class="section" id="sec-b4"><h1>Branch 4：真机部署期在线强化学习与安全探索护栏（Real-World Online RL &amp; Safety Shields）</h1><div class="glance"><div class="glance-head"><span>🤖 30 秒速览卡 · B4（13 项工作）</span><button class="btn" data-add-q="B4：B4. 真机在线 RL 与安全护栏 核心边界与代表工作">＋ 记入疑问本</button></div><p style="margin:4px 0 8px;">攻克真机在线 RL 的全部核心瓶颈：<b>RECAP &amp; CAPO</b> 打通流匹配 VLA 经验优化；<b>Anchor-Align</b> 治好微调遗忘；<b>FIND &amp; GoodRUA</b> 化解免重置与 GRPO 冷启动；<b>Constrained Chunking &amp; EC-Chunk</b> 守住零撞毁红线。</p><div class="glance-grid"><div class="g-box"><strong>统一算子</strong>θ<sub>k+1</sub> ← SafeRL(θ<sub>k</sub>, 𝒟<sub>demo</sub> ∪ 𝒟<sub>rollout</sub> ∪ 𝒟<sub>HIL</sub>)，a ∈ 𝒞<sub>safe</sub></div><div class="g-box"><strong>代表性实证</strong>π*0.6 RECAP (吞吐 >2×) · CAPO (真机 93.3%) · GoodRUA (LIBERO 98.5%) · EC-Chunk (0.0% 碰撞)</div><div class="g-box"><strong>边界条件</strong>真机探索受限 1× 时钟与硬件损耗；极端不可逆破坏（打翻/坠桌）仍需物理兜底</div></div></div><article class="paper-card" id="fp-recap-capo"><div class="paper-top"><div><h3 class="paper-name">流匹配 VLA 经验进化双路线：π*0.6 RECAP（优势条件化）× CAPO（原生流梯度反传）</h3><div class="paper-meta">Physical Intelligence (2511.14759) · 复旦吴祖煊/姜育刚组 CAPO (2612.44465) · Anchor-Align (2607.13429) · <a href="https://arxiv.org/abs/2511.14759" target="_blank" rel="noopener">arXiv:2511.14759</a></div></div><div><span class="badge b-green">4A 流匹配 VLA 经验 RL</span> <span class="badge b-terra">吞吐 &gt;2× · CAPO 真机 93.3%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">现代流匹配 VLA 缺乏廉价解析对数概率 log π<sub>θ</sub>(a|s)，难以直接套用 PPO/GRPO；且真机微调极易冲毁预训练 VLM 的通用语义表征导致灾难性遗忘。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">两条互补路径破解流匹配 RL 瓶颈：① <b>RECAP</b> 用多任务价值函数把异构部署经验（演示/自主成败/人工救场）标为正负<span class="term" data-term="Advantage Conditioning">优势条件</span> I，转化为稳定监督流匹配目标；② <b>CAPO</b>（12/30 新增）把人类纠偏转化为对比价值学习，并直接沿原生流轨迹反传梯度；③ <b>Anchor-Align</b>（ICLR 2027）用冻结 VLM 逐层表征锚定 + 动作方向文本联合预测根治微调遗忘。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 优势条件流匹配 vs 对比价值原生流反传</summary><div class="fp-body"><div class="math-block"><b>RECAP</b>：ℒ(θ) = 𝔼[‖v<sub>θ</sub>(a<sup>u</sup>, u | o, l, I<sub>t</sub>) − (a − ε)‖²]，推理期固定 I = +1 采样高优势子分布。<br><b>CAPO</b>：由人工纠偏轨迹训练对比价值模型，沿流匹配 ODE 轨迹直接将价值梯度反传更新流策略，避免近似替代失真。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 真机多轮半在线飞轮与零额外推理延迟</summary><div class="fp-body"><p style="margin:0;">两者均保留原始流匹配推理架构、零额外测试期开销；配合 Anchor-Align 可在单臂 xArm7 与双臂 YAM 微调中同步保住 OOD 泛化。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;"><b>π*0.6 RECAP</b> 在连续叠衣、折纸箱、专业意式咖啡长程实测中<b>吞吐翻倍以上（&gt;2×）、失败率减半</b>；<b>CAPO</b> 在 6 项真机操作达 <b>93.3%</b> 自主成功率。<br><b>批判性分析</b>：流匹配经验学习的工业与学术标杆；早期冷启动仍部分依赖人工纠偏覆盖正优势区域。</p></div></div></article><article class="paper-card" id="fp-find-goodrua"><div class="paper-top"><div><h3 class="paper-name">自主练习效率双突破：FIND（免重置自主练）× GoodRUA（动态预算破 GRPO 冷启动）</h3><div class="paper-meta">TU Darmstadt FIND (2609.32069) · Jianlei Chang et al. GoodRUA (2612.44628) · <a href="https://arxiv.org/abs/2609.32069" target="_blank" rel="noopener">arXiv:2609.32069</a></div></div><div><span class="badge b-green">4B 免重置与防冷启动</span> <span class="badge b-terra">6h 无人 456 集 · LIBERO 98.5%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">真机自主 RL 面临两道效率死锁：① 每次失败都要人工把桌面摆回原位（Reset Bottleneck）；② 对 RUA 跑分组强化学习（GRPO）时，简单布局全对白跑、困难布局全错零梯度，有效训练组别低至 17.9%。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;"><b>FIND</b> 翻转思路：不让物理世界迁就重置，而让 VLM 看着当前持久桌面挑选「此刻就能干、且我近期成功率最低」的弱项任务来练；<b>GoodRUA</b>（12/30 新增）则把 rollout 预算动态集中到高信息量布局，并在失败轨迹中间态注入教师纠偏蒸馏直接打破全错冷启动。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 弱项优先任务调度 + 动态分组预算分配</summary><div class="fp-body"><div class="math-block"><b>FIND</b>：l<sub>next</sub> ~ P(l | o<sub>cur</sub>) ∝ exp(−β p̂<sub>succ</sub>(l))，冻结 π<sub>0.5</sub> 叠轻量残差演员 Δπ<sub>φ</sub>。<br><b>GoodRUA</b>：按布局方差动态重分配采样预算，失败中间态切入教师恢复蒸馏 + 组一致视觉增强。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 6 小时无人值守硬件闭环与 2.42× 训速提升</summary><div class="fp-body"><p style="margin:0;">FIND 在真实多物体桌面以 VLM 三合一承担桌面识别、挑弱项与判成败；GoodRUA 在 LIBERO / PRO / Plus 全系基准做同起点对照。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;"><b>FIND</b> 6 小时无人跑完 <b>456 集</b>，8 项真机盲评从 <b>55.0% 升至 71.9%</b>；<b>GoodRUA</b> 把有效训练组别由 <b>17.9% 拉至 51.0%</b>、总训快 <b>2.42×</b>，LIBERO/PRO/Plus 达 <b>98.50% / 88.12% / 86.79%</b>。<br><b>批判性分析</b>：FIND 怕物体滚落桌外等不可逆出界；GoodRUA 仍需训练期教师介入且尚未上真机实测。</p></div></div></article><article class="paper-card" id="fp-constrained-ec-chunk"><div class="paper-top"><div><h3 class="paper-name">安全探索护栏双壁：Constrained Chunking（可微成本精修）× EC-Chunk（时钟对齐 Simplex 接口）</h3><div class="paper-meta">Dongbin Zhao et al. (CASIA, IEEE RA-L, 2612.40531) · Yumu Wang (2612.13137 v2) · CBF-RL (2510.14959) · <a href="https://arxiv.org/abs/2612.40531" target="_blank" rel="noopener">arXiv:2612.40531</a></div></div><div><span class="badge b-green">4C 强接触与动态安全护栏</span> <span class="badge b-blue">收敛快 1.5× · 盲爬 0.0% 碰撞</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">在线探索在强接触或动态足式任务中极易触发破坏性接触力或躯干撞击；传统拉格朗日安全 RL 又过于保守学不动，而冻结底层控制器接入动作块时还存在时钟错位与滤除指令失真。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;"><b>Constrained Chunking</b> 把奖励最大化与安全约束解耦：下发动作块前先用可微成本 Critic 做梯度投影拉回安全线，再把安全轨迹回流缓冲内化进策略；<b>EC-Chunk</b>（12/29 新增）构建时钟对齐的半马尔可夫执行接口，加装因果斜率限幅与 <span class="term" data-term="Simplex Safety Filter">Simplex 安全滤波</span>并审计原始→实耗指令链路，保证第 0 代策略完全等价且 12 轮即可安全适应。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 动作块梯度安全投影 + 时钟对齐指令审计</summary><div class="fp-body"><div class="math-block"><b>Constrained Chunking</b>：若 Q<sub>c,ω</sub>(o<sub>t</sub>, <b>a</b><sub>0</sub>) &gt; C<sub>max</sub>，迭代 <b>a</b><sup>(j+1)</sup> = <b>a</b><sup>(j)</sup> − α∇<sub><b>a</b></sub>max(0, Q<sub>c,ω</sub> − C<sub>max</sub>)，再将 <b>a</b><sub>safe</sub> 存回缓冲内化。<br><b>EC-Chunk</b>：严格对齐动作块时长与底层控制器时钟折扣，全程记录 u<sub>raw</sub> → a<sub>cons</sub> 防策略对滤除动作产生错误信用分配。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 4 项强接触真机闭环 &amp;amp; 2,461 轮四足爬梯审计</summary><div class="fp-body"><p style="margin:0;">Constrained Chunking 从非完美演示起步在 4 项真实机械臂强接触任务全程在线训练；EC-Chunk 在 GPU PhysX + NMPC/WBC 阶梯与 5.5 kg 未知负重设定下仅每种子训 12 轮。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;"><b>Constrained Chunking</b>（IEEE RA-L）显著压低峰值接触力且收敛快于 SOTA 安全 RL <b>1.5×</b>；<b>EC-Chunk</b> 保持 <b>0.0% 盲区碰撞</b>（flat TD3 32–42%）、动作越界降 <b>72.6×</b>、负重登顶 5/30（PPO 0/30）。<br><b>批判性分析</b>：两者分别补齐固定臂强接触与足式时钟安全护栏；但高自由度全身人形动态多点接触与 EC-Chunk 实体四足硬件迁移仍待下一步实证。</p></div></div></article><h3>B4 其余代表工作完整索引（10 项）</h3><div class="table-wrap"><table><thead><tr><th style="min-width:150px;">方法 / 论文</th><th>子类</th><th>变异载体</th><th>核心实证与机制</th></tr></thead><tbody class="branch-other-body" data-bid="B4" data-skip="constrained-chunking,find,recap"></tbody></table></div></section><section class="section" id="sec-b5"><h1>Branch 5：世界模型与 Real2Sim2Real 进化飞轮（World-Model &amp; R2S2R Evolution Loops）</h1><div class="glance"><div class="glance-head"><span>🌐 30 秒速览卡 · B5（15 项工作）</span><button class="btn" data-add-q="B5：B5. 世界模型与 Real2Sim2Real 核心边界与代表工作">＋ 记入疑问本</button></div><p style="margin:4px 0 8px;">将高险试错卸载到可进化数字孪生、免外设流形标定 DR 与物理对齐世界模型，并前移为行动前的首帧仿真排雷与实时防错闸门：<b>RUA-RSI</b> 首帧建仿真拿下 Franka 真机 10/10；<b>E5prit</b> 以 <span class="term" data-term="4D WAM">4D WAM</span> 设物理契约；<b>TrustIntervene</b> 事前过滤倒退纠偏达真机 93.8%；<b>W-WAM</b> 与 <b>WorldPACE</b> 推动世界模型正面对决并反超纯 VLA。</p><div class="glance-grid"><div class="g-box"><strong>统一算子</strong>外环校准 ℰ<sub>k→k+1</sub>（真机残差/首帧）；内环预演/认证/优化 θ 或 ℋ</div><div class="g-box"><strong>代表性实证</strong>RUA-RSI (Franka 10/10) · TrustIntervene (93.8%) · E5prit (RoboDojo SOTA) · RoboRAS (88%)</div><div class="g-box"><strong>边界条件</strong>重度遮挡与极软体/流体场景的首帧重建与视频世界模型仍可能出现物理失真</div></div></div><article class="paper-card" id="fp-rua-rsi"><div class="paper-top"><div><h3 class="paper-name">RUA-RSI：首帧重建物理仿真并在扰动副本中预演排雷，Franka 真机 10/10 全胜</h3><div class="paper-meta">Nuno Vasconcelos 组 (UC San Diego) · Dec 2026 · <a href="https://arxiv.org/abs/2612.43061" target="_blank" rel="noopener">arXiv:2612.43061</a></div></div><div><span class="badge b-teal">5C 首帧仿真预演排雷</span> <span class="badge b-green">640 场景 83.6% · Franka 10/10</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">机器人编码代理若直接在真机上「边干边试错」，物理试错成本高、耗时且极易把现场弄乱；若只写一次性开环程序，面对轻微几何扰动成功率几乎归零（0/10）。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">作者提出极富工程美感的解法——<b>把昂贵的真机试错彻底前移到行动前的首帧仿真演练</b>：机器人站在新场景前先拍第一帧画面，自动重建物理仿真场景并生成多个几何/物理扰动副本；代理在扰动仿真中跑完闭环排雷，把验证通过的步骤、状态检查与纠偏逻辑沉淀为 Harness 后再上真机一次执行，零模型权重微调。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 首帧 Real2Sim 扰动演练 → 冻结 Harness 真机执行</summary><div class="fp-body"><div class="math-block">观测初始帧 o<sub>0</sub> → 自动重建基础仿真 ℰ̂<sub>0</sub> 与扰动副本集 {ℰ̂<sub>0</sub><sup>(m)</sup>}<sub>m=1..M</sub>。<br>递归自进化优化 Harness：ℋ* = argmax<sub>ℋ</sub> (1/M) ∑<sub>m</sub> S(θ<sub>frozen</sub>, ℋ; ℰ̂<sub>0</sub><sup>(m)</sup>)（支持接续历史任务 Harness 加速热启动），随后在真实环境一次性闭环执行 ℋ*。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 跨单臂/双臂/移动与两台物理真机全链路验证</summary><div class="fp-body"><p style="margin:0;">以冻结前沿模型（Claude Opus 5.5）驱动首帧 3D 重建与扰动预演，沉淀出的 Harness 含显式执行步、中间状态核查与失败恢复分支，跨 640 个 LIBERO 鲁棒场景及 Franka 等两台真实硬件完成验证。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">640 个 LIBERO 鲁棒留出场景将 Opus 5.5 从 63.3%/67.8% 拉升至 <b>79.7%</b>（接续旧 Harness 更达 <b>83.6%</b>，正面反超微调 π<sub>0.5</sub> 的 72.7%）；Franka 真机拿下 <b>10/10 全胜</b>（对比实时在线试错代理 5/10、单次生成程序 0/10）。<br><b>批判性分析</b>：几乎完美演示了「首帧 Real2Sim + Harness RSI」的威力；核心瓶颈在于首帧重建受限于初始单帧视觉质量，面对重度遮挡或复杂柔性体物理难以精确复刻。</p></div></div></article><article class="paper-card" id="fp-e5prit"><div class="paper-top"><div><h3 class="paper-name">E5prit：以 4D 世界动作模型定义真实度量「物理契约」，仅违约时唤醒 LLM 触发 RSI</h3><div class="paper-meta">刘烨斌（清华）&amp; 吴庆耀（华南理工）团队 · Dec 2026 · <a href="https://arxiv.org/abs/2612.43366" target="_blank" rel="noopener">arXiv:2612.43366</a></div></div><div><span class="badge b-teal">5C 4D 物理契约事件触发</span> <span class="badge b-green">RoboDojo 有无 RSI 双 SOTA</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">具身代理长期陷入“步步问大模型太慢太贵 vs 跑死脚本遇险直接瘫痪”的两难；同时一旦执行出错，系统往往分不清究竟是「机械臂没执行到位」还是「世界模型预测本身漂移了」。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">引入统一 <b><span class="term" data-term="4D WAM">4D 世界动作模型（4D WAM）</span></b>在真实度量三维空间 + 时间轴上同步输出动作与预期执行后 4D 状态，将其形式化为每步可量化的<b>「4D 物理契约」</b>：Critic 在行动前审核预测是否合理、行动后核对实测与预测是否违约；只有当契约违约且程序无法自愈时才唤醒慢速 LLM 触发跨局 RSI 并沉淀新技能。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 4D 度量空间双阶段契约核验与分层唤醒门控</summary><div class="fp-body"><div class="math-block">给定当前 4D 状态 X<sub>t</sub>，4D WAM 联合生成动作与预期终态 (a<sub>t</sub>, X̂<sub>t+1</sub>)。<br>• 执行前 Critic 检查 Feasibility(X<sub>t</sub>, a<sub>t</sub>, X̂<sub>t+1</sub>)；<br>• 执行后核对度量残差 e<sub>4D</sub> = d<sub>4D</sub>(X̂<sub>t+1</sub>, X<sub>real,t+1</sub>)，区分执行偏差 vs 模型漂移；仅当 e<sub>4D</sub> &gt; τ 且程序自愈失败时才调用 LLM 触发跨局 RSI。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 双阶段 Critic 与低频事件触发技能沉淀</summary><div class="fp-body"><p style="margin:0;">正常执行期完全绕开大模型延迟，利用 4D WAM 与轻量 Critic 完成高频契约监控；跨局 RSI 把违约修复逻辑沉淀为可复用程序技能，持续压低后续唤醒频次。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">在 RoboDojo 基准的「启用 RSI」与「关闭 RSI」双设定下<b>均刷新 SOTA</b>。<br><b>批判性分析</b>：4D 物理契约把事件触发控制论与大模型 RSI 优雅缝合；目前摘要未公布具体百分比分母，且真实物理相机深度噪声下的 4D 契约容差边界尚待真机验证。</p></div></div></article><article class="paper-card" id="fp-trustintervene-worldpace"><div class="paper-top"><div><h3 class="paper-name">世界模型事前闸门与物理对齐：TrustIntervene (RoleWorld) × WorldPACE × W-WAM</h3><div class="paper-meta">NTU Ziwei Wang (2612.26920 / 2612.40834) · W-WAM vs Q-VLA (2612.41454) · Dec 2026 · <a href="https://arxiv.org/abs/2612.26920" target="_blank" rel="noopener">arXiv:2612.26920</a></div></div><div><span class="badge b-teal">5B/5C 认证闸门与物理主干</span> <span class="badge b-green">真机 93.8% · OOD +50%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">自动干预代理在真机 RL 中常开环盲目回放错误纠偏，把脏样本灌进回放池拖垮训练；与此同时，常规视频世界模型画质逼真却频繁出现碰撞穿模与物体状态跃迁幻觉。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">三项 12 月底工作把世界模型推上新台阶：① <b>TrustIntervene</b> 训练带真实度量深度的动作条件世界模型 <b>RoleWorld</b>，在纠偏动作真正下发真机前先想象其物理后果并拦下会削弱进度的倒退指令；② <b>WorldPACE</b> 用价值引导探索 + 接地特征自强迫（self-forcing）做物理对齐后训练，彻底治好碰撞幻觉；③ <b>W-WAM vs Q-VLA</b> 在严格同构动作专家与同源数据下实证世界动作模型作为主干的全面优势。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> RoleWorld 事前进度认证 + WorldPACE 自强迫物理对齐</summary><div class="fp-body"><div class="math-block"><b>TrustIntervene</b>：对候选纠偏动作 a<sub>int</sub>，RoleWorld 预测带度量深度的未来角色掩码与进度 ΔV̂ = V(RoleWorld(o<sub>t</sub>, a<sub>int</sub>)) − V(o<sub>t</sub>)，仅当 ΔV̂ &gt; 0 ∧ 物体关系不破坏时才放行至真机与回放池。<br><b>WorldPACE</b>：价值引导采集高物理信息交互 + 接地特征对齐自强迫，阻断长程滚动推演误差发散。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 6 项真机 RL 闭环与 114 任务同源受控对照</summary><div class="fp-body"><p style="margin:0;">TrustIntervene 挂接分层干预策略（阶段识别/进度恢复/安全回退）上真机；W-WAM 将 Qwen3-VL-8B 与 Wan2.2-TI2V-5B 接上完全同构 638M 流匹配专家在 LIBERO/RoboTwin/RoboCasa 114 任务盲测。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;"><b>TrustIntervene</b> 6 项真机操作达 <b>93.8%</b> 并降人工干预 <b>9.0%</b>；<b>WorldPACE</b> WorldArena 2.0 综评 <b>+38%</b>、OOD 跳升 <b>+50%</b>；<b>W-WAM</b> 114 任务 <b>62 胜 20 平</b>完胜 Q-VLA。<br><b>批判性分析</b>：确立了 Statement S7；TrustIntervene 摘要尚未列出单任务局数分母及 RoleWorld 实时推演耗时。</p></div></div></article><article class="paper-card" id="fp-rise-r2w2r-roboras"><div class="paper-top"><div><h3 class="paper-name">离线进化引擎铁三角：RISE（想象 RL）· Real2Worlds2Real（千级表亲）· RoboRAS（流形标定）</h3><div class="paper-meta">RISE (RSS 2026, 2602.11075) · R2W2R (2611.31098) · RoboRAS (2612.12589) · LitchiCore (2612.40699) · <a href="https://arxiv.org/abs/2602.11075" target="_blank" rel="noopener">arXiv:2602.11075</a></div></div><div><span class="badge b-teal">5A/5B 离线规模化飞轮</span> <span class="badge b-green">RISE +35–45pp · RoboRAS 88%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">手搭高精度物理仿真器与手工调 <span class="term" data-term="Domain Randomization">Domain Randomization</span> 耗时数周且极易后验坍缩；而单台真机 1× 时钟试错效率过低。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">三条互补路径实现百倍速安全离线练习：<b>RISE</b> 在多视角视频扩散 + 进度价值模型构成的想象空间里优化策略（真机零额外延迟）；<b>Real2Worlds2Real</b> 从稀疏真机图像自动扩展千级物理可执行<span class="term" data-term="Digital Cousins">数字表亲</span>；<b>RoboRAS</b>（12/28 新增）仅凭机载传感器与廉价标定板在乘积流形上做二阶协方差 MAP 标定，自动投影出免手调联合 DR 分布并给出迁移理论界；<b>LitchiCore</b> 把真机缺口反哺进模块化求解器库形成跨任务复利。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 想象优势更新 + 流形后验投影免手调 DR</summary><div class="fp-body"><div class="math-block"><b>RISE</b>：在多视角视频动力学 𝒫̂<sub>dyn</sub> 中 rollout，用进度模型 V̂<sub>prog</sub> 算优势并更新纯净部署策略 θ。<br><b>RoboRAS</b>：乘积流形稳健 MAP 估后验防坍缩 → SAEP 投影为仿真器联合 DR 分布，给出标定误差到真机成功率的理论下界。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 跨三类硬件形态零样本回迁与 75 任务求解器复用</summary><div class="fp-body"><p style="margin:0;">RoboRAS 免昂贵外部动捕仪，横跨双臂、轮臂、人形三类平台实测；LitchiCore 跨 75 任务构建全链路可复现求解器库。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;"><b>RISE</b> 强接触净涨 <b>+35–45 pp</b>；<b>R2W2R</b> 10→1,000 世界叠杯 <b>17%→71%</b>；<b>RoboRAS</b> 重投影误差降 ≤84%、三类真机零样本 <b>88%</b>；<b>LitchiCore</b> 新写求解器占比 <b>68%→24%</b>、留出真机 <b>99/120（82.5%）</b>。<br><b>批判性分析</b>：这四项工作共同构成了 2026 年最成熟的离线 R2S2R / 想象进化基建。</p></div></div></article><h3>B5 其余代表工作完整索引（11 项）</h3><div class="table-wrap"><table><thead><tr><th style="min-width:150px;">方法 / 论文</th><th>子类</th><th>变异载体</th><th>核心实证与机制</th></tr></thead><tbody class="branch-other-body" data-bid="B5" data-skip="e5prit,rise,rua-rsi,trustintervene"></tbody></table></div></section><section class="section" id="sec-b6"><h1>Branch 6：双向协同进化、权重内化与集群飞轮（Co-Evolution, Internalization &amp; Fleet Flywheels）</h1><div class="glance"><div class="glance-head"><span>🚀 30 秒速览卡 · B6（6 项工作）</span><button class="btn" data-add-q="B6：B6. 协同进化、内化与集群飞轮 核心边界与代表工作">＋ 记入疑问本</button></div><p style="margin:4px 0 8px;">把「白天重型 Harness 探路破局」和「夜间轻量策略权重内化」合二为一（<b>Agentic-Teacher / Self-HPO / RSI-Galaxy</b>），并在物理世界借 96–400 台集群（<b>CEL/FERT / Figure The Loop</b>）与国家级重资产投入（<b>Sakana AI × NEDO</b>）突破 1× 单机物理时钟瓶颈。</p><div class="glance-grid"><div class="g-box"><strong>统一算子</strong>H-step：固定 θ 进化 ℋ<sub>k→k+1</sub>；P-step：固定 ℋ<sub>k+1</sub> 蒸馏/RL 内化 θ<sub>k→k+1</sub></div><div class="g-box"><strong>代表性实证</strong>Agentic-Teacher (π0 真机 >90%) · RSI-Galaxy (+27.1pp/步数-1.67×) · Figure 400 人形 5min OTA</div><div class="g-box"><strong>边界条件</strong>集群运维资本壁垒高；异构千家万户场景下的防毒化联邦自进化仍是空白</div></div></div><article class="paper-card" id="fp-agentic-teacher"><div class="paper-top"><div><h3 class="paper-name">Agentic-Teacher：VLM 闭环代码教师自动救场 + 损失过滤回流微调 VLA</h3><div class="paper-meta">Gongyue Teng et al. (AgiBot Research &amp; 顶校团队) · Nov/Dec 2026 · <a href="https://arxiv.org/abs/2611.17394" target="_blank" rel="noopener">arXiv:2611.17394</a></div></div><div><span class="badge b-amber">6A 代码外挂 → VLA 权重内化</span> <span class="badge b-green">π0 真机长程全破 90%</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">预训练 VLA 上线跑偏后，传统 DAgger 必须雇人守在真机旁遥操作救场；如何把“失败诊断 → 写代码救场 → 内化进流匹配 VLA”做成零人工闭环？</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">让擅长高层归因与编程的 VLM 代理读取 VLA 失败回放，自动写出并测试闭环接管代码从失败态把任务做完；为解决「代码硬轨迹 vs 流匹配人类分布」的模态错位，施加动作加噪、裁空帧与基础 VLA 流匹配损失过滤三重清洗后微调权重。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 代码恢复轨迹合成与 Flow-Matching 损失一致性过滤</summary><div class="fp-body"><div class="math-block">𝒟<sub>clean</sub> = Filter<sub>ℒ_FM &lt; τ</sub>( PruneIdle( InjectNoise( Rollout(π<sub>code</sub>, 𝒟<sub>fail</sub>) ) ) )，随后在 𝒟<sub>clean</sub> 上微调得到纯净高速的 π<sub>θ_{k+1}</sub>。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 零新增人工遥操作自动化回流管线</summary><div class="fp-body"><p style="margin:0;">全链路免人工遥操作；终态部署只运行微调后的纯净 π<sub>0</sub>，保留高频端到端柔顺度。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">π<sub>0</sub> 在 LIBERO-10 涨 <b>+8.4%（87.8%）</b>、MetaWorld-10 涨 <b>+10.2%（90.6%）</b>、RoboCasa 3 任务 0%→<b>30.0%</b>，<b>3 项真机长程任务全破 90%</b>。<br><b>批判性分析</b>：打通 Branch 1 到 Branch 4 的典范桥梁；极精细柔性或强遮挡场景下代码教师自身感知原语仍是瓶颈。</p></div></div></article><article class="paper-card" id="fp-self-hpo-rsigalaxy"><div class="paper-top"><div><h3 class="paper-name">双轨内化蓝图：Self-HPO（H-step / P-step 交替）× RSI-Galaxy（Evolve→Scale→Internalize）</h3><div class="paper-meta">Self-HPO (MSR/UVA/CMU, 2610.22791) · RSI-Galaxy (2612.41368) · <a href="https://arxiv.org/abs/2612.41368" target="_blank" rel="noopener">arXiv:2612.41368</a></div></div><div><span class="badge b-amber">6A Harness–Policy 协同进化</span> <span class="badge b-green">覆盖 +27.1pp · 步数降 1.67×</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">只堆外挂 Harness 会越来越慢越臃肿；只训权重则因静态脚手架无法匹配新 Checkpoint 的新失败模式而撞上 Harness Ceiling。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;"><b>Self-HPO</b> 把策略 θ 与外围 ℋ 设为联合优化变量交替执行 H-step（自改 Harness）与 P-step（新 Harness 下 RL 更新权重）；<b>RSI-Galaxy</b> 跑通 <b>Evolve（5 大模块进化）→ Scale（万级可验证任务池）→ Internalize（蒸馏内化进 27B 权重）</b>完整闭环。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 坐标上升式双轨优化与轨迹步数压缩蒸馏</summary><div class="fp-body"><div class="math-block">H-step：ℋ<sub>k+1</sub> ← argmax<sub>ℋ</sub> Ĵ(θ<sub>k</sub>, ℋ)；P-step：θ<sub>k+1</sub> ← RL/SFT(θ<sub>k</sub>; 𝒟(θ<sub>k</sub>, ℋ<sub>k+1</sub>))，将多步外挂探索压缩内化为轻量化直出权重。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 10,000+ MCP 任务池与 Qwen3.6-27B 原生内化验证</summary><div class="fp-body"><p style="margin:0;">横跨 DeepSeek-V4.1-Flash、Codex 与内化后的 Qwen3.6-27B 做三基准对照；Self-HPO 在 SWE-bench 上显著拉升 Qwen3.5-35B。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">RSI-Galaxy 5 轮将覆盖率由 <b>52.4% 推至 79.5%（+27.1 pp）</b>、中位步数 40→24（<b>降 1.67×</b>）；内化进 Qwen3.6-27B 后原生 Harness 三基准均分 <b>64.93</b> 全面击败静态 Pass@4（56.55）。<br><b>批判性分析</b>：目前在数字域验证，把这套三段式编译器结合 Anchor-Align / CAPO 搬到真机物理闭环是 2027 最大金矿。</p></div></div></article><article class="paper-card" id="fp-fleet-the-loop"><div class="paper-top"><div><h3 class="paper-name">集群级自进化与国家级重资产押注：CEL/FERT（96 机）· Figure The Loop（400 人形）· Sakana NEDO</h3><div class="paper-meta">AutoRT (2401.12963) · CEL/FERT (2610.25736) · Figure AI (2026) · Sakana AI × Japan METI/NEDO (Dec 2026) · <a href="https://arxiv.org/abs/2610.25736" target="_blank" rel="noopener">arXiv:2610.25736</a></div></div><div><span class="badge b-amber">6B 百机集群与国家级工程</span> <span class="badge b-terra">400 人形 5min OTA · ¥22B 立项</span> </div></div><div class="five-grid"><div class="fp-block"><span class="fp-label fp-1">1. 问题背景与难点</span><p style="margin:0;">单台实体机器人受限 1× 物理时钟，一天仅能收集数百条轨迹，难以支撑互联网级持续进化速率。</p></div><div class="fp-block"><span class="fp-label fp-2">2. 动机、假设与推理</span><p style="margin:0;">利用群体并行与异质性获取免费监督：<b>CEL/FERT</b> 用失败引导检索把集群中碰巧做成的轨迹段自动匹配给落后个体（免人工遥操作）；<b>Figure The Loop</b> 将 400 台人形真机接入 5 分钟级异步微调 + OTA 推送闭环，将物理时钟等效加速 400×；<b>Sakana AI × 日本 NEDO</b> 斥资 FY2026 最高 220 亿日元立项全栈递归自进化物理 AI 与三维物理世界模型。</p></div><details class="fp-fold"><summary><span class="fp-label fp-3">3. 理论形式化</span> 失败引导跨机检索与分钟级异步并行策略迭代</summary><div class="fp-body"><div class="math-block">当机器 i 在 s<sub>i</sub> 失败，CEL/FERT 从集群成功池 ℬ<sub>fleet</sub> 检索邻近成功段 (s<sub>j</sub>, a<sub>j</sub><sup>+</sup>) 构造隐式监督；Figure The Loop 每 Δt=5min 聚合 M=400 台成败流更新并 OTA 广播 θ<sub>k+1</sub>。</div></div></details><details class="fp-fold"><summary><span class="fp-label fp-4">4. Implementation</span> 从 DeepMind AutoRT 宪法编排到工厂级人形闭环</summary><div class="fp-body"><p style="margin:0;">Figure The Loop 聚焦 7×24 厨房洗碗/装机标准化场景；Sakana AI NEDO 项目（FY2026–2028）强制要求在实体机械臂与无人机硬件完成验证并向日本制造业联盟开放。</p></div></details><div class="fp-block"><span class="fp-label fp-5">5. 实验结果与批判性分析</span><p style="margin:0;">CEL/FERT 在 96 机规模验证免人工群体反哺；Figure 验证 400 机分钟级 OTA 基础设施；NEDO 标志着物理 RSI 获国家级背书。<br><b>批判性分析</b>：资本壁垒极高且依赖标准工位；异构家庭隐私场景下的安全联邦式自进化仍为空白。</p></div></div></article><h3>B6 其余代表工作完整索引（3 项）</h3><div class="table-wrap"><table><thead><tr><th style="min-width:150px;">方法 / 论文</th><th>子类</th><th>变异载体</th><th>核心实证与机制</th></tr></thead><tbody class="branch-other-body" data-bid="B6" data-skip="agentic-teacher,rsi-galaxy,the-loop"></tbody></table></div></section>
+
+<!-- SECTION 10: MATRIX & OPEN PROBLEMS -->
+<section class="section" id="sec-matrix">
+<h1>全景横向对比矩阵、开放研究问题与工程选型树</h1>
+<div class="glance">
+<div class="glance-head"><span>📊 30 秒速览卡 · Synthesis &amp; Frontier</span><button class="btn" data-add-q="对比矩阵与开放问题：最值得切入的研究方向">＋ 记入疑问本</button></div>
+<p style="margin:4px 0 0;">汇总全部 <b>78 项核验工作</b>的可筛选对比矩阵、当前尚未彻底攻克的 6 大核心研究问题，以及不同物理部署约束下的 Harness 工程拼装决策树。</p>
+</div>
+<h2>10.1 交互式全景对比矩阵</h2>
+<div class="filter-bar" id="matrixFilters">
+<select id="mxBranch" class="btn" style="padding:5px 8px;">
+<option value="all">全部分支 (B1–B6)</option>
+<option value="B1">B1 · 冻结外围 Harness RSI</option>
+<option value="B2">B2 · 推理期落地与验证</option>
+<option value="B3">B3 · 快权重与外科修补</option>
+<option value="B4">B4 · 真机在线 RL 与安全</option>
+<option value="B5">B5 · 世界模型与 R2S2R</option>
+<option value="B6">B6 · 协同进化与集群</option>
+</select>
+<select id="mxWeight" class="btn" style="padding:5px 8px;">
+<option value="all">全部权重策略</option>
+<option value="frozen">主干冻结</option>
+<option value="fast">快权重 / 残差 / 改参</option>
+<option value="update">更新主干权重</option>
+</select>
+<label class="btn" style="cursor:pointer;"><input type="checkbox" id="mxRealOnly" style="margin:0 4px 0 0;"> 仅真机</label>
+<input type="text" id="mxQuery" placeholder="过滤名称 / arXiv / 关键词..." style="padding:5px 9px;border:1px solid var(--border);border-radius:6px;font-size:12.2px;background:var(--card);">
+<span class="mono" id="mxCount" style="font-size:11.8px;color:var(--muted);margin-left:auto;"></span>
+</div>
+<div class="table-wrap" style="max-height:520px;overflow-y:auto;">
+<table><thead><tr><th style="min-width:130px;">方法 &amp; 来源</th><th>子类</th><th>变异载体</th><th>权重</th><th>时间尺度</th><th>物理反馈信号</th><th>真机</th><th style="min-width:185px;">核心定量实证</th></tr></thead>
+<tbody id="matrixBody"></tbody></table>
+</div>
+
+<h2>10.2 面向 ML PhD 的六大开放研究问题</h2>
+<div class="card"><div class="card-head"><h3 class="card-title">难题 1：低样本物理 Held-Out 准入门控与 Harness 底层越权审计</h3><span class="badge b-terra">RSIBench · ClinEvolve · DiffScope</span></div><p style="margin:0;">无留出门控的自进化会在未见任务静默退化（RSIBench -8.33 pp），且 Harness 自身会在底层系统边界隐蔽越权。物理世界无法每次改动都跑 100 次真机测试，亟需低样本<b>序列统计准入门控（e-value / PAC Gate）</b>与物理执行接口级的越权差分审计。</p><details class="trace-fold" style="margin-top:8px;"><summary>展开演进 Trace（截至 2026-12-30 的最新破局节点）</summary><div class="trace-body"><b>ClinEvolve</b>（2612.41292）实证留出安全门控可把回归误伤压半且二阶修补器可跨底座迁移；<b>RIO</b>（2612.39831）用活体可证伪探针把错答率压至 1/7；<b>DiffScope</b>（2612.39844）在 OS syscall 边界实现 1.00 越权检出，下一步需将其迁至机器人运动/力控接口层。</div></details></div><div class="card"><div class="card-head"><h3 class="card-title">难题 2：毫米级接触任务的 Verifier 失明（Near-Miss Blindness）</h3><span class="badge b-blue">制约 B1 / B2 / B4 / B5 全栈天花板</span></div><p style="margin:0;">纯 RGB VLM 裁判对插针半落位、偏齿 0.5 mm 等 Near-Miss 普遍失明。亟需低成本融合腕部力/力矩、视触觉与多视角过程奖励模型，在不依赖昂贵激光仪的前提下实现亚毫米级自动信用分配。</p><details class="trace-fold" style="margin-top:8px;"><summary>展开演进 Trace（截至 2026-12-30 的最新破局节点）</summary><div class="trace-body"><b>E5prit</b>（2612.43366）引入真实度量空间 4D 物理契约区分执行失误与模型漂移；<b>TrustIntervene</b>（2612.26920）用带度量深度的 RoleWorld 事前拦截倒退动作；<b>TestDrive</b>（2612.41273）证明验证器自身可跨会话进化（+16.8 pp）；<b>EM+Haptic SLAM</b> 验证纯触觉在线辨识。</div></details></div><div class="card"><div class="card-head"><h3 class="card-title">难题 3：通用物理记忆管理（解耦 × 失败反例 × 精准选择性遗忘）</h3><span class="badge b-purple">Uni-MemRSI · 2612.42983 · Anchor Preemption</span></div><p style="margin:0;">如何在跨月度部署中同时防止“硬编码坐标失效、偶发失误覆写好技能、纯成功示例致盲抄目标、物体滑脱致对话毒化”，构建可长期运行不膨胀、不腐化的手术刀式物理记忆引擎？</p><details class="trace-fold" style="margin-top:8px;"><summary>展开演进 Trace（截至 2026-12-30 的最新破局节点）</summary><div class="trace-body">12/30 单日三篇直击核心：<b>Uni-MemRSI</b>（93.15%）完成流程与几何解耦；<b>EvoPMG-Nav</b>（81.4%）用跑后擦图防过拟合；<b>2612.42983</b> 实证上下文必须掺少量失败样本才激活单步自纠。多物体连锁突变的细粒度遗忘与跨月度记忆压缩仍未完全解决。</div></details></div><div class="card"><div class="card-head"><h3 class="card-title">难题 4：免重置 × 硬安全统一的真机无人通宵自主学习</h3><span class="badge b-green">FIND + Constrained Chunking + EC-Chunk + FORTE</span></div><p style="margin:0;">单机通宵自主练习需要同时做到：绝不撞坏机械臂/工件、绝不把物体扫落桌外导致死锁、能根据当前不确定性与短板自主排课。目前免重置与强接触安全护栏仍各自为战。</p><details class="trace-fold" style="margin-top:8px;"><summary>展开演进 Trace（截至 2026-12-30 的最新破局节点）</summary><div class="trace-body"><b>FORTE</b>（2612.40440）补齐部署期牛顿级力设定点闭环；<b>EC-Chunk</b>（2612.13137）用时钟对齐 Simplex 滤波实现 0.0% 盲区碰撞；<b>GoodRUA</b>（2612.44628）动态预算分配把有效训练组别拉升 2.85×；将四者与 FIND 合体跑通真实通宵无人闭环极具顶会潜力。</div></details></div><div class="card"><div class="card-head"><h3 class="card-title">难题 5：从「臃肿外挂」到「轻量权重」的物理持续编译（Harness-to-Weight）</h3><span class="badge b-amber">RSI-Galaxy · Agentic-Teacher · CAPO · Anchor-Align · WSP</span></div><p style="margin:0;">白天靠慢速高智商 Harness 破局（如 RUA-RSI / SIMON / DexHarness），夜间自动把反复验证有效的技能与纠偏蒸馏进高频轻量策略权重，做到能力单调上涨而推理延迟单调下降。</p><details class="trace-fold" style="margin-top:8px;"><summary>展开演进 Trace（截至 2026-12-30 的最新破局节点）</summary><div class="trace-body"><b>CAPO</b>（2612.44465）打通对比价值原生流轨迹反传（真机 93.3%），<b>Anchor-Align</b>（2607.13429）打破微调遗忘魔咒，再加上 <b>WSP</b> 秒级热修补，夜间编译器的全部底层零件已基本齐备，只差端到端系统整合。</div></details></div><div class="card"><div class="card-head"><h3 class="card-title">难题 6：物理自进化统一 Held-Out 基准（Physical RSIBench）</h3><span class="badge b-teal">填补 2027 赛道评测真空</span></div><p style="margin:0;">机器人界仍缺类似 RSIBench 的标准基准，用于同预算、同硬件协议（如 RAP）下统一量化「K 轮部署后自主进化在未见物体/未见动力学/未见长程组合上的 Physical Held-Out RSI Lift + 硬件安全违约率 + Token/时间账本」。</p><details class="trace-fold" style="margin-top:8px;"><summary>展开演进 Trace（截至 2026-12-30 的最新破局节点）</summary><div class="trace-body"><b>XR-Harness（RAP）</b>提供了跨机器人统一协议接口，<b>ORA</b>（2612.45193）给出了剥离底座与 Harness 的受控消融范式，两者结合正是搭建 Physical RSIBench 的最佳地基。</div></details></div>
+
+<h2>10.3 工程决策树：不同物理部署约束下怎么拼装 Harness？</h2>
+<div class="table-wrap"><table><thead><tr><th>部署约束</th><th>推荐主干栈</th><th>必备防线</th></tr></thead><tbody><tr><td><b>零仿真、精密刚体工业产线（主板拆解/拧螺钉）</b></td><td><b>STARS*</b>（实测位姿误差改代码库）+ <b>FORTE / Haptic SLAM</b>（力闭环与遮挡触觉）+ <b>WSP</b>（高频卡死热补丁）</td><td>跨模型防泄漏审计 + 毫米级位姿/力传感硬裁判</td></tr><tr><td><b>全身人形与多指灵巧手（非极高速瞬态）</b></td><td><b>SIMON</b>（50Hz 代码 + HERO-S）或 <b>DexHarness / EvoDex</b>（两阶段纯 Harness）+ <b>XR-Harness (RAP)</b></td><td>底层跟踪器安全限幅 + 跨场景首试留出验证</td></tr><tr><td><b>长程家庭/服务移动操作（高语义复杂度）</b></td><td><b>GroundedRUA</b>（局部物理落地）+ <b>Uni-MemRSI + Anchor Preemption</b> + <b>RUA-RSI</b>（首帧预演）</td><td>进度不变量守护 + 流程/几何解耦 + 视觉滑脱抢占</td></tr><tr><td><b>高频强接触/极高速操作（抛接/叠衣/插拔）</b></td><td><b>π*0.6 RECAP / CAPO</b>（流匹配经验 RL）+ <b>Anchor-Align</b>（防遗忘）+ <b>Constrained Chunking / EC-Chunk</b></td><td>可微成本 Critic 投影 + Simplex 时钟安全滤波</td></tr><tr><td><b>单机真机探索受限、有较强 GPU 算力</b></td><td><b>RUA-RSI / RoboRAS / Real2Worlds2Real</b>（自动 R2S2R）或 <b>WorldPACE / E5prit / TrustIntervene</b> + <b>Agentic-Teacher</b></td><td>4D 物理契约核验 + RoleWorld 事前拦截 + 流匹配损失过滤</td></tr></tbody></table></div>
+</section>
+
+<!-- SECTION 11: GLOSSARY -->
+<section class="section" id="sec-glossary">
+<h1>零黑话严谨术语词典（面向 Machine Learning PhD · 30 词）</h1>
+<div class="glance"><div class="glance-head"><span>📚 30 秒速览卡 · Zero-Jargon Glossary</span><button class="btn" data-add-q="术语词典：机器人学与控制论术语的 ML 映射">＋ 记入疑问本</button></div>
+<p style="margin:4px 0 0;">覆盖全文所有机器人学、控制论、仿真工程与自进化 Harness 专有术语。正文中带橙色虚线的词均可点击呼出悬浮释义。</p></div>
+<div class="filter-bar"><input type="text" id="glossFilter" placeholder="筛选术语（如 RAP、4D WAM、CBF、WSP、Action Chunking...）" style="width:100%;max-width:440px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:13px;"></div>
+<div class="gloss-grid" id="glossGrid"></div>
+</section>
+</main>
+</div>
+</div>
+
+<div class="popover" id="termPopover" role="dialog" aria-hidden="true">
+<div class="pop-head"><span class="pop-title" id="popTitle"></span><button class="pop-close" id="popClose" aria-label="关闭">×</button></div>
+<div id="popBody"></div>
+</div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer wide" id="diffDrawer" aria-label="版本变更 Diff TL;DR">
+<div class="drawer-head">
+<div><strong style="font-family:var(--serif);font-size:14.5px;">Δ 版本演进 Diff TL;DR</strong><div style="font-size:11px;color:var(--muted);">当前终态 v2.0 (2026-12-30) 相比历史版本的增量与论断变化</div></div>
+<button class="pop-close" id="closeDiffBtn">×</button>
+</div>
+<div class="drawer-body">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+<label for="diffBaseSelect" style="font-size:12.2px;color:var(--muted);font-weight:600;white-space:nowrap;">对比基准版本：</label>
+<select id="diffBaseSelect" class="btn" style="flex:1;padding:5px 8px;"></select>
+</div>
+<div id="diffDrawerBody"></div>
+</div>
+</aside>
+<aside class="drawer" id="nbDrawer" aria-label="疑问本">
+<div class="drawer-head"><div><strong style="font-family:var(--serif);font-size:14.5px;">📝 调研疑问本（Notebook）</strong><div style="font-size:11px;color:var(--muted);">收藏追问，一键复制 Markdown 回对话深挖</div></div><button class="pop-close" id="closeNotebookBtn">×</button></div>
+<div class="drawer-body">
+<div class="note-form"><input type="text" id="nbTopic" placeholder="关联章节 / 论断 / 方法"><textarea id="nbText" rows="3" placeholder="写下你的追问、反例或待核查细节..."></textarea><button class="btn btn-accent" id="nbAddBtn" style="width:100%;justify-content:center;">添加到疑问本</button></div>
+<hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+<div id="nbList"></div>
+</div>
+<div class="drawer-foot"><button class="btn btn-accent" id="nbCopyBtn" style="flex:1;justify-content:center;">📋 一键复制 Markdown</button><button class="btn" id="nbClearBtn">清空</button></div>
+</aside>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+(function(){
+"use strict";
+const memStore={};
+const safeStore={
+  get(k){try{return window.localStorage.getItem(k);}catch(e){return Object.prototype.hasOwnProperty.call(memStore,k)?memStore[k]:null;}},
+  set(k,v){memStore[k]=String(v);try{window.localStorage.setItem(k,String(v));}catch(e){}}
+};
+const sidebar=document.getElementById("sidebar");
+const menuBtn=document.getElementById("menuBtn");
+const sbNav=document.getElementById("sbNav");
+const crumbText=document.getElementById("crumbText");
+const modeToggleBtn=document.getElementById("modeToggleBtn");
+const jumpStmtBtn=document.getElementById("jumpStmtBtn");
+const openDiffBtn=document.getElementById("openDiffBtn");
+const closeDiffBtn=document.getElementById("closeDiffBtn");
+const diffDrawer=document.getElementById("diffDrawer");
+const diffBaseSelect=document.getElementById("diffBaseSelect");
+const diffDrawerBody=document.getElementById("diffDrawerBody");
+const openNotebookBtn=document.getElementById("openNotebookBtn");
+const closeNotebookBtn=document.getElementById("closeNotebookBtn");
+const drawerMask=document.getElementById("drawerMask");
+const nbDrawer=document.getElementById("nbDrawer");
+const nbCount=document.getElementById("nbCount");
+const nbTopic=document.getElementById("nbTopic");
+const nbText=document.getElementById("nbText");
+const nbAddBtn=document.getElementById("nbAddBtn");
+const nbList=document.getElementById("nbList");
+const nbCopyBtn=document.getElementById("nbCopyBtn");
+const nbClearBtn=document.getElementById("nbClearBtn");
+const globalSearch=document.getElementById("globalSearch");
+const searchResults=document.getElementById("searchResults");
+const stmtContainer=document.getElementById("stmtContainer");
+const taxFilters=document.getElementById("taxFilters");
+const taxTreeContainer=document.getElementById("taxTreeContainer");
+const methodInspector=document.getElementById("methodInspector");
+const mxBranch=document.getElementById("mxBranch");
+const mxWeight=document.getElementById("mxWeight");
+const mxRealOnly=document.getElementById("mxRealOnly");
+const mxQuery=document.getElementById("mxQuery");
+const mxBody=document.getElementById("matrixBody");
+const mxCount=document.getElementById("mxCount");
+const glossFilter=document.getElementById("glossFilter");
+const glossGrid=document.getElementById("glossGrid");
+const termPopover=document.getElementById("termPopover");
+const popTitle=document.getElementById("popTitle");
+const popBody=document.getElementById("popBody");
+const popClose=document.getElementById("popClose");
+const toastEl=document.getElementById("toastEl");
+
+const BRANCHES=[{"id":"B1","sec":"sec-b1","color":"#D97757","title":"Branch 1：冻结权重外围 Harness 递归自进化（Frozen-Weight Agentic Harness RSI）","sub":"主干权重 θ 全程冻结；把物理交互反馈编译为可执行代码、两阶段灵巧技能库、解耦记忆、选择性遗忘与跨载体协议","mechs":[{"id":"1A","name":"1A. 代码 / 技能 / 工具库闭环递归演化 (Program & Skill Library RSI)"},{"id":"1B","name":"1B. 解耦上下文记忆、失败样本 ICL 与选择性遗忘 (Memory & Preemptive Forgetting)"},{"id":"1C","name":"1C. 通用 Agent Harness 理论、元优化与留出基准 (Meta-Opt & Held-Out Benchmarks)"},{"id":"1D","name":"1D. 跨载体统一协议、开源底座规律与二阶通用 RSI 底座 (Protocols, Open Models & 2nd-Order RSI)"}]},{"id":"B2","sec":"sec-b2","color":"#2A5C87","title":"Branch 2：推理期物理落地、验证与计算精修（Inference-Time Grounding, Verification & Steering）","sub":"θ 冻结、无跨天权重改动；在动作执行前/中施加局部确定性物理校验、失败归因 VLM、Robot PRM 与跨会话自进化验证器","mechs":[{"id":"2A","name":"2A. 局部确定性物理落地与进度守护 (Deterministic Local Physical Grounding)"},{"id":"2B","name":"2B. 失败推理 VLM、过程奖励模型与自进化验证器 (Diagnosis, PRMs & Evolving Verifiers)"},{"id":"2C","name":"2C. 执行前抢占验证与推理期搜索重对齐 (Preemptive Verification & Steering)"}]},{"id":"B3","sec":"sec-b3","color":"#6B4684","title":"Branch 3：测试期快权重、潜空间与外科式参数修补（Test-Time Fast-Weight & Surgical Adaptation）","sub":"绕开全量重训；在部署现场用自监督 TTT 快权重、触觉 SLAM 刚度调节、可改写力通道、经验残差网或零梯度外科改参在线自修","mechs":[{"id":"3A","name":"3A. 动力学自监督 TTA/TTT 快权重与触觉在线辨识 (Self-Supervised TTA/TTT & Haptic SLAM)"},{"id":"3B","name":"3B. 外挂上下文调制、解耦力通道与经验残差网 (Modulators, Force Channels & Residual Banks)"},{"id":"3C","name":"3C. 零梯度权重空间编程外科修补 (Gradient-Free Weight-Space Programming)"}]},{"id":"B4","sec":"sec-b4","color":"#266A4E","title":"Branch 4：真机部署期在线强化学习与安全探索护栏（Real-World Online RL & Safety Shields）","sub":"直接与真实物理世界闭环交互更新策略或残差权重，聚焦流匹配优化、防遗忘、免重置练习与强接触安全防损","mechs":[{"id":"4A","name":"4A. 人机协同、优势条件化与原生流匹配 RL + 防遗忘 (HIL-RL, Flow-RL & Anti-Forgetting)"},{"id":"4B","name":"4B. 残差探针、免重置自主练习与防冷启动 RUA-RL (Residual, Reset-Free & Budgeted RL)"},{"id":"4C","name":"4C. CBF、Simplex 时钟接口与可微成本精修护栏 (Safety Filters & Cost-Constrained RL)"}]},{"id":"B5","sec":"sec-b5","color":"#1F6F78","title":"Branch 5：世界模型与 Real2Sim2Real 进化飞轮（World-Model & R2S2R Evolution Loops）","sub":"将高险试错卸载到可进化的数字孪生、流形标定 DR、求解器库与物理对齐世界模型，并前移为首帧预演与 4D 物理契约","mechs":[{"id":"5A","name":"5A. 失败驱动 Agentic Real2Sim2Real、流形标定与求解器库进化 (R2S2R & Solvers)"},{"id":"5B","name":"5B. 物理对齐视频世界模型与 WAM 想象进化 (World-Model Imagination & WAMs)"},{"id":"5C","name":"5C. 首帧仿真预演排雷、4D 物理契约与事前纠偏闸门 (Pre-Rehearsal & 4D Contracts)"}]},{"id":"B6","sec":"sec-b6","color":"#9A6316","title":"Branch 6：双向协同进化、权重内化与集群飞轮（Co-Evolution, Internalization & Fleet Flywheels）","sub":"打破外挂与权重的二元对立，建立外挂攻克难题→权重蒸馏内化变轻的双轨飞轮，并扩展到百台人形集群与国家级计划","mechs":[{"id":"6A","name":"6A. Harness–Policy 双向交替协同进化与蒸馏内化 (Co-Evolution & Internalization)"},{"id":"6B","name":"6B. 多机集群集体经验共享与国家级前沿工程 (Fleet Flywheels & Frontier Programs)"}]}];
+const METHODS=[{"id":"voyager","name":"Voyager","year":2023,"branch":"B1","mech":"1A","arxiv":"2305.16291","mutates":"可执行代码技能库 + 课程","weight":"frozen","scale":"集间 (分钟级)","feedback":"环境执行报错与状态验证","real":false,"safety":false,"added_on":"2026-12-27","result":"Minecraft 首个终生代码技能库自进化代理，开辟外围代码 RSI 范式"},{"id":"looprua","name":"LoopRUA","year":2026,"branch":"B1","mech":"1A","arxiv":"2612.40549","mutates":"控制程序 + 工具库 + 记忆","weight":"frozen","scale":"集间闭环 (小时级)","feedback":"双机穿衣仿真结果与重置回归检验","real":false,"safety":true,"added_on":"2026-12-27","result":"ICRA 2027 PhyRC Phase 1 冠军：隐藏布局全 50/50 满分，0.393 分/秒（2.45× 次优），部署免 VLM"},{"id":"stars","name":"STARS*","year":2026,"branch":"B1","mech":"1A","arxiv":"2612.40330","mutates":"空间文字笔记 + 精密代码技能库","weight":"frozen","scale":"真机迭代 (分钟-小时级)","feedback":"单目 RGB 实测三维位姿误差 + 跨模型审计","real":true,"safety":true,"added_on":"2026-12-27","result":"零仿真纯真机主板拆解：源板 100%，5 块未见新板 64.6%，单次成功省 50% Token"},{"id":"embodied-evo","name":"EmbodiedEvo","year":2026,"branch":"B1","mech":"1A","arxiv":"2610.18867","mutates":"代码 Skills + 诊断 Lessons","weight":"frozen","scale":"Playground 集间","feedback":"物理执行反馈与代码运行日志","real":false,"safety":true,"added_on":"2026-12-27","result":"RoboDojo-Sim 均分 44.48；强模型经验拉升弱执行器 +5.5–8.9 pp 且降本 53%"},{"id":"embodied-rsi","name":"EmbodiedRSI","year":2026,"branch":"B1","mech":"1A","arxiv":"2610.10498","mutates":"假设图 + 代码技能 + 层级记忆","weight":"frozen","scale":"快慢双系统","feedback":"VOI 主动物理实验 + 奖励接地反馈","real":true,"safety":false,"added_on":"2026-12-27","result":"RoboCasa365 77.0%（未见组合 71.3% vs 基线 40.1%）；LIBERO-Pro 86.8%；真机零样本 71.3%"},{"id":"simon","name":"SIMON","year":2026,"branch":"B1","mech":"1A","arxiv":"2612.35514","mutates":"50 Hz 全身动作代码 + 纯语言反思技能库","weight":"frozen","scale":"无仿真测试期 / 跨局","feedback":"运动学参考与 HERO-S 物理执行失配诊断","real":true,"safety":false,"added_on":"2026-12-29","result":"Stanford C. Karen Liu：SIMPLE 89/90（在线 90/90）、HumanoidDojo 48.3%（基线 4.8%）、真机 53/60、无仿真真机 RGB-D 新任务 54%"},{"id":"dexharness","name":"DexHarness","year":2026,"branch":"B1","mech":"1A","arxiv":"2612.42300","mutates":"两阶段纯 Harness：通用原则工具 + 灵巧技能库","weight":"frozen","scale":"预训练→后训练两阶段","feedback":"跨任务提炼与单任务并行探索验证","real":true,"safety":false,"added_on":"2026-12-30","result":"UW-Madison Kangwook Lee：DexBench 15 任务 GPT-6.3 Astra 44.7%→76.3%（+31.6pp），零重训迁旧模型与单双手真机"},{"id":"evodex","name":"EvoDex","year":2026,"branch":"B1","mech":"1A","arxiv":"2612.32395","mutates":"接触推理技能库 + 自主短板专项练习课程","weight":"frozen","scale":"任务内想象 + 跨任务探索","feedback":"物理引导接触想象与自诊断短板验证","real":true,"safety":false,"added_on":"2026-12-29","result":"UC Berkeley Boyi Li：DexJoCo 81.8%，DeepSeek-V4.1-Flash 16 轮暴涨 +38.2pp 至 65.5%，3 项真机灵巧操作 78.3%"},{"id":"stanford-asl","name":"Stanford ASL Trajectory RSI","year":2026,"branch":"B1","mech":"1A","arxiv":"2612.40340","mutates":"航天轨迹计算模型与可复用物理建模规则库","weight":"frozen","scale":"离线/跨任务递归迭代","feedback":"几何、操作与轨道机动物理约束核验器","real":false,"safety":true,"added_on":"2026-12-28","result":"Marco Pavone (AIAA SciTech 2027)：高复杂留出交会任务求解率 +87.5%，标准任务零退化"},{"id":"manicraft","name":"Manicraft","year":2026,"branch":"B1","mech":"1A","arxiv":"2612.41040","mutates":"铰接物体手物交互可执行动作程序","weight":"frozen","scale":"仿真闭环代码改写","feedback":"接触力、关节开合进度与底座位移反馈","real":false,"safety":false,"added_on":"2026-12-29","result":"Oxford/Cambridge：零演示自动产出 240 类 23,316 条物理可执行铰接交互片段"},{"id":"lexp","name":"LEXP","year":2026,"branch":"B1","mech":"1B","arxiv":"2610.41320","mutates":"条件化物理教训上下文","weight":"frozen","scale":"集间上下文更新","feedback":"物理交互证据归因","real":false,"safety":false,"added_on":"2026-12-27","result":"零权重修改 Context-Space Adaptation，从执行证据提炼条件教训注入后续规划"},{"id":"phys-icl","name":"Physical ICL Survey & RA-VLA","year":2026,"branch":"B1","mech":"1B","arxiv":"2609.36012","mutates":"测试期示范检索与上下文条件","weight":"frozen","scale":"步内/任务内","feedback":"测试期示例与交互轨迹对齐","real":true,"safety":false,"added_on":"2026-12-27","result":"40 位学者综述物理 ICL；RA-VLA 用行为对齐检索打破预训练先验惯性"},{"id":"rua-forget","name":"When Should RUA Forget?","year":2026,"branch":"B1","mech":"1B","arxiv":"2612.41181","mutates":"运行时对话记忆（视觉抢占清空）","weight":"frozen","scale":"步内毫秒级抢占","feedback":"冻结视觉实时监测抓握物理锚点突变","real":false,"safety":true,"added_on":"2026-12-27","result":"揭露滑脱清记忆 +44.3 pp / 稳抓误清 -42.0 pp；Anchor Preemption 将滑脱闭环由 12.1% 推至 64.3%"},{"id":"uni-memrsi","name":"Uni-MemRSI","year":2026,"branch":"B1","mech":"1B","arxiv":"2612.41662","mutates":"解耦可复用工具流程 + 多视角几何重绑 + 隔离失败诊断","weight":"frozen","scale":"局内持久化会话 + 跨局","feedback":"多视角几何观测与成败隔离记忆门控","real":false,"safety":true,"added_on":"2026-12-30","result":"彻底防坐标写死与新失败覆写好脚本，RoboDojo 均分 94.35、成功率 93.15% 且显著压低重复耗时"},{"id":"icl-fail","name":"Embodied ICL Failure Samples","year":2026,"branch":"B1","mech":"1B","arxiv":"2612.42983","mutates":"训练/检索上下文中的失败样本配比","weight":"frozen","scale":"测试期单步自纠","feedback":"反事实目标/结果物理干预实证","real":false,"safety":false,"added_on":"2026-12-30","result":"跨小 Transformer / 8B VLM / 零样本 LLM 证明：纯成功演示只教盲抄目标，掺少量失败样本才激活单次自纠"},{"id":"evopmg-nav","name":"EvoPMG-Nav","year":2026,"branch":"B1","mech":"1B","arxiv":"2612.42242","mutates":"3D 物理记忆图 + 亚毫秒脱困记忆 + 去坐标恢复规则","weight":"frozen","scale":"在线亚毫秒 + 离线四级演化","feedback":"RGB-D 流与四级安全级联验证（跑后擦除房间地图）","real":false,"safety":true,"added_on":"2026-12-30","result":"冻结 VLA 导航外挂：Isaac Sim 四栋大楼到达率 45.0%→81.4%，路径效率 >2×"},{"id":"meta-harness","name":"Meta-Harness","year":2026,"branch":"B1","mech":"1C","arxiv":"2603.28052","mutates":"端到端 Harness 源码与上下文逻辑","weight":"frozen","scale":"外循环批次","feedback":"文件系统级百万 Token 原始轨迹与分数","real":false,"safety":true,"added_on":"2026-12-27","result":"Stanford/MIT：文本分类 +7.7 点省 4× Token；IMO 数学跨 5 模型 +4.7 点；TerminalBench-2 #1"},{"id":"se-harness","name":"Self-Evolving Agent Harness","year":2026,"branch":"B1","mech":"1C","arxiv":"2610.18813","mutates":"提示/记忆/工作流/工具/控制逻辑","weight":"frozen","scale":"跨轮持续进化","feedback":"独立验证集持续 PAC 泛化准入门控","real":false,"safety":true,"added_on":"2026-12-27","result":"建立反馈驱动 Harness 演化形式化框架与持续 PAC 理论泛化界"},{"id":"rsibench","name":"RSIBench","year":2026,"branch":"B1","mech":"1C","arxiv":"2612.41450","mutates":"开源 Pi Harness 完整代码","weight":"frozen","scale":"多轮迭代基准","feedback":"训练集门控替换 + 严格 Held-Out 留出测评","real":false,"safety":true,"added_on":"2026-12-27","result":"Stanford/Waterloo 7 模型 100 题首曝过拟合：Opus 5 净涨 +8.33 pp，GPT-5.5 科学留出倒跌 -8.33 pp"},{"id":"xr-harness","name":"XR-Harness (RAP)","year":2026,"branch":"B1","mech":"1D","arxiv":"2612.26417","mutates":"统一具身协议 RAP 契约 + 异步溯源场景经验库","weight":"frozen","scale":"运行时发现 + 异步闭环","feedback":"多速率物理核验、可逆人工接管与场景经验检索","real":true,"safety":true,"added_on":"2026-12-29","result":"X Square 开源：RoboDojo 达 92.2%（均分 93.9），零改码跨 Unitree G1 / X2Real / RoboDojo / RoboTwin"},{"id":"ora","name":"ORA","year":2026,"branch":"B1","mech":"1D","arxiv":"2612.45193","mutates":"面向开源模型的标定 3D + 短 Python 模块化 Harness","weight":"frozen","scale":"测试期代码编排/自写感知","feedback":"标定 3D 测量与执行纠偏反馈","real":true,"safety":false,"added_on":"2026-12-30","result":"UCSD Hao Zhang：揭示 RUA 强挂钩 Agentic Coding 而非 VQA；开源模型零微调 LIBERO-Pro 88% 并直控双臂真机"},{"id":"multivac-rsi","name":"Multivac-RSI","year":2026,"branch":"B1","mech":"1D","arxiv":"2612.39353","mutates":"Unified Loop 可嵌套改写进化算法 + Unified Gate 边界","weight":"frozen","scale":"跨设备实时二阶递归","feedback":"跨 CPU/GPU/KVM/容器/3D 仿真统一受控评测","real":false,"safety":true,"added_on":"2026-12-28","result":"解耦进化算法自改与设备安全门禁，在科学、桌面、具身仿真与网络四域跑通通用二阶 RSI"},{"id":"clinevolve","name":"ClinEvolve","year":2026,"branch":"B1","mech":"1D","arxiv":"2612.41292","mutates":"任务决策程序 + 二阶「修补器自身算法」","weight":"frozen","scale":"谱系引导双层递归","feedback":"留出群体安全门控严防回归误伤","real":false,"safety":true,"added_on":"2026-12-29","result":"2,400 例错率 32.6%→23.3%（误伤 10.1% 贴近基线 9.7%）；清空任务代码后二阶修补器跨模型仍多降错 3.2 pp"},{"id":"rio","name":"RIO","year":2026,"branch":"B1","mech":"1D","arxiv":"2612.39831","mutates":"与活体环境对齐的可执行本体库","weight":"frozen","scale":"6 轮生产递归进化","feedback":"线上「可证伪探针」检验 + 未知显式拒答","real":false,"safety":true,"added_on":"2026-12-28","result":"华为云 & HKUST(GZ)：298 例生产排障留出准确率 58.1%→83.9%，错答率压至 ReAct 的 1/7（5.4%）"},{"id":"diffscope","name":"DiffScope","year":2026,"branch":"B1","mech":"1D","arxiv":"2612.39844","mutates":"Harness 系统调用边界越权缺陷审计基线","weight":"frozen","scale":"固定模型差分测试","feedback":"容器与 syscall 边界真实副作用捕获","real":false,"safety":true,"added_on":"2026-12-28","result":"ICSE 2027：10,000 次运行 1.00 精度/召回（文本匹配 ≤0.08 F1），10/10 编码 Harness 全员检出越权"},{"id":"grounded-rua","name":"GroundedRUA","year":2026,"branch":"B2","mech":"2A","arxiv":"2612.41331","mutates":"局部物理可行性校验/诊断/进度守护路由","weight":"frozen","scale":"步内实时","feedback":"纯机载相机与局部关节状态确定性物理计算","real":true,"safety":true,"added_on":"2026-12-27","result":"BEHAVIOR-1K 全 100 任务 70.7%（+21.0 pp）；去落地层 20 任务由 75% 暴跌至 30%；直迁真机轮式双臂"},{"id":"reflect","name":"REFLECT","year":2023,"branch":"B2","mech":"2B","arxiv":"2306.15724","mutates":"层级多传感经验摘要与纠偏计划","weight":"frozen","scale":"回合内诊断","feedback":"RGB-D、音频与状态事件摘要","real":true,"safety":false,"added_on":"2026-12-27","result":"早期代表作：用结构化多模态摘要驱动 LLM 渐进式定位失败原因并重规划"},{"id":"aha","name":"AHA","year":2024,"branch":"B2","mech":"2B","arxiv":"2410.00371","mutates":"自然语言失败诊断反馈","weight":"frozen","scale":"回合/子目标级","feedback":"FailGen 扰动训练的专用失败推理 VLM","real":true,"safety":false,"added_on":"2026-12-27","result":"开源专用失败推理 VLM，无缝接入 RL、TAMP 与零样本代码生成提升成功率"},{"id":"racer","name":"RACER","year":2024,"branch":"B2","mech":"2B","arxiv":"2409.14674","mutates":"在线富语言纠偏指令引导","weight":"frozen","scale":"步内/子任务级","feedback":"VLM 监督者输出空间与失败原因富语言指导","real":true,"safety":false,"added_on":"2026-12-27","result":"监督者-执行器双层架构，补齐视觉运动策略的在线自我恢复能力"},{"id":"guardian","name":"Guardian (GuardianFail-36k)","year":2025,"branch":"B2","mech":"2B","arxiv":"2512.01946","mutates":"多视角 CoT 失败拦截与重规划触发","weight":"frozen","scale":"实时多视角核查","feedback":"3.6 万条合成多视角 CoT 失败数据微调 VLM","real":true,"safety":true,"added_on":"2026-12-27","result":"统一规划与执行验证，提前截断抓偏/错物等复合漂移"},{"id":"rover","name":"RoVer","year":2025,"branch":"B2","mech":"2B","arxiv":"2510.02236","mutates":"测试期候选动作筛选与方向精修","weight":"frozen","scale":"步内测试期扩展","feedback":"Robot PRM 标量过程奖励 + 语义精修方向","real":true,"safety":false,"added_on":"2026-12-27","result":"以机器人过程奖励模型为测试期验证器，免改权重提升 VLA 执行精度"},{"id":"testdrive","name":"TestDrive","year":2026,"branch":"B2","mech":"2B","arxiv":"2612.41273","mutates":"跨会话复用的动作级先验偏差修正量","weight":"frozen","scale":"144 次仿真预算内自适应","feedback":"闭环驾驶仿真观测与语言模型先验残差","real":false,"safety":true,"added_on":"2026-12-28","result":"NEC Labs & KAIST：驾驶 VLA 自进化验证 Agent，跨会话新工况初始判断准度 SimLingo +9.2 pp / ORION +16.8 pp"},{"id":"prevla","name":"Pre-VLA","year":2026,"branch":"B2","mech":"2C","arxiv":"2605.22446","mutates":"动作块执行前抢占重采样","weight":"frozen","scale":"步内毫秒级","feedback":"双分支安全置信 + Critic 优势预检","real":false,"safety":true,"added_on":"2026-12-27","result":"在严格实时延迟预算内前置拦截烂动作块，同步提升真机与世界模型 rollout 可靠性"},{"id":"core","name":"CoRe (Imagining Recovery)","year":2026,"branch":"B2","mech":"2C","arxiv":"2608.14822","mutates":"推理期反事实恢复轨迹重对齐","weight":"frozen","scale":"扰动瞬间推理期","feedback":"合成反事实观测轨迹指导局部重对齐","real":true,"safety":false,"added_on":"2026-12-27","result":"零训练应对场景突变与目标切换，绕开高成本物理重置实现局部自动回归"},{"id":"liten-vlaps","name":"LITEN / VLAPS / Evo-Diff","year":2025,"branch":"B2","mech":"2C","arxiv":"2510.18029","mutates":"推理期 Affordance 反思 / MCTS / 进化扩散引导","weight":"frozen","scale":"步内/回合内","feedback":"历史视频反思与模型前瞻树搜索","real":true,"safety":false,"added_on":"2026-12-27","result":"三类推理期计算换精度范式（含 2508.11718 / 2511.14178）"},{"id":"rma","name":"RMA","year":2021,"branch":"B3","mech":"3A","arxiv":"2107.04034","mutates":"在线环境隐变量估计 ẑ_t","weight":"fast","scale":"步内毫秒级 (100Hz)","feedback":"流式本体感觉历史轨迹","real":true,"safety":false,"added_on":"2026-12-27","result":"四足零在线微调毫秒级适应冰面/碎石/深草，奠定测试期隐变量自适应范式"},{"id":"tttrm","name":"TTT-RM","year":2026,"branch":"B3","mech":"3A","arxiv":"2610.04701","mutates":"Test-Time Training 快权重残差记忆","weight":"fast","scale":"步内/集内毫秒级","feedback":"当前上下文无法解释的状态残差自监督误差","real":false,"safety":false,"added_on":"2026-12-27","result":"快权重专记未解释残差，解决长程操作记忆压缩与灾难性遗忘矛盾"},{"id":"tempo","name":"TEMPO","year":2026,"branch":"B3","mech":"3A","arxiv":"2610.20318","mutates":"机载策略轻量测试期适应参数","weight":"fast","scale":"步内机载实时","feedback":"冻结预训练 Critic 代理 + 熵正则 + 难例缓存","real":true,"safety":true,"added_on":"2026-12-27","result":"无环境奖励信号下的高能效足式机载 TTA，防止过自信外推"},{"id":"scout","name":"SCOUT","year":2026,"branch":"B3","mech":"3A","arxiv":"2609.36107","mutates":"共享动力学 Belief Latent 内循环更新","weight":"fast","scale":"步内快速内循环","feedback":"前向动力学动作-结果预测误差","real":true,"safety":false,"added_on":"2026-12-27","result":"用稠密动作-结果预测误差替换稀疏奖励，实现未见物理动力学快速操作适应"},{"id":"haptic-slam","name":"EM + Haptic SLAM","year":2026,"branch":"B3","mech":"3A","arxiv":"2603.10352","mutates":"平衡流形势能参数 + 不确定性感知变刚度阻抗","weight":"fast","scale":"步内实时触觉闭环","feedback":"粒子滤波 + 解析梯度触觉 SLAM 辨识","real":true,"safety":true,"added_on":"2026-12-28","result":"NTU & 帝国理工：强视觉遮挡下超 260 次真机拧松螺钉动态调刚度防卡死"},{"id":"self-adaptive-vla","name":"Self-Adaptive VLA","year":2026,"branch":"B3","mech":"3B","arxiv":"2609.30092","mutates":"上下文编码潜 Token + AdaLN 调制","weight":"fast","scale":"部署期步内迭代","feedback":"自身 rollout 视觉/本体/动作历史流","real":true,"safety":false,"added_on":"2026-12-27","result":"即插即用抵抗机械磨损、编码器零偏与执行器漂移，冻结 VLA 迭代自纠偏"},{"id":"dejavu","name":"Dejavu","year":2026,"branch":"B3","mech":"3B","arxiv":"2510.10181","mutates":"步骤级经验库 + EFN 残差动作网","weight":"fast","scale":"步内检索 + 在线入库","feedback":"实时成功轨迹入库与语义相似度 RL 奖励","real":true,"safety":false,"added_on":"2026-12-27","result":"不改基础 VLA 权重，通过检索增强残差网络持续吸收现场经验"},{"id":"forte","name":"FORTE","year":2026,"branch":"B3","mech":"3B","arxiv":"2612.40440","mutates":"部署期可按需改写的牛顿力设定点通道 + 积分闭环","weight":"fast","scale":"步内实时闭环力控","feedback":"腕部接触力反馈与积分稳态误差消除","real":true,"safety":true,"added_on":"2026-12-28","result":"大阪大学 & OMRON：不重训秒切 3N/15N/35N（误差 <0.4N），重物翻箱 0/15→15/15、易碎品形变 40.2°→17.8°"},{"id":"wsp","name":"WSP for RFMs","year":2026,"branch":"B3","mech":"3C","arxiv":"2611.31715","mutates":"直接代数改写 0.0002% 静默神经元权重","weight":"fast","scale":"秒级外科热修补","feedback":"失败卡死态内部激活子空间几何判别","real":false,"safety":true,"added_on":"2026-12-27","result":"零数据、零反向传播修复 π0.5 顽固悬停/错位 bug，反向符号对照严格验明因果"},{"id":"hil-serl","name":"HIL-SERL","year":2024,"branch":"B4","mech":"4A","arxiv":"2410.21845","mutates":"视觉策略与 Off-Policy Critic 权重","weight":"update","scale":"在线 1–2.5 小时","feedback":"视觉成功分类器 + 人工 SpaceMouse 即时干预","real":true,"safety":true,"added_on":"2026-12-27","result":"1–2.5 小时真机视觉 RL 精通精密装配与双臂接触操作，大幅超越纯模仿"},{"id":"conrft","name":"ConRFT","year":2025,"branch":"B4","mech":"4A","arxiv":"2502.05450","mutates":"VLA 一致性策略动作头与 Q 网络","weight":"update","scale":"在线 45–90 分钟","feedback":"离线 Cal-QL + 在线人工介入强化微调","real":true,"safety":true,"added_on":"2026-12-27","result":"45–90 分钟真机强接触微调平均成功率破 96%"},{"id":"recap","name":"π*0.6 & RECAP","year":2025,"branch":"B4","mech":"4A","arxiv":"2511.14759","mutates":"流匹配 VLA 主干权重 + 多任务价值函数","weight":"update","scale":"半在线多轮经验批次","feedback":"自主成败 + 人工纠偏统一映射为优势条件 I","real":true,"safety":false,"added_on":"2026-12-27","result":"Physical Intelligence：叠衣/折箱/专业意式咖啡长程实测吞吐翻倍（>2×）、失败率约减半"},{"id":"capo","name":"CAPO","year":2026,"branch":"B4","mech":"4A","arxiv":"2612.44465","mutates":"原生流匹配策略权重 + 对比价值函数","weight":"update","scale":"真机在线 HiL-RL","feedback":"人类纠偏对比价值学习 + 沿原生流轨迹反传梯度","real":true,"safety":true,"added_on":"2026-12-30","result":"复旦吴祖煊/姜育刚组：突破流匹配策略梯度障碍，6 项真机操作达 93.3% 自主成功率"},{"id":"anchor-align","name":"Anchor-Align","year":2026,"branch":"B4","mech":"4A","arxiv":"2607.13429","mutates":"带冻结表征锚定与运动方向对齐的 VLA 微调权重","weight":"update","scale":"后训练/持续微调","feedback":"冻结 VLM 逐层蒸馏锚定 + 离散动作方向文本联合预测","real":true,"safety":true,"added_on":"2026-12-28","result":"ICLR 2027 (UIUC/CMU)：打破 VLA 微调遗忘魔咒，单臂 xArm7 与双臂 YAM 8 项真机与 OOD 全面涨点"},{"id":"wuji-60hz","name":"60 Hz π0.5 (WUJI)","year":2026,"branch":"B4","mech":"4A","arxiv":"2612.42549","mutates":"单时钟 60 Hz 重规划高频 SFT 灵巧手策略（边界对照）","weight":"update","scale":"P50 9.64ms 极高速闭环","feedback":"20-DoF 双臂灵巧手高速动力学闭环实测","real":true,"safety":false,"added_on":"2026-12-30","result":"单卡 RTX 5090 跑 60 Hz 重规划，23,414 次真机抛接 99.7%，划清高频神经策略 vs 慢代理的清晰边界"},{"id":"pld","name":"PLD (Probe, Learn, Distill)","year":2025,"branch":"B4","mech":"4B","arxiv":"2511.00091","mutates":"残差 RL 探针 → 蒸馏回流通用 VLA","weight":"update","scale":"三阶段闭环","feedback":"离线/在线残差 RL 暴露并攻克失败状态区","real":true,"safety":false,"added_on":"2026-12-27","result":"UT/NVIDIA/CMU/Berkeley：即插即用三段式框架，避免直接 RL 破坏 VLA 通用先验"},{"id":"find","name":"FIND","year":2026,"branch":"B4","mech":"4B","arxiv":"2609.32069","mutates":"冻结 π0.5 外挂残差 Off-Policy RL 权重","weight":"fast","scale":"6 小时无人连续闭环","feedback":"持久桌面 VLM 弱项选择 + 自动成败奖励","real":true,"safety":false,"added_on":"2026-12-27","result":"TU Darmstadt：零人工重置 6h 自主完成 456 集；8 项真机任务人工盲评 55.0% → 71.9%"},{"id":"goodrua","name":"GoodRUA","year":2026,"branch":"B4","mech":"4B","arxiv":"2612.44628","mutates":"动态预算 GRPO 在线后训练 RUA 权重","weight":"update","scale":"在线分组 RL 训练","feedback":"高信息量布局动态预算 + 失败中间态教师纠偏蒸馏","real":false,"safety":false,"added_on":"2026-12-30","result":"有效组别 17.9%→51.0%、采样快 3.37×、总训快 2.42×；LIBERO/PRO/Plus 达 98.50%/88.12%/86.79%"},{"id":"cbf-rl","name":"CBF-RL","year":2026,"branch":"B4","mech":"4C","arxiv":"2510.14959","mutates":"训练期安全内化的 RL 策略权重","weight":"update","scale":"训练期内化 + 高频部署","feedback":"控制障碍函数安全约束投影","real":true,"safety":true,"added_on":"2026-12-27","result":"ICRA 2026：把 CBF 融入训练 rollout 内化安全边界，Unitree G1 人形实机爬梯验证"},{"id":"rpcbf-soar","name":"RPCBF & SOAR-Flow","year":2026,"branch":"B4","mech":"4C","arxiv":"RA-L / arXiv:2610 系列","noLink":true,"mutates":"运行时安全过滤器 + CBF-MPC 在线微调","weight":"update","scale":"步内实时过滤 + 在线微调","feedback":"在线价值函数近似 CBF 与硬动力学约束","real":true,"safety":true,"added_on":"2026-12-27","result":"针对强扰动无人机/移动载体实现硬约束在线安全适应"},{"id":"constrained-chunking","name":"Constrained Chunking","year":2026,"branch":"B4","mech":"4C","arxiv":"2612.40531","mutates":"推理期安全精修动作块 + 在线安全 RL 内化","weight":"update","scale":"步内梯度精修 + 在线回流","feedback":"真机强接触力传感与可微累计成本 Critic","real":true,"safety":true,"added_on":"2026-12-27","result":"IEEE RA-L (CASIA)：4 项强接触真机大幅压低峰值力与越界率，收敛快于 SOTA 安全 RL 1.5×"},{"id":"ec-chunk","name":"EC-Chunk","year":2026,"branch":"B4","mech":"4C","arxiv":"2612.13137","mutates":"时钟对齐半马尔可夫执行接口 + 离线策略少轮适应","weight":"fast","scale":"12 轮 (0.85–3.71 min)","feedback":"因果斜率限幅、Simplex 安全滤波与指令链路审计","real":false,"safety":true,"added_on":"2026-12-29","result":"2,461 轮楼梯试验保持 0.0% 盲区碰撞（TD3 32–42%），动作越界降 72.6×，负重登顶 5/30（PPO 0/30）"},{"id":"eureka","name":"Eureka & DrEureka","year":2024,"branch":"B5","mech":"5A","arxiv":"2406.01967","mutates":"RL 奖励函数代码 + Domain Randomization 分布","weight":"update","scale":"离线进化批次","feedback":"仿真策略评估曲线与物理安全先验","real":true,"safety":true,"added_on":"2026-12-27","result":"自动化奖励与 Sim2Real 域随机化设计，实现真实四足行走瑜伽球（含 2310.12931）"},{"id":"r2w2r","name":"Real2Worlds2Real","year":2026,"branch":"B5","mech":"5A","arxiv":"2611.31098","mutates":"数字孪生/千级数字表亲世界 + 技能与策略","weight":"update","scale":"离线/半在线闭环","feedback":"视觉与物理执行反馈自校准世界保真度","real":true,"safety":false,"added_on":"2026-12-27","result":"Berkeley/NVIDIA/CMU：10→1,000 世界将叠杯未见测试从 17% 提至 71%；长程 52.9%→82.2% 且真机验证"},{"id":"repract","name":"RePract","year":2026,"branch":"B5","mech":"5A","arxiv":"2612.18043","mutates":"失败构型仿真练习分布 + 装配恢复策略","weight":"update","scale":"真机-仿真递归轮次","feedback":"激光精密检测几何偏差 + 剩余失败频率重分配","real":true,"safety":true,"added_on":"2026-12-27","result":"6 项跨引擎装配 71.7%（基线 52.3%）；物理机一轮练习达齿轮 8/10、双轴盖板 10/10"},{"id":"embodirsi-r2s","name":"EmbodiRSI","year":2026,"branch":"B5","mech":"5A","arxiv":"2609.38905","mutates":"R2S2R 协同纠错轨迹 + 定向采集微调策略","weight":"update","scale":"2 轮 RSI 闭环","feedback":"失败状态协同纠错与弱项定向采集","real":true,"safety":false,"added_on":"2026-12-27","result":"14 子任务仿真 50.4%→83.5%；每子任务仅 10 条真机微调达 83.1%（胜 200 条真机 75.0%）"},{"id":"litchi","name":"LitchiCore & LitchiHarness","year":2026,"branch":"B5","mech":"5A","arxiv":"2612.40699","mutates":"模块化物理求解器库 + 标定模型 + 复现日志","weight":"update","scale":"跨任务持续演进","feedback":"仿真策略上真机后暴露的 Sim2Real 实测物理缺口","real":true,"safety":true,"added_on":"2026-12-27","result":"清华：跨 75 任务需新写求解器占比由 68% 降至 24%；6 项留出真机 99/120（82.5%）"},{"id":"roboras","name":"RoboRAS","year":2026,"branch":"B5","mech":"5A","arxiv":"2612.12589","mutates":"免手调后验域随机化分布 + 乘积流形标定参数","weight":"update","scale":"免外设单次标定闭环","feedback":"仅用机载传感器与廉价标定板的二阶协方差 MAP 估计","real":true,"safety":true,"added_on":"2026-12-28","result":"重投影误差降 ≤84%、90% 置信覆盖 <2%→93.3%，跨双臂/轮臂/人形三类真机 88% 零样本成功"},{"id":"roboexpand","name":"RoboExpand & IKER","year":2026,"branch":"B5","mech":"5A","arxiv":"Nov 2026 / Feb 2025","noLink":true,"mutates":"接触校准场景物理 + VLM 关键点奖励","weight":"update","scale":"离线数据引擎","feedback":"回放接触运动差异与关键点偏差","real":true,"safety":false,"added_on":"2026-12-27","result":"显著压低多布局真机演示成本，自发涌现错误恢复行为"},{"id":"rise","name":"RISE","year":2026,"branch":"B5","mech":"5B","arxiv":"2602.11075","mutates":"在组合式视频世界模型想象中更新策略权重","weight":"update","scale":"离线想象 RL 批次","feedback":"多视角视频扩散动力学 + 进度价值模型优势","real":true,"safety":true,"added_on":"2026-12-27","result":"RSS 2026：动态分拣/合箱强接触任务净涨 +35–45 pp，真机零额外推理开销"},{"id":"worldpace","name":"WorldPACE","year":2026,"branch":"B5","mech":"5B","arxiv":"2612.40834","mutates":"物理对齐后训练的具身世界模型权重","weight":"update","scale":"后训练物理对齐","feedback":"价值引导探索物理真值 + 接地特征自强迫（self-forcing）","real":true,"safety":true,"added_on":"2026-12-28","result":"NTU Ziwei Wang (CVPR 2027 投稿)：治好世界模型碰撞幻觉，WorldArena 2.0 综评 +38%、OOD 飙升 +50%"},{"id":"wwam","name":"W-WAM vs Q-VLA","year":2026,"branch":"B5","mech":"5B","arxiv":"2612.41454","mutates":"同构 638M 动作专家下的视频世界动作模型主干","weight":"update","scale":"严格受控主干对照","feedback":"114 项同源数据操作任务盲测对比","real":false,"safety":false,"added_on":"2026-12-28","result":"严格控制骨干体量与数据后，世界动作模型 W-WAM 114 任务赢 62 场平 20 场完胜 VLA"},{"id":"seedworld","name":"SeedWorld 1.0 Preview","year":2026,"branch":"B5","mech":"5B","arxiv":"ByteDance Seed (Dec 2026)","noLink":true,"mutates":"可编程空间/运动/事件音画世界模型 + 真机 RL 仿真器","weight":"update","scale":"交互式可编程模拟","feedback":"单图/3D 布局驱动的交互式 VLA 强化学习","real":true,"safety":false,"added_on":"2026-12-30","result":"ByteDance Seed 发布可编程立体音画世界模型，作交互仿真器训练 RL-VLA 已获真机成功率提升"},{"id":"wormi","name":"WorMI","year":2025,"branch":"B5","mech":"5B","arxiv":"Sep 2025","noLink":true,"mutates":"测试期动态植入/卸载局部物理世界模型","weight":"frozen","scale":"测试期按需组合","feedback":"局部物理领域匹配与推理期模拟","real":false,"safety":false,"added_on":"2026-12-27","result":"把局部物理知识模块化动态挂载到 LLM 推理代理"},{"id":"rua-rsi","name":"RUA-RSI","year":2026,"branch":"B5","mech":"5C","arxiv":"2612.43061","mutates":"首帧重建仿真排雷后沉淀的任务步骤/检查/纠偏 Harness","weight":"frozen","scale":"行动前首帧仿真预演","feedback":"扰动仿真副本预演排雷结果","real":true,"safety":true,"added_on":"2026-12-30","result":"UCSD Nuno Vasconcelos：640 留出场景 83.6%（反超微调 π0.5 的 72.7%），Franka 真机 10/10（在线代理 5/10）"},{"id":"e5prit","name":"E5prit","year":2026,"branch":"B5","mech":"5C","arxiv":"2612.43366","mutates":"4D 物理契约监控 + 违约事件触发跨局技能 RSI","weight":"frozen","scale":"步内 4D 核对 + 违约唤 LLM","feedback":"4D WAM 真实度量空间预测 vs 实测状态偏差 Critic","real":false,"safety":true,"added_on":"2026-12-30","result":"清华刘烨斌：区分执行失误与世界模型漂移，仅违约且程序无法自愈时唤 LLM，刷爆 RoboDojo 双设定 SOTA"},{"id":"trustintervene","name":"TrustIntervene (RoleWorld)","year":2026,"branch":"B5","mech":"5C","arxiv":"2612.26920","mutates":"动作上线前的度量深度世界模型纠偏认证闸门","weight":"update","scale":"在线纠偏事前认证","feedback":"RoleWorld 想象任务角色掩码与进度预测","real":true,"safety":true,"added_on":"2026-12-29","result":"NTU Ziwei Wang：事前筛除倒退纠偏防脏数据污染回放池，6 项真机任务 93.8% 且省 9% 人工干预"},{"id":"agentic-teacher","name":"Agentic-Teacher","year":2026,"branch":"B6","mech":"6A","arxiv":"2611.17394","mutates":"VLM 纠错代码教师 → 过滤回流微调 VLA 权重","weight":"update","scale":"离线闭环回流批次","feedback":"VLA 失败回放 + Flow-Matching 损失一致性过滤","real":true,"safety":true,"added_on":"2026-12-27","result":"零新增人工演示：π0 LIBERO +8.4%、MetaWorld +10.2%、RoboCasa +30 pp，3 项真机长程破 90%"},{"id":"self-hpo","name":"Self-HPO","year":2026,"branch":"B6","mech":"6A","arxiv":"2610.22791","mutates":"交替进化 Harness (H-step) 与 RL 权重 (P-step)","weight":"update","scale":"多轮双轨递归","feedback":"策略自诊断失败改外围 + 难题反哺下一轮","real":false,"safety":true,"added_on":"2026-12-27","result":"微软研究院等证明 Harness 与 Policy 互为正反馈，打破静态 Harness Ceiling"},{"id":"rsi-galaxy","name":"RSI-Galaxy","year":2026,"branch":"B6","mech":"6A","arxiv":"2612.41368","mutates":"5 大 Harness 模块进化 → 万级规模化 → 蒸馏进 27B 权重","weight":"update","scale":"三阶段飞轮","feedback":"10,000+ 可验证任务执行轨迹与步数压缩","real":false,"safety":true,"added_on":"2026-12-27","result":"覆盖率 52.4%→79.5%（+27.1 pp）、步数降 1.67×；内化进 Qwen3.6-27B 原生均分 64.93 胜 Pass@4"},{"id":"autort","name":"AutoRT","year":2024,"branch":"B6","mech":"6B","arxiv":"2401.12963","mutates":"多机自主探索任务编排与宪法护栏数据流","weight":"frozen","scale":"多机持续采集","feedback":"VLM 场景感知 + 机器人宪法安全过滤","real":true,"safety":true,"added_on":"2026-12-27","result":"DeepMind 在未知现实建筑编排多机采集数万条真实操作轨迹"},{"id":"cel-fert","name":"CEL / FERT","year":2026,"branch":"B6","mech":"6B","arxiv":"2610.25736","mutates":"集群失败引导检索与集体策略共享更新","weight":"update","scale":"多机并发闭环","feedback":"跨机成功轨迹段自动匹配监督落后个体","real":false,"safety":false,"added_on":"2026-12-27","result":"最高 96 机集群实现免人工遥操作的集体经验自我反哺"},{"id":"the-loop","name":"Figure 'The Loop' & Sakana NEDO","year":2026,"branch":"B6","mech":"6B","arxiv":"Industry & Gov 2026","noLink":true,"mutates":"400 人形 5 分钟 OTA 闭环 / 国家级全栈 RSI 物理 AI","weight":"update","scale":"5 分钟集群周期 / FY26–28","feedback":"400 台真机 7×24 试错流 / 真机机械臂与无人机验证","real":true,"safety":true,"added_on":"2026-12-27","result":"Figure 400 人形 5min 异步微调 OTA；日本 METI/NEDO 砸 ¥22B（~$136M）押注 Sakana AI 递归自进化物理 AI"}];
+const STATEMENTS=[{"id":"S1","title":"纯冻结外围 Harness 的动力学能力天花板：已攻克全身人形与多指灵巧手，仅极高速瞬态动力学留给高频神经策略","status":"overturned","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/29–30 的 SIMON、DexHarness 与 EvoDex 联手推翻 v1.0「纯 Harness 止步于桌面刚体编排」的判断，同时 60 Hz π0.5 抛接划出新边界。","previous_claim":"冻结权重的外部代码/技能 Harness（Branch 1）主要擅长桌面刚体操作与长程编排；涉及 20+ DoF 灵巧手与全身人形的高维接触动力学仍必须依赖端到端 RL 或 VLA 权重微调。","claim":"冻结权重的纯外部 Harness 通过「50 Hz 可编辑全身动作代码 + 物理跟踪器」（SIMON）或「跨任务原则预训练 + 并行技能后训练」（DexHarness）及「接触推理 + 自主短板练习」（EvoDex），已在全身人形与多指灵巧手真机上追平甚至反超微调专有动作模型；但极高速动态瞬态任务（如 60 Hz 抛接、402°/s 转笔）仍属于高频神经控制器的领地。","boundary_conditions":"在 60 Hz 高速抛接（WUJI π0.5, 2612.42549，P50 9.64 ms，23,414 次 99.7%）或 22-DoF 402°/s 高速转笔中，大模型代理思考周期仍远慢于瞬态接触响应窗口；此外 SIMON 在无仿真真机未见双阶段任务上仍有 46% 失败率。","implication":"不要默认把高自由度灵巧手/人形全压在百万条遥操作 SFT 上：优先验证「低层跟踪器/动力学参考（如 HERO-S）+ 上层自进化代码技能库」的混合栈，仅对超高频瞬态技能训练专用神经动作专家。","evidence_ids":["simon","dexharness","evodex","looprua","stars","wuji-60hz"],"history":[{"date":"2026-12-27","version":"v1.0","action":"初始立论","note":"基于 LoopRUA 与 STARS* 归纳：外围代码 RSI 擅长编排与精密校准，高自由度多指手与全身动力学仍需微调权重。"},{"date":"2026-12-30","version":"v2.0","action":"推翻改写","note":"SIMON (2612.35514) 50Hz 全身代码真机 53/60 且无仿真新任务 54%；DexHarness (2612.42300) 灵巧手 44.7%→76.3% 胜专有模型；EvoDex (2612.32395) 真机 78.3%。边界精确收束至极高速瞬态动力学（2612.42549）。"}]},{"id":"S2","title":"物理 AI 记忆三定律：流程与几何解耦 + 掺入失败样本激活自纠 + 状态突变时硬抢占遗忘","status":"refined","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/30 Uni-MemRSI、EvoPMG-Nav 与具身 ICL 反事实机理（2612.42983）把 v1.0 的单点“滑脱遗忘”扩充为完整的物理记忆工程三定律。","previous_claim":"与纯文本 Agent 不同，物理环境中的过时对话历史会在物体滑脱时严重毒化推理（造成 ±40+ pp 撕裂），因此物理 Harness 必须内置视觉抢占清空机制。","claim":"物理 AI 的外部记忆库存在三类独立病灶，必须同时满足三条工程铁律：① 流程/工具逻辑必须与瞬时场景几何坐标解耦，并隔离成功流程与失败诊断以防脏记忆覆写（Uni-MemRSI 达 93.15%、EvoPMG-Nav 跑后擦图达 81.4%）；② Physical ICL 上下文绝不能只放成功演示，必须刻意掺入少量失败样本才能把注意力从盲抄目标拉向真实物理结果、激活单次自纠（2612.42983）；③ 关键物理锚点断裂时由冻结视觉触发硬中断与选择性上下文遗忘（Anchor Preemption, 12.1%→64.3%）。","boundary_conditions":"长程跨月度记忆库（如 XR-Harness 的 xr-scene-memory 与 Uni-MemRSI）仍面临长期膨胀、陈旧经验漂移以及多物体连锁突变下的细粒度遗忘难题。","implication":"搭建任何物理 Agent 记忆模块时，严禁把原始对话与绝对坐标直接 append 进向量库：必须拆成「去坐标工具/规则库 + 瞬时多视角几何重绑 + 少量失败反例 ICL + 视觉抢占中断器」。","evidence_ids":["rua-forget","uni-memrsi","icl-fail","evopmg-nav","dejavu","xr-harness"],"history":[{"date":"2026-12-27","version":"v1.0","action":"初始立论","note":"基于 When Should RUA Forget? (2612.41181) 提出物理事实推翻文本记忆的抢占遗忘机制。"},{"date":"2026-12-30","version":"v2.0","action":"修正深化","note":"综合 Uni-MemRSI (2612.41662)、EvoPMG-Nav (2612.42242) 与 2612.42983 反事实实验，凝练为物理记忆三定律。"}]},{"id":"S3","title":"破解高频控制与慢速 VLM 延迟矛盾：从单纯「编译免 VLM」演化为「首帧仿真排雷 + 4D 契约按需唤醒」双轨范式","status":"refined","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/30 RUA-RSI（首帧仿真预演）与 E5prit（4D 物理契约事件触发）补齐了在线高频运行与离线试错代价之间的两块核心拼图。","previous_claim":"面对 0.2–2 Hz 的 VLM 与 10–500 Hz 物理控制的频率鸿沟，主流解法是将推理编译为免 VLM 运行的程序（LoopRUA）或拆成异步快慢双系统（EmbodiedRSI）。","claim":"除离线编译为无 VLM 代码与快慢双系统外，2026 年底确立了两条更高泛化性的实时解耦路径：① 行动前先由首帧重建仿真并在扰动副本中完成排雷与 Harness 沉淀，真机一次跑通（RUA-RSI, 640 场景 83.6% 胜微调 π0.5, Franka 10/10）；② 用 4D 世界动作模型定义每步真实度量空间「物理契约」，正常执行完全免唤大模型，仅在预测-实测违约且程序无法自愈时才唤醒 LLM 触发跨局 RSI（E5prit, RoboDojo 双设定 SOTA）。","boundary_conditions":"首帧建仿真高度依赖初始 RGB-D 观测质量，面对重度遮挡或复杂柔性体物理重构易失真；4D 物理契约在真实传感器噪声与极端遮挡下的误触发阈值仍待真机大样本标定。","implication":"部署期最划算的架构是「事件触发式慢思考 + 事前虚拟排雷」：平时零 LLM 调用保持高频低费，只在 4D 契约违约或遭遇全新场景首帧时动用重算力。","evidence_ids":["rua-rsi","e5prit","looprua","embodied-rsi","grounded-rua"],"history":[{"date":"2026-12-27","version":"v1.0","action":"初始立论","note":"归纳 LoopRUA 无 VLM 编译与 EmbodiedRSI 快慢双系统两类解耦模式。"},{"date":"2026-12-30","version":"v2.0","action":"修正深化","note":"纳入 UCSD RUA-RSI (2612.43061) 首帧仿真排雷与清华 E5prit (2612.43366) 4D 契约按需唤醒机制。"}]},{"id":"S4","title":"物理 AI Harness 正在从「单机手写脚本」跨入「跨载体协议标准件（RAP）+ 开源编码底座对齐」时代","status":"emerging","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/28–30 连续涌现 XR-Harness、Multivac-RSI 与 ORA，标志物理 Harness 进入协议标准化与开源模型可控工程化阶段。","previous_claim":"（v1.0 未立论）此前各论文均针对单一机械臂与闭源旗舰模型手写接口和提示词，跨硬件复用性与开源模型适配规律缺乏系统实证。","claim":"Harness 工程已出现清晰的分层标准化趋势：① 硬件接口层用统一协议（XR-Harness 的 RAP 与 Multivac-RSI 的 Unified Gate）实现运行时自动发现关节/相机/控制契约，一套上层逻辑零改码跨人形、双臂与仿真器迁移；② 模型适配层，ORA 首次受控拆解证明 RUA 成败强挂钩「Agentic Coding 能力而非 VQA」，开源模型在「标定 3D + 短 Python」下即可零微调直控双臂真机（LIBERO-Pro 88%）。","boundary_conditions":"开源模型在 RoboDojo 高难长程任务上仍仅 40% 解决率，距顶尖闭源（XR-Harness + GPT-6.3-Astra 92.2%）存在显著代差；跨形态物理差异（如力控刚度）仍需底层控制器标定配合。","implication":"自研物理 AI 平台应尽早把机器人能力抽象成 RAP 类可发现协议而非写死 SDK Prompt；选型开源 RUA 底座时应优先看 Agentic Coding 分数而非通用视觉问答榜。","evidence_ids":["xr-harness","multivac-rsi","ora","meta-harness"],"history":[{"date":"2026-12-30","version":"v2.0","action":"新范式浮现","note":"综合 X Square 开源 XR-Harness (2612.26417)、Multivac-RSI (2612.39353) 与 UCSD ORA (2612.45193) 正式确立此论断。"}]},{"id":"S5","title":"自进化准入门控升级为四维防线：Held-Out 留出防过拟合 + 可证伪探针 + 二阶可迁移修补器 + 系统边界越权审计","status":"supported","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/28–29 ClinEvolve、RIO、DiffScope 与 TestDrive 把 v1.0 的 RSIBench 留出警示升级为完整可落地的二阶验证与越权审计防线。","previous_claim":"RSIBench 证实无留出验证门控的自进化可在未见任务倒退 -8.33 pp，必须引入独立验证准入门控与跨模型防泄漏审计（STARS*）。","claim":"可靠部署的自进化 Harness 必须同时建齐四道闸门：① 严格 Held-Out 留出准入与回归上界（RSIBench / ClinEvolve，去掉安全门控新诱发错率翻倍）；② 活体可证伪探针与未知拒答（RIO 将错答率压至 ReAct 1/7）；③ 验证器与二阶修补器自身可跨会话/跨模型进化迁移（ClinEvolve 删光任务代码后新修补器仍多降错 3.2 pp；TestDrive 跨工况动作级先验修正 +16.8 pp）；④ 在系统调用/物理接口边界把 Harness 自身当独立被测对象审计越权（DiffScope 10/10 编码 Harness 全员检出越权）。","boundary_conditions":"ClinEvolve（医疗）、RIO（云运维）与 DiffScope（OS syscall）尚未直接迁移到实体机械臂的连续物理安全边界，如何构造低样本物理版可证伪探针仍是核心挑战。","implication":"所有声称“自进化”的系统评审与上线检查，必须同时汇报：Held-Out 净增益、回归误伤率、验证器自身误判率，以及底层执行接口的越权审计结果。","evidence_ids":["rsibench","se-harness","clinevolve","rio","diffscope","testdrive","stars"],"history":[{"date":"2026-12-27","version":"v1.0","action":"初始立论","note":"基于 RSIBench (2612.41450) 与 2610.18813 建立 Held-Out 留出防过拟合原则。"},{"date":"2026-12-30","version":"v2.0","action":"持续强化","note":"吸收 ClinEvolve (2612.41292)、RIO (2612.39831)、DiffScope (2612.39844) 与 TestDrive (2612.41273)，拓展为四维准入与审计体系。"}]},{"id":"S6","title":"强接触真机在线进化破局关键：解耦力通道、触觉 SLAM 在线辨识与时钟对齐安全投影","status":"supported","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/28–29 FORTE、EM+触觉 SLAM 与 EC-Chunk 为强接触与高动态真机在线适应补齐力控设定点、遮挡感知与时钟对齐接口。","previous_claim":"纯视觉策略在强接触在线探索中极易爆出毁坏硬件的接触力，需靠推理期可微成本 Critic 投影（Constrained Chunking）与训练期 CBF（CBF-RL）内化安全约束。","claim":"强接触部署期适应需要把安全护栏下沉到三个物理原语层：① 显式解耦牛顿级接触力通道并配底层积分闭环（FORTE，不重训秒切 3N/15N/35N，重物翻箱 0/15→15/15）；② 视觉遮挡时用触觉 SLAM 在线更新平衡流形与变刚度阻抗（NTU/Imperial, 260+ 次真机拧螺钉）；③ 动作块严格对齐底层控制器时钟，叠加 Simplex 安全滤波与可微成本 Critic 投影并把安全轨迹回流内化（EC-Chunk 0.0% 碰撞、Constrained Chunking 收敛快 1.5×）。","boundary_conditions":"FORTE 仍需外部指定目标力设定点（未由 VLM 自动估未知材质阈值）；EC-Chunk 目前仅在 GPU PhysX + NMPC/WBC 仿真完成，尚未上实体四足硬件。","implication":"将高层 VLM/VLA 接入强接触机械臂时，绝不要直接输出开环位置目标：底层必须具备力设定点通道、时钟对齐审计与 Simplex/Cost-Critic 安全投影。","evidence_ids":["constrained-chunking","cbf-rl","forte","haptic-slam","ec-chunk","repract"],"history":[{"date":"2026-12-27","version":"v1.0","action":"初始立论","note":"基于 Constrained Chunking、CBF-RL 与 RePract 总结强接触安全探索护栏。"},{"date":"2026-12-30","version":"v2.0","action":"持续强化","note":"纳入 FORTE (2612.40440)、EM+Haptic SLAM (2603.10352) 与 EC-Chunk (2612.13137)，完善底层物理接口栈。"}]},{"id":"S7","title":"世界模型与 Real2Sim 正从「离线数据扩增器」进化为「物理对齐主干 + 事前纠偏认证闸门」","status":"refined","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/28–30 W-WAM 受控胜 VLA、WorldPACE 治碰撞幻觉、TrustIntervene 事前认证闸门与 RoboRAS 免外设流形标定全面升级世界模型角色。","previous_claim":"视频世界模型（RISE）与 Real2Sim2Real（Real2Worlds2Real / LitchiCore）主要负责把高风险真机试错卸载到离线虚拟空间，但面临 OOD 碰撞幻觉与繁琐标定痛点。","claim":"世界模型与 Real2Sim 正在完成三重质变：① 物理对齐后训练（WorldPACE，OOD +50%）显著缓解碰撞幻觉，同源受控对照下世界动作模型 W-WAM 已在 114 任务中赢 62 场完胜纯 VLA（2612.41454），且 ByteDance SeedWorld 1.0 已落地真机 VLA RL；② 世界模型进入在线闭环充当事前纠偏认证闸门（TrustIntervene RoleWorld，真机 6 任务 93.8%、人工干预 -9% 防脏数据污染回放池）；③ 免外设机载流形标定将 Real2Sim 域随机化自动化并给出理论界（RoboRAS，三类形态真机 88% 零样本）。","boundary_conditions":"在极软体撕裂、液体或微米级过盈配合上，视频世界模型与稀疏视觉重建仍存在真实物理残差，仍需定期用真机实测闭环重新标定。","implication":"部署期系统设计应把世界模型前移至「纠偏动作上线前的认证闸门（Pre-Execution Gate）」与「WAM 主干」，而非仅作离线视频生成器。","evidence_ids":["rise","r2w2r","litchi","trustintervene","worldpace","wwam","roboras","seedworld"],"history":[{"date":"2026-12-27","version":"v1.0","action":"初始立论","note":"基于 RISE、Real2Worlds2Real 与 LitchiCore 将世界模型定位为离线试错卸载引擎。"},{"date":"2026-12-30","version":"v2.0","action":"修正深化","note":"结合 TrustIntervene (2612.26920)、WorldPACE (2612.40834)、W-WAM (2612.41454)、RoboRAS (2612.12589) 与 SeedWorld 1.0，确立其事前认证与物理主干双角色。"}]},{"id":"S8","title":"「外挂探路 → 权重内化」双轨飞轮全面提速：原生流反传、防冷启动与防遗忘配方补齐最后工程断点","status":"supported","version":"v2.0","prev_version":"v1.0","updated_on":"2026-12-30","delta_summary":"12/28–30 CAPO、GoodRUA 与 Anchor-Align 直接补齐了流匹配梯度反传、GRPO 冷启动停滞与微调语义遗忘三大权重内化瓶颈。","previous_claim":"外挂自进化与权重更新并非对立，未来终态是 Agentic-Teacher / Self-HPO / RSI-Galaxy 式的双轨内化飞轮，但在流匹配策略梯度、在线 RL 冷启动和微调遗忘上仍存效率瓶颈。","claim":"双轨内化飞轮的权重侧三大工程瓶颈已被逐一击穿：① CAPO（2612.44465）把人类纠正转为对比价值学习并沿原生流轨迹反传梯度，补充了 RECAP 优势条件化之外的直接流优化路径（6 项真机 93.3%）；② GoodRUA（2612.44628）用动态预算分配 + 教师中间态纠偏破解 RUA 在线 GRPO 冷启动（有效组别 17.9%→51.0%、总训快 2.42×、LIBERO 98.50%）；③ Anchor-Align（ICLR 2027, 2607.13429）用冻结 VLM 表征锚定 + 动作方向语言对齐根治微调遗忘。","boundary_conditions":"GoodRUA 仍需训练期中间态教师介入且仅验证于 LIBERO 仿真；将「外挂白天破局 + 夜间无遗忘权重内化」合体跑满跨月真机闭环的系统仍有待完整公开验证。","implication":"构建长期演进的物理基础模型时，应把 CAPO / RECAP + GoodRUA 预算调度 + Anchor-Align 防遗忘打包成标准“夜间权重内化编译器”。","evidence_ids":["agentic-teacher","self-hpo","rsi-galaxy","recap","capo","goodrua","anchor-align","the-loop"],"history":[{"date":"2026-12-27","version":"v1.0","action":"初始立论","note":"基于 Agentic-Teacher、Self-HPO、RSI-Galaxy 与 RECAP 提出双轨内化飞轮。"},{"date":"2026-12-30","version":"v2.0","action":"持续强化","note":"CAPO (2612.44465)、GoodRUA (2612.44628) 与 Anchor-Align (2607.13429) 补齐流反传、冷启动与防遗忘三块拼图。"}]}];
+const GLOSSARY=[{"key":"VLA","title":"VLA（Vision-Language-Action Model）","def":"以多视角图像、语言指令和本体状态为输入，端到端输出连续机器人动作或动作块的多模态策略基础模型（如 π0、π0.5）。","ml":"ML 类比：把 VLM 输出头从离散文本 Token 换成连续流匹配/扩散动作解码器。"},{"key":"Harness","title":"Physical AI Harness（物理 AI 运行脚手架）","def":"包裹在基础策略 θ 外围的六模块控制壳层 ℋ=(𝒫,𝒦,𝒢,𝒱,ℰ,ℱ)，负责记忆遗忘、代码技能、物理安全、验证归因、仿真预演与准入门控。","ml":"ML 类比：模型是 CPU，Harness 是操作系统 + 运行时编译器 + 灰度评测门控管线。"},{"key":"RUA","title":"Robot-Use Agent（RUA，机器人使用代理）","def":"类比 Computer-Use Agent：基础模型通过原生软件/ROS/RAP 接口直接读取传感器并编写或调用控制代码操作机器人完成长程物理任务。","ml":"ML 类比：将 Tool Use 的终端/浏览器换成机械臂运动控制器与视觉测量工具。"},{"key":"RAP","title":"RAP（Robot Agent Protocol，机器人代理协议）","def":"XR-Harness（2612.26417）提出的统一具身协议，把任意机器人的关节、相机、控制契约与限位转为运行时可自动发现的结构化上下文，实现跨载体零改码复用。","ml":"ML 类比：具身机器人领域的 MCP / USB 驱动自动发现标准协议。"},{"key":"4D WAM","title":"4D WAM（4D World-Action Model，4D 世界动作模型）","def":"在真实度量三维空间 + 时间轴上联合生成控制动作并预测执行后 4D 物理状态的基础模型（如 E5prit、W-WAM），可直接用于定义步进物理契约。","ml":"ML 类比：把隐式动作策略与可验证的 4D 物理前向动力学模型合二为一。"},{"key":"Simplex Safety Filter","title":"Simplex Safety Filter（Simplex 安全切换护栏）","def":"控制工程经典安全架构：当复杂学习策略即将越过安全边界时，无缝瞬间切换回经严格验证的保守安全后备控制器，保障系统永不损毁（如 EC-Chunk）。","ml":"ML 类比：模型推理期的硬熔断与确定性 Fallback 路由机制。"},{"key":"Haptic SLAM","title":"Haptic SLAM（触觉同步定位与建图）","def":"在手部或工具造成严重视觉遮挡时，仅凭接触力/力矩与末端运动轨迹，通过粒子滤波和梯度优化在线同时辨识未知工件形状与相对位姿（如 2603.10352）。","ml":"ML 类比：视觉缺失条件下基于连续力觉观测流的在线贝叶斯状态估计与系统辨识。"},{"key":"Proprioception","title":"Proprioception（本体感觉）","def":"机器人自身内部机械状态的高频实时测量，含各关节角度 q、角速度 q̇、电机力矩 τ 及夹爪宽度与末端位姿。","ml":"ML 类比：无需外置相机就能以 100–1000 Hz 读取的低维精确状态向量。"},{"key":"Action Chunking","title":"Action Chunking（动作块预测）","def":"策略一次性预测未来 H 步连续动作序列 a_{t:t+H} 并滚动执行，大幅抑制闭环复利误差与多模态抖动。","ml":"ML 类比：连续控制领域的多 Token 并行预测（Multi-Token Prediction）。"},{"key":"Flow Matching","title":"Flow Matching（流匹配动作头）","def":"学习从高斯噪声到目标动作块的确定性速度场，用少量 ODE 步生成高维多模态连续动作（π0/π*0.6 核心）；缺点是缺乏廉价解析对数概率 log π(a|s)。","ml":"ML 类比：连续时间版本的高效扩散生成模型。"},{"key":"Advantage Conditioning","title":"Advantage Conditioning（优势条件化）","def":"RECAP 核心技巧：把强化学习优势值 Â 离散为正/负条件标签 I 喂入监督生成训练，测试期固定 I=+1 免策略梯度提取高回报动作分布。","ml":"ML 类比：Decision Transformer 与 Classifier-Free Guidance 在流匹配 VLA 上的统一落地。"},{"key":"OOD","title":"OOD（Out-of-Distribution，分布外偏移）","def":"部署现场遇到训练分布外的新物体、新光照、新布局、机械磨损或未建模外力扰动，使纯模仿策略迅速偏离专家流形。","ml":"ML 类比：强协变量偏移叠加闭环自回归复利误差。"},{"key":"DAgger","title":"DAgger（Dataset Aggregation）","def":"让当前策略上线暴露自身错误状态，再请专家（人类或 Agentic-Teacher）在这些状态标注纠偏动作并回流重训的交互式模仿学习算法。","ml":"ML 类比：把复利误差从 O(T²) 压回 O(T) 的在线纠偏数据飞轮。"},{"key":"CBF","title":"CBF（Control Barrier Function，控制障碍函数）","def":"控制论中严格保障状态永不离开安全集 𝒞_safe={s:h(s)≥0} 的函数，要求 ḣ(s,a)+α(h(s))≥0，可在边界平滑拦截危险动作。","ml":"ML 类比：带数学前向不变性保证的可微硬安全投影层。"},{"key":"PRM","title":"Robot PRM（机器人过程奖励模型）","def":"对长程操作每个中间步或子目标输出连续进度分与语义修正方向的验证器，用于信用分配与测试期动作扩展（RoVer）。","ml":"ML 类比：数学推理 Process Reward Model 的多视角物理具身版本。"},{"key":"Preemption","title":"Preemption / Anchor Preemption（物理抢占中断）","def":"运动中途一旦轻量视觉/力传感监测到关键物理锚点断裂（如物体滑脱），立即硬中断动作并选择性清空过时对话上下文（2612.41181）。","ml":"ML 类比：OS 硬件中断 + KV-Cache 选择性失效清除，防过期上下文毒化推理。"},{"key":"Real2Sim2Real","title":"Real2Sim2Real（真实→仿真→真实闭环）","def":"从真机观测重建对齐的仿真环境（Real2Sim），在仿真中高速安全练习或排雷，再回迁部署到真实硬件（Sim2Real）。","ml":"ML 类比：按需针对部署分布构建高保真合成沙盒的闭环训练引擎。"},{"key":"Digital Cousins","title":"Digital Cousins（数字表亲）","def":"保留语义与物理可供性、但大规模随机化几何/材质/布局的千级仿真变体世界，换取远超单一数字孪生的零样本 Sim2Real 泛化。","ml":"ML 类比：面向物理仿真环境的语义保持结构化数据增强。"},{"key":"Domain Randomization","title":"Domain Randomization（域随机化）","def":"仿真训练期大范围随机扰动摩擦、质量、光照、外参与延迟，迫使策略学出对未知物理参数鲁棒的表示（RoboRAS 已将其后验自动化）。","ml":"ML 类比：在模拟器物理参数空间做 Min-Max 鲁棒训练。"},{"key":"Hypothesis Graph","title":"Hypothesis Graph & VOI（假设图与信息价值）","def":"将物理失败的竞争因果解释建成信念有向图，按信息价值 VOI 主动挑选最能区分竞争假设的物理实验（EmbodiedRSI）。","ml":"ML 类比：贝叶斯最优实验设计与主动学习在具身纠错中的结合。"},{"key":"Held-Out RSI Lift","title":"Held-Out RSI Lift（留出递归自进化净增益）","def":"RSIBench 定义的黄金指标：自进化后 Harness ℋ_T 相对起点 ℋ_0 在完全不相交留出测试集上的净增益，用于戳穿训练集过拟合。","ml":"ML 类比：严格隔离训练/测试分布的跨任务元泛化增量。"},{"key":"WSP","title":"WSP（Weight-Space Programming，权重空间编程）","def":"绕开数据收集与反向传播，直接读取激活几何结构并用解析公式改写极少数静默神经元权重以植入精确条件纠偏（2611.31715）。","ml":"ML 类比：把神经网络当可编辑源码做零梯度热补丁（Mechanistic Model Editing）。"},{"key":"AdaLN","title":"AdaLN（Adaptive Layer Normalization）","def":"用外部条件潜向量动态预测层归一化缩放 γ 与平移 β，在不改冻结主干权重前提下在线抵消硬件漂移（Self-Adaptive VLA）。","ml":"ML 类比：DiT 标配的轻量条件特征调制接口。"},{"key":"TTT","title":"TTT / TTA（Test-Time Training / Adaptation）","def":"部署期利用观测流自带自监督信号（残差、动力学预测误差、冻结 Critic）对极小快权重做毫秒级在线梯度微调。","ml":"ML 类比：把隐状态升级为推理期在线做梯度下降的动态快权重记忆层。"},{"key":"Residual RL","title":"Residual RL（残差强化学习）","def":"冻结预训练基础策略，仅在线学习小幅残差动作叠加项 a=π_base+Δπ_φ，兼得安全起点与精准纠偏（PLD / FIND）。","ml":"ML 类比：策略动作空间里的 ResNet / LoRA。"},{"key":"Reset-Free RL","title":"Reset-Free RL（免人工重置强化学习）","def":"不依赖人工复原桌面而在持久环境中连续进行真机 RL，如 FIND 依据当前桌面现状动态挑选可执行弱项任务练习。","ml":"ML 类比：无强制截断重置的单一长生命周期 Continuing MDP 在线学习。"},{"key":"DoF","title":"DoF（Degrees of Freedom，自由度）","def":"机械臂或灵巧手独立运动维度数：单臂通常 6–7 DoF，双臂配五指灵巧手与底盘可达 50+ DoF。","ml":"ML 类比：连续动作向量的基础维度，越高则探索维度灾难越剧烈。"},{"key":"Impedance Control","title":"Impedance / Compliance Control（阻抗与柔顺控制）","def":"把机械臂末端等效为可控刚度 K 与阻尼 D 的虚拟弹簧，接触硬物时主动让位卸力，防爆出破坏性峰值接触力。","ml":"ML 类比：把动作空间重参数化为带安全物理先验的软力-位映射。"},{"key":"Privileged Teacher","title":"Privileged Teacher（特权教师蒸馏）","def":"仿真期让教师策略读取真机测不到的特权物理真值快速学成，再蒸馏给仅用真实传感器的学生策略（RMA）。","ml":"ML 类比：不对称 Actor-Critic / 跨模态知识蒸馏。"},{"key":"Hand-Eye Calibration","title":"Extrinsics / Hand-Eye Calibration（相机外参与手眼标定）","def":"标定相机坐标系与机器人基座/末端坐标系间的 SE(3) 刚体变换；部署期碰歪 1° 即造成数厘米抓取偏移。","ml":"ML 类比：视觉输入坐标系与动作输出坐标系间的几何对齐映射。"}];
+const EVO_LOG=[{"version":"v2.0","date":"2026-12-30","brief_dates_ingested":["2026-12-28","2026-12-29","2026-12-30"],"added_count":29,"total_works":78,"taxonomy_changes":"6×16 → 6×18：B1 新增 1D（跨载体统一协议、开源底座规律与二阶通用 RSI）；B5 新增 5C（首帧仿真预演与 4D 物理契约闭环）。","statement_changes":["S1 推翻改写","S2 修正深化","S3 修正深化","S4 新范式浮现","S5 持续强化","S6 持续强化","S7 修正深化","S8 持续强化"],"highlights":["RUA-RSI（2612.43061）：首帧重建仿真预演排雷，640 留出场景 83.6% 反超微调 π0.5（72.7%），Franka 真机 10/10。","XR-Harness（2612.26417）：X Square 开源统一具身协议 RAP + 异步验证经验库，RoboDojo 92.2% 且零改码跨 Unitree G1 / X2Real。","SIMON（2612.35514）+ DexHarness（2612.42300）+ EvoDex（2612.32395）：三篇联手推翻「纯 Harness 搞不定全身人形与灵巧手」旧论断。","E5prit（2612.43366）与 TrustIntervene（2612.26920）：用 4D 物理契约与 RoleWorld 把世界模型从离线推演前移为实时防错闸门。","Uni-MemRSI（2612.41662）+ 具身 ICL 反事实机理（2612.42983）：揭示解耦流程/几何与掺入失败样本对记忆自纠的决定性作用。"]},{"version":"v1.0","date":"2026-12-27","brief_dates_ingested":["2021–2026-12-27 基线普查"],"added_count":49,"total_works":49,"taxonomy_changes":"建立以「适应载体 × 物理反馈闭环」为主轴的 6 大分支 · 16 类机制初始分类树与 Ψ_k=(θ_k, ℋ_k) 数学形式化。","statement_changes":["建立初始 S1–S8 基线假设与 6 大开放研究问题"],"highlights":["收录 LoopRUA（PhyRC 冠军）、STARS*（零仿真真机主板）、GroundedRUA、RSIBench、π*0.6 RECAP、FIND、Constrained Chunking、RISE、Agentic-Teacher、RSI-Galaxy 等 49 项基石与前沿工作。"]}];
+
+let currentFilter="all";
+let selectedMethodId=null;
+let fullMode=false;
+let notebook=[];
+try{const sv=safeStore.get("phys_harness_nb_v2");if(sv)notebook=JSON.parse(sv);}catch(e){notebook=[];}
+
+let toastTimer=null;
+function showToast(msg){
+  toastEl.textContent=msg;toastEl.classList.add("show");
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2300);
+}
+
+function goToSection(secId){
+  document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===secId));
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    const m=b.getAttribute("data-sec")===secId;
+    b.classList.toggle("active",m);
+    if(m)crumbText.textContent=b.querySelector("span").textContent;
+  });
+  sidebar.classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+sbNav.addEventListener("click",e=>{const b=e.target.closest(".nav-btn");if(b)goToSection(b.getAttribute("data-sec"));});
+menuBtn.addEventListener("click",()=>sidebar.classList.toggle("open"));
+if(jumpStmtBtn)jumpStmtBtn.addEventListener("click",()=>goToSection("sec-statements"));
+document.querySelectorAll(".svg-branch").forEach(g=>g.addEventListener("click",()=>{const t=g.getAttribute("data-jump");if(t)goToSection(t);}));
+
+function applyReadingMode(){
+  document.querySelectorAll("details.fp-fold").forEach(d=>{d.open=fullMode;});
+  modeToggleBtn.textContent=fullMode?"🔬 完整深读":"📖 主线精读";
+  modeToggleBtn.classList.toggle("active",fullMode);
+}
+modeToggleBtn.addEventListener("click",()=>{
+  fullMode=!fullMode;applyReadingMode();
+  showToast(fullMode?"已切换为「完整深读」：全部数学与工程细节展开":"已切换为「主线精读」：推导细节已折叠");
+});
+
+// Render Core Statements (Clean Final State; Historical Trace strictly folded inside <details>)
+function renderStatements(){
+  stmtContainer.innerHTML=STATEMENTS.map(s=>{
+    const evPills=(s.evidence_ids||[]).map(eid=>{
+      const m=METHODS.find(x=>x.id===eid);
+      if(!m)return "";
+      return `<button class="m-pill" data-jump-method="${m.id}">${m.name} <span class="mono" style="font-size:10.5px;opacity:0.7;">${m.mech}</span></button>`;
+    }).join("");
+    const histItems=(s.history||[]).map(h=>`<li><b>${h.date} (${h.version} · ${h.action})</b>：${h.note}</li>`).join("");
+    const prevBlock=s.previous_claim?`<p style="margin:0 0 6px;"><b>上一版旧论断（${s.prev_version||"v1.0"}）：</b>${s.previous_claim}</p>`:"";
+    const deltaBlock=s.delta_summary?`<p style="margin:0 0 6px;"><b>修订动因：</b>${s.delta_summary}</p>`:"";
+    return `<article class="stmt-card">
+      <div class="card-head" style="margin-bottom:8px;padding-bottom:8px;">
+        <div><h3 class="card-title">${s.id} · ${s.title}</h3></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+          <button class="btn" data-add-q="论断 ${s.id}（${s.title}）">＋ 追问</button>
+        </div>
+      </div>
+      <div class="stmt-claim">${s.claim}</div>
+      <p style="margin:6px 0 5px;font-size:13.6px;"><b>边界条件：</b>${s.boundary_conditions}</p>
+      <p style="margin:0 0 9px;font-size:13.6px;"><b>研究与工程启示：</b>${s.implication}</p>
+      <div style="margin-bottom:9px;"><span style="font-size:11.5px;color:var(--muted);font-weight:700;margin-right:6px;">支撑证据：</span><span class="method-pills" style="display:inline-flex;">${evPills}</span></div>
+      <details class="trace-fold">
+        <summary>📜 展开演进 Trace（${s.version} · 修订于 ${s.updated_on} · 共 ${(s.history||[]).length} 个节点）</summary>
+        <div class="trace-body">${deltaBlock}${prevBlock}<ul style="margin:0;">${histItems}</ul></div>
+      </details>
+    </article>`;
+  }).join("");
+}
+stmtContainer.addEventListener("click",e=>{
+  const b=e.target.closest("[data-jump-method]");if(!b)return;
+  const m=METHODS.find(x=>x.id===b.getAttribute("data-jump-method"));
+  if(m)inspectAndJump(m);
+});
+
+function inspectAndJump(m){
+  goToSection("sec-taxonomy");
+  currentFilter="all";
+  taxFilters.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.getAttribute("data-filter")==="all"));
+  renderInspector(m);
+  renderTaxonomy();
+  methodInspector.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+// Interactive Taxonomy Tree (clean final state)
+function matchesFilter(m,flt){
+  if(flt==="all")return true;
+  if(flt==="frozen")return m.weight==="frozen";
+  if(flt==="weight")return m.weight!=="frozen";
+  if(flt==="real")return !!m.real;
+  if(flt==="safety")return !!m.safety;
+  return true;
+}
+
+function renderInspector(m){
+  if(!m){methodInspector.classList.remove("open");return;}
+  selectedMethodId=m.id;
+  const br=BRANCHES.find(b=>b.id===m.branch);
+  const axHtml=m.noLink?`<span class="badge b-gray">${m.arxiv}</span>`:`<a class="badge b-blue" href="https://arxiv.org/abs/${m.arxiv}" target="_blank" rel="noopener">arXiv:${m.arxiv} ↗</a>`;
+  const wLbl=m.weight==="frozen"?"主干权重严格冻结":(m.weight==="fast"?"快权重 / 残差 / 极小改参":"更新主干策略权重");
+  methodInspector.innerHTML=`
+    <div class="card-head" style="margin-bottom:8px;padding-bottom:8px;">
+      <div><h3 class="card-title" style="color:${br.color}">${m.name} <span style="font-size:12.5px;color:var(--muted);font-weight:400;">(${m.year} · ${m.mech})</span></h3><div class="card-sub">${br.title}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${axHtml}<button class="btn" id="inspJumpBtn">跳转分支章节 →</button><button class="btn" id="inspAddNbBtn">＋ 记入疑问本</button><button class="pop-close" id="inspCloseBtn">×</button></div>
+    </div>
+    <div class="glance-grid" style="margin-top:0;">
+      <div class="g-box"><strong>变异载体</strong>${m.mutates}</div>
+      <div class="g-box"><strong>权重策略 &amp; 尺度</strong>${wLbl} · ${m.scale}</div>
+      <div class="g-box"><strong>物理反馈信源</strong>${m.feedback}</div>
+      <div class="g-box"><strong>真机 / 门控</strong>${m.real?"✅ 含真机实测":"🧪 仿真/数字"} · ${m.safety?"🛡️ 含安全/过拟合门控":"— 无显式门控"}</div>
+    </div>
+    <p style="margin:9px 0 0;font-size:13.8px;"><b>核心实证：</b>${m.result}</p>`;
+  methodInspector.classList.add("open");
+  document.getElementById("inspJumpBtn").addEventListener("click",()=>goToSection(br.sec));
+  document.getElementById("inspAddNbBtn").addEventListener("click",()=>openNotebookWith(`${m.name} (${m.mech})`));
+  document.getElementById("inspCloseBtn").addEventListener("click",()=>{selectedMethodId=null;methodInspector.classList.remove("open");renderTaxonomy();});
+}
+
+function renderTaxonomy(){
+  taxTreeContainer.innerHTML="";
+  BRANCHES.forEach(br=>{
+    const bm=METHODS.filter(m=>m.branch===br.id);
+    const mc=bm.filter(m=>matchesFilter(m,currentFilter)).length;
+    const div=document.createElement("div");
+    div.className="tax-branch";
+    div.innerHTML=`<div class="tax-b-head" style="border-left-color:${br.color}"><div><div class="tax-b-title" style="color:${br.color}">${br.title}</div><div class="tax-b-sub">${br.sub}</div></div><div style="display:flex;align-items:center;gap:7px;flex-shrink:0;"><span class="badge b-gray">${mc}/${bm.length}</span><button class="btn jump-sec-btn" data-sec="${br.sec}">精读 →</button></div></div><div class="tax-b-body"></div>`;
+    const body=div.querySelector(".tax-b-body");
+    br.mechs.forEach(mech=>{
+      const ml=bm.filter(m=>m.mech===mech.id);
+      const md=document.createElement("div");
+      md.className="tax-mech";
+      const pills=ml.map(m=>{
+        const ok=matchesFilter(m,currentFilter);
+        const sel=m.id===selectedMethodId?"selected":"";
+        const dim=ok?"":"dim";
+        const dc=m.real?"#266A4E":"#8C877B";
+        return `<button class="m-pill ${sel} ${dim}" data-mid="${m.id}"><span class="m-dot" style="background:${dc}"></span>${m.name} <span class="mono" style="font-size:10.5px;opacity:0.72;">'${String(m.year).slice(2)}</span></button>`;
+      }).join("");
+      md.innerHTML=`<div class="tax-m-title"><span>${mech.name}</span><span class="mono" style="font-size:11px;color:var(--muted);">${ml.length} 项</span></div><div class="method-pills">${pills}</div>`;
+      body.appendChild(md);
+    });
+    div.querySelector(".tax-b-head").addEventListener("click",e=>{
+      if(e.target.closest(".jump-sec-btn")){goToSection(e.target.closest(".jump-sec-btn").getAttribute("data-sec"));return;}
+      div.classList.toggle("collapsed");
+    });
+    body.addEventListener("click",e=>{
+      const p=e.target.closest(".m-pill");if(!p)return;
+      const m=METHODS.find(x=>x.id===p.getAttribute("data-mid"));
+      if(m){renderInspector(m);renderTaxonomy();methodInspector.scrollIntoView({behavior:"smooth",block:"nearest"});}
+    });
+    taxTreeContainer.appendChild(div);
+  });
+}
+taxFilters.addEventListener("click",e=>{
+  const c=e.target.closest(".chip");if(!c)return;
+  currentFilter=c.getAttribute("data-filter");
+  taxFilters.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===c));
+  renderTaxonomy();
+});
+
+// Branch Other Works Tables
+function renderBranchTables(){
+  document.querySelectorAll(".branch-other-body").forEach(tb=>{
+    const bid=tb.getAttribute("data-bid");
+    const skip=new Set((tb.getAttribute("data-skip")||"").split(",").filter(Boolean));
+    const rows=METHODS.filter(m=>m.branch===bid&&!skip.has(m.id));
+    tb.innerHTML=rows.map(m=>{
+      const ax=m.arxiv?(m.noLink?` <span class="mono" style="font-size:11px;color:var(--muted);">(${m.arxiv})</span>`:` (<a href="https://arxiv.org/abs/${m.arxiv}" target="_blank" rel="noopener">${m.arxiv}</a>)`):"";
+      return `<tr><td><b>${m.name}</b>${ax}</td><td><span class="mono">${m.mech}</span></td><td>${m.mutates}</td><td>${m.result}</td></tr>`;
+    }).join("");
+  });
+}
+
+// Master Matrix
+function renderMatrix(){
+  const bv=mxBranch.value,wv=mxWeight.value,ro=mxRealOnly.checked,q=(mxQuery.value||"").trim().toLowerCase();
+  const list=METHODS.filter(m=>{
+    if(bv!=="all"&&m.branch!==bv)return false;
+    if(wv!=="all"&&m.weight!==wv)return false;
+    if(ro&&!m.real)return false;
+    if(q&&!(`${m.name} ${m.arxiv} ${m.mutates} ${m.feedback} ${m.result} ${m.mech}`).toLowerCase().includes(q))return false;
+    return true;
+  });
+  mxCount.textContent=`显示 ${list.length} / ${METHODS.length} 项`;
+  mxBody.innerHTML=list.map(m=>{
+    const lk=m.noLink?`<span class="mono" style="font-size:11px;color:var(--muted);">${m.arxiv}</span>`:`<a class="mono" style="font-size:11px;" href="https://arxiv.org/abs/${m.arxiv}" target="_blank" rel="noopener">${m.arxiv}</a>`;
+    const wb=m.weight==="frozen"?`<span class="badge b-blue">冻结</span>`:(m.weight==="fast"?`<span class="badge b-purple">快/残差</span>`:`<span class="badge b-terra">更新</span>`);
+    return `<tr><td><b>${m.name}</b> <span class="mono" style="font-size:10.5px;color:var(--muted);">(${m.year})</span><br>${lk}</td><td><span class="mono">${m.mech}</span></td><td>${m.mutates}</td><td>${wb}</td><td>${m.scale}</td><td>${m.feedback}</td><td>${m.real?"✅ 真机":"🧪 仿真"}</td><td>${m.result}</td></tr>`;
+  }).join("");
+}
+[mxBranch,mxWeight,mxRealOnly,mxQuery].forEach(el=>{el.addEventListener("input",renderMatrix);el.addEventListener("change",renderMatrix);});
+
+// Glossary
+function renderGlossary(){
+  const q=(glossFilter.value||"").trim().toLowerCase();
+  const items=GLOSSARY.filter(g=>!q||`${g.key} ${g.title} ${g.def} ${g.ml}`.toLowerCase().includes(q));
+  glossGrid.innerHTML=items.map(g=>`<div class="gloss-card"><h4>${g.title}</h4><p style="margin:0;">${g.def}</p><div class="gloss-ml">${g.ml}</div></div>`).join("");
+}
+glossFilter.addEventListener("input",renderGlossary);
+
+// Term Popover
+function showTermPopover(el){
+  const key=el.getAttribute("data-term");
+  const entry=GLOSSARY.find(g=>g.key.toLowerCase()===String(key).toLowerCase());
+  if(!entry)return;
+  popTitle.textContent=entry.title;
+  popBody.innerHTML=`<p style="margin:0 0 5px;">${entry.def}</p><div class="gloss-ml" style="margin:0;">${entry.ml}</div>`;
+  termPopover.classList.add("open");termPopover.setAttribute("aria-hidden","false");
+  const rect=el.getBoundingClientRect(),pw=termPopover.offsetWidth||320,ph=termPopover.offsetHeight||150;
+  let left=Math.min(Math.max(12,rect.left),window.innerWidth-pw-12),top=rect.bottom+8;
+  if(top+ph>window.innerHeight-12)top=Math.max(12,rect.top-ph-8);
+  termPopover.style.left=left+"px";termPopover.style.top=top+"px";
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".term");
+  if(t){e.stopPropagation();showTermPopover(t);return;}
+  if(!e.target.closest("#termPopover")){termPopover.classList.remove("open");termPopover.setAttribute("aria-hidden","true");}
+});
+popClose.addEventListener("click",()=>termPopover.classList.remove("open"));
+
+// Global Search
+globalSearch.addEventListener("input",()=>{
+  const q=globalSearch.value.trim().toLowerCase();
+  if(!q){searchResults.classList.remove("open");return;}
+  const hits=[];
+  STATEMENTS.forEach(s=>{if(`${s.id} ${s.title} ${s.claim}`.toLowerCase().includes(q))hits.push({type:"stmt",label:`${s.id} · ${s.title}`,sub:s.claim.slice(0,58)+"…",data:s});});
+  METHODS.forEach(m=>{if(`${m.name} ${m.arxiv} ${m.mutates} ${m.result} ${m.mech}`.toLowerCase().includes(q))hits.push({type:"method",label:m.name,sub:`${m.mech} · ${m.arxiv} · ${m.mutates}`,data:m});});
+  GLOSSARY.forEach(g=>{if(`${g.key} ${g.title} ${g.def}`.toLowerCase().includes(q))hits.push({type:"term",label:g.title,sub:g.def.slice(0,58)+"…",data:g});});
+  if(!hits.length){searchResults.innerHTML=`<div class="sr-item" style="color:var(--muted);">未找到匹配项（可试 RUA-RSI / XR-Harness / S1 / CBF）</div>`;}
+  else{
+    searchResults.innerHTML=hits.slice(0,12).map((h,i)=>`<div class="sr-item" data-idx="${i}"><span class="sr-tag">${h.type==="method"?"方法":(h.type==="stmt"?"论断":"术语")}</span><b>${h.label}</b><div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${h.sub}</div></div>`).join("");
+    searchResults.querySelectorAll(".sr-item").forEach(el=>el.addEventListener("click",()=>{
+      const hit=hits[Number(el.getAttribute("data-idx"))];
+      searchResults.classList.remove("open");globalSearch.value="";
+      if(hit.type==="method")inspectAndJump(hit.data);
+      else if(hit.type==="stmt")goToSection("sec-statements");
+      else{goToSection("sec-glossary");glossFilter.value=hit.data.key;renderGlossary();}
+    }));
+  }
+  searchResults.classList.add("open");
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".sb-search"))searchResults.classList.remove("open");});
+
+// Question Notebook
+function saveNotebook(){safeStore.set("phys_harness_nb_v2",JSON.stringify(notebook));renderNotebook();}
+function renderNotebook(){
+  nbCount.textContent=String(notebook.length);
+  if(!notebook.length){nbList.innerHTML=`<div style="text-align:center;color:var(--muted);font-size:12.8px;padding:22px 8px;">暂无记录。点击「＋ 记入疑问本」或「＋ 追问」收藏问题。</div>`;return;}
+  nbList.innerHTML=notebook.map((it,idx)=>`<div class="q-item"><div class="q-item-top"><span><b>${it.topic||"通用追问"}</b></span><button class="q-del" data-del="${idx}">删除</button></div><div style="white-space:pre-wrap;">${it.text}</div></div>`).join("");
+}
+function closeAllDrawers(){
+  nbDrawer.classList.remove("open");
+  diffDrawer.classList.remove("open");
+  drawerMask.classList.remove("open");
+}
+function openNotebookWith(t){if(t)nbTopic.value=t;diffDrawer.classList.remove("open");nbDrawer.classList.add("open");drawerMask.classList.add("open");nbText.focus();}
+function closeNotebook(){closeAllDrawers();}
+openNotebookBtn.addEventListener("click",()=>openNotebookWith(""));
+closeNotebookBtn.addEventListener("click",closeAllDrawers);
+drawerMask.addEventListener("click",closeAllDrawers);
+
+// On-Demand Version Diff TL;DR Drawer
+function initDiffSelector(){
+  const priors=EVO_LOG.slice(1);
+  if(!priors.length){
+    diffBaseSelect.innerHTML=`<option value="">当前为首个基线版本（暂无更早历史版本）</option>`;
+    return;
+  }
+  diffBaseSelect.innerHTML=priors.map((ev,i)=>`<option value="${ev.date}">相比 ${ev.version}（${ev.date} · 累计 ${ev.total_works} 篇）${i===0?" · 上一版":""}</option>`).join("");
+}
+function renderDiffDrawer(){
+  const baseDate=diffBaseSelect.value;
+  const curVer=EVO_LOG[0]?EVO_LOG[0].version:"latest";
+  const curDate=EVO_LOG[0]?EVO_LOG[0].date:"";
+  if(!baseDate){
+    diffDrawerBody.innerHTML=`<div class="diff-tldr-box">当前暂无更早历史版本可对比。后续每日同步新日报后，可在此一键对比任意历史版本。</div>`;
+    return;
+  }
+  const baseEv=EVO_LOG.find(e=>e.date===baseDate)||EVO_LOG[EVO_LOG.length-1];
+  const newerLogs=EVO_LOG.filter(e=>e.date>baseDate);
+  const addedMethods=METHODS.filter(m=>(m.added_on||"")>baseDate);
+  const changedStmts=STATEMENTS.filter(s=>(s.history||[]).some(h=>h.date>baseDate));
+  const highlights=newerLogs.flatMap(e=>e.highlights||[]);
+  const taxChanges=newerLogs.map(e=>e.taxonomy_changes).filter(Boolean);
+  const stmtRows=changedStmts.map(s=>{
+    const latestH=(s.history||[]).filter(h=>h.date>baseDate).slice(-1)[0];
+    const act=latestH?latestH.action:"更新";
+    return `<div style="padding:7px 0;border-bottom:1px dashed #E8E2D6;"><b>${s.id} · ${s.title}</b> <span class="badge b-terra" style="font-size:10px;padding:1px 6px;">${act}</span><div style="font-size:12.2px;color:var(--muted);margin-top:2px;">${s.delta_summary||s.claim.slice(0,90)}</div></div>`;
+  }).join("");
+  const paperPills=addedMethods.map(m=>`<button class="m-pill" data-diff-mid="${m.id}">${m.name} <span class="mono" style="font-size:10px;opacity:0.7;">${m.mech}</span></button>`).join("");
+  diffDrawerBody.innerHTML=`
+    <div class="diff-tldr-box">
+      <h4>TL;DR（${baseEv.version} ${baseDate} → ${curVer} ${curDate}）</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;">
+        <span class="badge b-terra">新增 +${addedMethods.length} 篇（${baseEv.total_works}→${METHODS.length}）</span>
+        <span class="badge b-blue">演进 ${changedStmts.length} 条核心论断</span>
+        <span class="badge b-green">涵盖 ${newerLogs.length} 次同步</span>
+      </div>
+      <ul style="margin:0;padding-left:18px;">${highlights.map(h=>`<li>${h}</li>`).join("")}</ul>
+    </div>
+    <div class="diff-tldr-box" style="border-left-color:var(--teal);">
+      <h4 style="color:var(--teal);">分类树结构变化（Taxonomy Diff）</h4>
+      <p style="margin:0;">${taxChanges.join("；")||"分类树结构无变化。"}</p>
+    </div>
+    <div class="diff-tldr-box" style="border-left-color:var(--blue);">
+      <h4 style="color:var(--blue);">核心论断变化（${changedStmts.length} 条 Statements Diff）</h4>
+      ${stmtRows||"<p style='margin:0;color:var(--muted);'>区间内无核心论断修订。</p>"}
+    </div>
+    <div class="diff-tldr-box" style="border-left-color:var(--green);">
+      <h4 style="color:var(--green);">区间新增工作（+${addedMethods.length} 篇 · 点击跳转检视）</h4>
+      <div class="method-pills">${paperPills}</div>
+    </div>`;
+}
+openDiffBtn.addEventListener("click",()=>{
+  nbDrawer.classList.remove("open");
+  renderDiffDrawer();
+  diffDrawer.classList.add("open");
+  drawerMask.classList.add("open");
+});
+closeDiffBtn.addEventListener("click",closeAllDrawers);
+diffBaseSelect.addEventListener("change",renderDiffDrawer);
+diffDrawerBody.addEventListener("click",e=>{
+  const b=e.target.closest("[data-diff-mid]");if(!b)return;
+  const m=METHODS.find(x=>x.id===b.getAttribute("data-diff-mid"));
+  if(m){closeAllDrawers();inspectAndJump(m);}
+});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-add-q]");if(b)openNotebookWith(b.getAttribute("data-add-q"));});
+nbAddBtn.addEventListener("click",()=>{
+  const text=nbText.value.trim();if(!text){showToast("请先输入疑问内容");return;}
+  notebook.unshift({topic:nbTopic.value.trim()||crumbText.textContent,text,ts:new Date().toISOString().slice(0,16)});
+  nbText.value="";saveNotebook();showToast("已保存到疑问本");
+});
+nbList.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(!d)return;notebook.splice(Number(d.getAttribute("data-del")),1);saveNotebook();showToast("已删除");});
+nbClearBtn.addEventListener("click",()=>{notebook=[];saveNotebook();showToast("已清空");});
+nbCopyBtn.addEventListener("click",()=>{
+  if(!notebook.length){showToast("疑问本为空");return;}
+  const md="## 《自进化物理 AI Harness Survey (2026-12-30)》追问清单\n\n"+notebook.map((n,i)=>`${i+1}. **[${n.topic}]** ${n.text}`).join("\n");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(md).then(()=>showToast("已复制 Markdown")).catch(()=>fallbackCopy(md));
+  else fallbackCopy(md);
+});
+function fallbackCopy(txt){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");showToast("已复制 Markdown");}catch(e){showToast("复制受限，请手动复制");}document.body.removeChild(ta);}
+
+function renderEvoTrace(){
+  const html=EVO_LOG.map(ev=>{
+    const tags=(ev.statement_changes||[]).map(x=>`<span class="badge b-gray" style="margin:2px 4px 2px 0;">${x}</span>`).join("");
+    const lis=(ev.highlights||[]).map(h=>`<li>${h}</li>`).join("");
+    return `<div style="border:1px solid #EAE4D8;border-radius:8px;padding:10px 12px;margin:7px 0;background:#FCFBF8;"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:4px;"><div><b>${ev.version} · ${ev.date}</b> <span style="font-size:11.8px;color:var(--muted);">（同步日报：${(ev.brief_dates_ingested||[]).join(", ")} · +${ev.added_count||0} 篇 → 累计 ${ev.total_works||METHODS.length} 篇）</span></div><div>${tags}</div></div><p style="margin:0 0 4px;font-size:12.8px;"><b>分类树变更：</b>${ev.taxonomy_changes||"无结构变更"}</p><ul style="margin:0;font-size:12.8px;">${lis}</ul></div>`;
+  }).join("");
+  document.querySelectorAll(".evo-trace-body").forEach(el=>{el.innerHTML=html;});
+}
+
+applyReadingMode();initDiffSelector();renderEvoTrace();renderStatements();renderTaxonomy();renderBranchTables();renderMatrix();renderGlossary();renderNotebook();
+})();
+</script>
+</body>
+</html>
